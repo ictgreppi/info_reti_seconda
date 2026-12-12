@@ -1,0 +1,446 @@
+---
+const id = 'lim-sp-' + Math.random().toString(36).slice(2, 8);
+---
+
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="sp-header">
+    <div class="sp-title-group">
+      <span class="sp-badge">Simulatore LIM</span>
+      <h4>Circuiti in Serie, Parallelo e Misto (Guasti &amp; Lampadine)</h4>
+    </div>
+    <div class="sp-modes" role="group" aria-label="Topologia circuito">
+      <button type="button" class="sp-btn active" data-topo="serie">Serie</button>
+      <button type="button" class="sp-btn" data-topo="parallelo">Parallelo</button>
+      <button type="button" class="sp-btn" data-topo="misto">Misto (R1 + R2∥R3)</button>
+    </div>
+  </div>
+
+  <div class="sp-controls">
+    <label class="sp-slider">
+      <div class="sp-s-head"><span>Tensione V</span><strong data-lbl="v">12 V</strong></div>
+      <input type="range" min="3" max="24" step="1" value="12" data-in="v" />
+    </label>
+    <label class="sp-slider">
+      <div class="sp-s-head"><span>Resistenza R1</span><strong data-lbl="r1">100 Ω</strong></div>
+      <input type="range" min="10" max="1000" step="10" value="100" data-in="r1" />
+    </label>
+    <label class="sp-slider">
+      <div class="sp-s-head"><span>Resistenza R2</span><strong data-lbl="r2">200 Ω</strong></div>
+      <input type="range" min="10" max="1000" step="10" value="200" data-in="r2" />
+    </label>
+    <label class="sp-slider hidden" data-wrap="r3">
+      <div class="sp-s-head"><span>Resistenza R3</span><strong data-lbl="r3">200 Ω</strong></div>
+      <input type="range" min="10" max="1000" step="10" value="200" data-in="r3" />
+    </label>
+  </div>
+
+  <div class="sp-fault-bar">
+    <span class="sp-fault-lbl">Simula lampadina fulminata / scollegata:</span>
+    <button type="button" class="sp-btn fault" data-toggle="1">⚡ Scollega R1</button>
+    <button type="button" class="sp-btn fault" data-toggle="2">⚡ Scollega R2</button>
+    <button type="button" class="sp-btn fault hidden" data-toggle="3">⚡ Scollega R3</button>
+  </div>
+
+  <div class="sp-stage">
+    <svg viewBox="0 0 640 250" class="sp-svg" role="img" aria-label="Schema interattivo del circuito serie, parallelo o misto" data-el="svg">
+      <!-- Contenuto disegnato dinamicamente via JS -->
+    </svg>
+  </div>
+
+  <div class="sp-alert hidden" data-el="alert"></div>
+
+  <div class="sp-table-wrap">
+    <table class="sp-table">
+      <thead>
+        <tr>
+          <th>Grandezza</th>
+          <th>Totale / Equivalente</th>
+          <th>Lampadina R1</th>
+          <th>Lampadina R2</th>
+          <th class="hidden" data-col="r3">Lampadina R3</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Resistenza</strong></td>
+          <td data-cell="req">300 Ω</td>
+          <td data-cell="r1">100 Ω</td>
+          <td data-cell="r2">200 Ω</td>
+          <td class="hidden" data-col="r3" data-cell="r3">200 Ω</td>
+        </tr>
+        <tr>
+          <td><strong>Tensione (V)</strong></td>
+          <td data-cell="vtot">12.00 V</td>
+          <td data-cell="v1">4.00 V</td>
+          <td data-cell="v2">8.00 V</td>
+          <td class="hidden" data-col="r3" data-cell="v3">0.00 V</td>
+        </tr>
+        <tr>
+          <td><strong>Corrente (I)</strong></td>
+          <td data-cell="itot">40.0 mA</td>
+          <td data-cell="i1">40.0 mA</td>
+          <td data-cell="i2">40.0 mA</td>
+          <td class="hidden" data-col="r3" data-cell="i3">0.0 mA</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<style>
+  .widget-lim {
+    --sp-green: #10b981;
+  }
+  :global([data-theme='light']) .widget-lim {
+    --sp-green: #047857;
+  }
+  .sp-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .sp-title-group h4 {
+    margin: 0.25rem 0 0;
+    font-size: 1.05rem;
+    color: var(--sl-color-accent-high);
+  }
+  .sp-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--diag-accent-soft);
+    color: var(--sl-color-accent);
+  }
+  .sp-modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .sp-btn {
+    padding: 0.5rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    font-weight: 600;
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+  .sp-btn.active {
+    background: var(--sl-color-accent);
+    color: var(--sl-color-bg);
+    border-color: var(--sl-color-accent);
+  }
+  .sp-btn.fault.is-open {
+    background: #ef4444;
+    color: #ffffff;
+    border-color: #ef4444;
+  }
+  .hidden { display: none !important; }
+  .sp-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 0.7rem;
+    margin-bottom: 0.85rem;
+  }
+  .sp-slider {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 8px;
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+  }
+  .sp-s-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+  }
+  .sp-s-head strong {
+    font-family: ui-monospace, monospace;
+    color: var(--sl-color-accent);
+  }
+  .sp-slider input[type='range'] {
+    width: 100%;
+    height: 30px;
+    accent-color: var(--sl-color-accent);
+  }
+  .sp-fault-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+  }
+  .sp-fault-lbl {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--sl-color-gray-2);
+  }
+  .sp-stage {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.65rem;
+    margin-bottom: 0.85rem;
+  }
+  .sp-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .sp-alert {
+    padding: 0.7rem 0.9rem;
+    border-radius: 8px;
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid #f59e0b;
+    font-size: 0.88rem;
+    margin-bottom: 0.85rem;
+  }
+  .sp-table-wrap {
+    overflow-x: auto;
+  }
+  .sp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    background: var(--sl-color-bg);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .sp-table th, .sp-table td {
+    padding: 0.5rem 0.7rem;
+    border: 1px solid var(--diag-border);
+    text-align: left;
+    font-family: ui-monospace, monospace;
+  }
+  .sp-table th {
+    font-family: inherit;
+    background: var(--diag-accent-soft);
+    color: var(--sl-color-accent-high);
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+(() => {
+  const root = document.getElementById(id);
+  if (!root) return;
+
+  const st = {
+    topo: 'serie',
+    v: 12,
+    r1: 100,
+    r2: 200,
+    r3: 200,
+    open: { 1: false, 2: false, 3: false },
+  };
+
+  const svg = root.querySelector('[data-el="svg"]');
+  const alertBox = root.querySelector('[data-el="alert"]');
+
+  function fmtI(amps) {
+    if (!isFinite(amps) || amps <= 1e-9) return '0.0 mA';
+    return amps < 1 ? `${(amps * 1000).toFixed(1)} mA` : `${amps.toFixed(2)} A`;
+  }
+  function fmtR(r) {
+    if (!isFinite(r)) return '∞ (aperto)';
+    return `${r.toFixed(1)} Ω`;
+  }
+
+  function bulbSVG(cx, cy, label, Rval, power, isOpen, labelPos = 'bottom') {
+    const glow = isOpen ? 0 : Math.min(1, Math.sqrt(power / 1.5));
+    const fillCol = isOpen
+      ? '#334155'
+      : glow > 0.04
+        ? `rgba(250, 204, 21, ${(0.25 + glow * 0.75).toFixed(2)})`
+        : 'var(--diag-surface)';
+    const glowCircle =
+      !isOpen && glow > 0.04
+        ? `<circle cx="${cx}" cy="${cy}" r="${(24 + glow * 10).toFixed(1)}" fill="#facc15" fill-opacity="${(glow * 0.32).toFixed(2)}" />`
+        : '';
+    const cross = isOpen
+      ? `<line x1="${cx - 14}" y1="${cy - 14}" x2="${cx + 14}" y2="${cy + 14}" stroke="#ef4444" stroke-width="3.5" />
+         <line x1="${cx + 14}" y1="${cy - 14}" x2="${cx - 14}" y2="${cy + 14}" stroke="#ef4444" stroke-width="3.5" />`
+      : `<path d="M ${cx - 8} ${cy + 5} Q ${cx} ${cy - 10} ${cx + 8} ${cy + 5}" fill="none" stroke="${glow > 0.04 ? '#b45309' : 'var(--sl-color-gray-2)'}" stroke-width="2.2" />`;
+    const lblText = `${label} (${isOpen ? 'APERTO' : Rval + ' Ω'})`;
+    const lblMarkup =
+      labelPos === 'right'
+        ? `<text x="${cx + 34}" y="${cy + 4}" text-anchor="start" font-size="11.5" font-weight="800" fill="var(--sl-color-text)">${lblText}</text>`
+        : `<text x="${cx}" y="${cy + 42}" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--sl-color-text)">${lblText}</text>`;
+    return `
+      ${glowCircle}
+      <circle cx="${cx}" cy="${cy}" r="20" fill="${fillCol}" stroke="${isOpen ? '#ef4444' : 'var(--sl-color-accent)'}" stroke-width="2.5" />
+      ${cross}
+      ${lblMarkup}
+    `;
+  }
+
+  function batterySVG(x, y, V) {
+    return `
+      <rect x="${x - 24}" y="${y - 36}" width="48" height="72" rx="7" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" stroke-width="2.2" />
+      <text x="${x}" y="${y - 16}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--sl-color-accent-high)">+</text>
+      <text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--sl-color-accent-high)">${V} V</text>
+      <text x="${x}" y="${y + 26}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--sl-color-accent-high)">−</text>
+    `;
+  }
+
+  function update() {
+    const isMisto = st.topo === 'misto';
+    root.querySelector('[data-wrap="r3"]').classList.toggle('hidden', !isMisto);
+    root.querySelector('[data-toggle="3"]').classList.toggle('hidden', !isMisto);
+    root.querySelectorAll('[data-col="r3"]').forEach((el) => el.classList.toggle('hidden', !isMisto));
+
+    root.querySelector('[data-lbl="v"]').textContent = `${st.v} V`;
+    root.querySelector('[data-lbl="r1"]').textContent = `${st.r1} Ω`;
+    root.querySelector('[data-lbl="r2"]').textContent = `${st.r2} Ω`;
+    root.querySelector('[data-lbl="r3"]').textContent = `${st.r3} Ω`;
+
+    [1, 2, 3].forEach((k) => {
+      const b = root.querySelector(`[data-toggle="${k}"]`);
+      b.classList.toggle('is-open', st.open[k]);
+      b.textContent = st.open[k] ? `🔌 Ricollega R${k}` : `⚡ Scollega R${k}`;
+    });
+
+    let req = Infinity, itot = 0;
+    let i1 = 0, i2 = 0, i3 = 0;
+    let v1 = 0, v2 = 0, v3 = 0;
+    let msg = '';
+
+    if (st.topo === 'serie') {
+      if (st.open[1] || st.open[2]) {
+        req = Infinity;
+        itot = 0;
+        msg = '⚠️ Circuito in SERIE interrotto! Scollegando una sola lampadina, il circuito si apre e si spengono TUTTE le lampadine (I = 0 mA).';
+      } else {
+        req = st.r1 + st.r2;
+        itot = st.v / req;
+        i1 = i2 = itot;
+        v1 = itot * st.r1;
+        v2 = itot * st.r2;
+      }
+      svg.innerHTML = `
+        <path d="M 68 92 L 68 58 L 560 58 L 560 198 L 68 198 L 68 164" fill="none" stroke="var(--sl-color-accent)" stroke-width="3" />
+        ${batterySVG(68, 128, st.v)}
+        ${bulbSVG(224, 58, 'R1', st.r1, v1 * i1, st.open[1], 'bottom')}
+        ${bulbSVG(416, 58, 'R2', st.r2, v2 * i2, st.open[2], 'bottom')}
+        <text x="314" y="228" text-anchor="middle" font-size="12" font-weight="700" fill="var(--sl-color-gray-2)">Unico percorso: I₁ = I₂ = Itot</text>
+      `;
+    } else if (st.topo === 'parallelo') {
+      const g1 = st.open[1] ? 0 : 1 / st.r1;
+      const g2 = st.open[2] ? 0 : 1 / st.r2;
+      const gtot = g1 + g2;
+      req = gtot > 0 ? 1 / gtot : Infinity;
+      itot = gtot > 0 ? st.v * gtot : 0;
+      v1 = st.open[1] ? 0 : st.v;
+      v2 = st.open[2] ? 0 : st.v;
+      i1 = st.open[1] ? 0 : st.v / st.r1;
+      i2 = st.open[2] ? 0 : st.v / st.r2;
+      if (st.open[1] && !st.open[2]) {
+        msg = '✅ Nel collegamento in PARALLELO i rami sono indipendenti: R1 è scollegata, ma R2 continua a brillare alla stessa identica luminosità!';
+      } else if (!st.open[1] && st.open[2]) {
+        msg = '✅ Nel collegamento in PARALLELO i rami sono indipendenti: R2 è scollegata, ma R1 continua a funzionare normalmente!';
+      } else if (st.open[1] && st.open[2]) {
+        msg = 'Entrambi i rami sono aperti: nessuna corrente scorre dal generatore.';
+      }
+      svg.innerHTML = `
+        <path d="M 68 92 L 68 54 L 454 54 L 454 204 L 68 204 L 68 164" fill="none" stroke="var(--sl-color-accent)" stroke-width="3" />
+        <line x1="240" y1="54" x2="240" y2="204" stroke="var(--sl-color-accent)" stroke-width="3" />
+        <circle cx="240" cy="54" r="5" fill="#10b981" />
+        <circle cx="240" cy="204" r="5" fill="#10b981" />
+        ${batterySVG(68, 128, st.v)}
+        ${bulbSVG(240, 129, 'R1', st.r1, v1 * i1, st.open[1], 'right')}
+        ${bulbSVG(454, 129, 'R2', st.r2, v2 * i2, st.open[2], 'right')}
+        <text x="240" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--sp-green)">Nodi di diramazione</text>
+        <text x="320" y="232" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--sl-color-gray-2)">Tensione identica su ogni ramo: V₁ = V₂ = V</text>
+      `;
+    } else {
+      // Misto: R1 in serie con (R2 || R3)
+      const g2 = st.open[2] ? 0 : 1 / st.r2;
+      const g3 = st.open[3] ? 0 : 1 / st.r3;
+      const g23 = g2 + g3;
+      if (st.open[1] || g23 === 0) {
+        req = Infinity;
+        itot = 0;
+        msg = st.open[1]
+          ? '⚠️ R1 è sul ramo principale (in serie al resto): scollegando R1 si spengono anche R2 e R3!'
+          : '⚠️ Entrambi i rami del parallelo (R2 e R3) sono aperti: il circuito si interrompe completamente.';
+      } else {
+        const r23 = 1 / g23;
+        req = st.r1 + r23;
+        itot = st.v / req;
+        i1 = itot;
+        v1 = itot * st.r1;
+        const vpar = itot * r23;
+        v2 = st.open[2] ? 0 : vpar;
+        v3 = st.open[3] ? 0 : vpar;
+        i2 = st.open[2] ? 0 : vpar / st.r2;
+        i3 = st.open[3] ? 0 : vpar / st.r3;
+        if (st.open[2] || st.open[3]) {
+          msg = '💡 Osserva il circuito MISTO: aprendo un ramo del parallelo (R2 o R3), la Req totale AUMENTA, quindi la corrente totale diminuisce e R1 brilla di meno!';
+        }
+      }
+      svg.innerHTML = `
+        <path d="M 64 94 L 64 58 L 486 58 L 486 204 L 64 204 L 64 166" fill="none" stroke="var(--sl-color-accent)" stroke-width="3" />
+        <line x1="320" y1="58" x2="320" y2="204" stroke="var(--sl-color-accent)" stroke-width="3" />
+        <circle cx="320" cy="58" r="5" fill="#10b981" />
+        <circle cx="320" cy="204" r="5" fill="#10b981" />
+        ${batterySVG(64, 130, st.v)}
+        ${bulbSVG(184, 58, 'R1', st.r1, v1 * i1, st.open[1], 'bottom')}
+        ${bulbSVG(320, 131, 'R2', st.r2, v2 * i2, st.open[2], 'right')}
+        ${bulbSVG(486, 131, 'R3', st.r3, v3 * i3, st.open[3], 'right')}
+        <text x="320" y="34" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--sp-green)">Nodo parallelo</text>
+        <text x="320" y="232" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--sl-color-gray-2)">R1 (serie) + R2 ∥ R3 (parallelo)</text>
+      `;
+    }
+
+    alertBox.classList.toggle('hidden', !msg);
+    alertBox.textContent = msg;
+
+    root.querySelector('[data-cell="req"]').textContent = fmtR(req);
+    root.querySelector('[data-cell="r1"]').textContent = st.open[1] ? 'APERTO' : `${st.r1} Ω`;
+    root.querySelector('[data-cell="r2"]').textContent = st.open[2] ? 'APERTO' : `${st.r2} Ω`;
+    root.querySelector('[data-cell="r3"]').textContent = st.open[3] ? 'APERTO' : `${st.r3} Ω`;
+    root.querySelector('[data-cell="vtot"]').textContent = `${st.v.toFixed(2)} V`;
+    root.querySelector('[data-cell="v1"]').textContent = `${v1.toFixed(2)} V`;
+    root.querySelector('[data-cell="v2"]').textContent = `${v2.toFixed(2)} V`;
+    root.querySelector('[data-cell="v3"]').textContent = `${v3.toFixed(2)} V`;
+    root.querySelector('[data-cell="itot"]').textContent = fmtI(itot);
+    root.querySelector('[data-cell="i1"]').textContent = fmtI(i1);
+    root.querySelector('[data-cell="i2"]').textContent = fmtI(i2);
+    root.querySelector('[data-cell="i3"]').textContent = fmtI(i3);
+  }
+
+  root.querySelectorAll('[data-topo]').forEach((b) => {
+    b.addEventListener('click', () => {
+      st.topo = b.dataset.topo;
+      st.open = { 1: false, 2: false, 3: false };
+      root.querySelectorAll('[data-topo]').forEach((x) => x.classList.toggle('active', x === b));
+      update();
+    });
+  });
+
+  ['v', 'r1', 'r2', 'r3'].forEach((k) => {
+    root.querySelector(`[data-in="${k}"]`).addEventListener('input', (e) => {
+      st[k] = Number(e.target.value);
+      update();
+    });
+  });
+
+  [1, 2, 3].forEach((k) => {
+    root.querySelector(`[data-toggle="${k}"]`).addEventListener('click', () => {
+      st.open[k] = !st.open[k];
+      update();
+    });
+  });
+
+  update();
+})();
+</script>

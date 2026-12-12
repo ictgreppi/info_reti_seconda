@@ -1,0 +1,467 @@
+---
+const id = 'lim-flusso-' + Math.random().toString(36).slice(2, 8);
+---
+
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="fc-header">
+    <div class="fc-title-group">
+      <span class="fc-badge">Simulatore LIM</span>
+      <h4>Flusso di Cariche, Analogia Idraulica &amp; DC / AC</h4>
+    </div>
+    <div class="fc-mode-switch" role="group" aria-label="Tipo di corrente">
+      <button type="button" class="fc-btn active" data-mode="dc">Corrente Continua (DC)</button>
+      <button type="button" class="fc-btn" data-mode="ac">Corrente Alternata (AC)</button>
+    </div>
+  </div>
+
+  <div class="fc-controls">
+    <label class="fc-slider-group">
+      <div class="fc-slider-head">
+        <span>Tensione (Pressione) <strong>V</strong></span>
+        <span class="fc-val" data-out="v">12 V</span>
+      </div>
+      <input type="range" min="1" max="24" step="1" value="12" data-in="v" />
+    </label>
+
+    <label class="fc-slider-group">
+      <div class="fc-slider-head">
+        <span>Strettoia / Resistenza <strong>R</strong></span>
+        <span class="fc-val" data-out="r">4 Ω</span>
+      </div>
+      <input type="range" min="1" max="10" step="1" value="4" data-in="r" />
+    </label>
+  </div>
+
+  <div class="fc-grid">
+    <div class="fc-panel">
+      <div class="fc-panel-title">1. Moto degli elettroni nel conduttore</div>
+      <svg viewBox="0 0 460 192" class="fc-svg" role="img" aria-label="Animazione flusso elettroni nel conduttore">
+        <defs>
+          <linearGradient id={`${id}-pipe`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22" />
+            <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.06" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.22" />
+          </linearGradient>
+        </defs>
+        <!-- Generatore sinistra -->
+        <rect x="14" y="38" width="74" height="92" rx="8" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" stroke-width="2" />
+        <text x="51" y="66" text-anchor="middle" font-size="11" font-weight="700" fill="var(--sl-color-accent-high)" data-el="gen-top">Polo −</text>
+        <text x="51" y="89" text-anchor="middle" font-size="14" font-weight="800" fill="var(--sl-color-accent-high)" data-el="gen-label">DC</text>
+        <text x="51" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="var(--sl-color-accent-high)" data-el="gen-bot">Polo +</text>
+
+        <!-- Conduttore esterno con strettoia dinamica -->
+        <path data-el="wire-path" d="M 88 54 L 195 54 Q 245 68 295 54 L 442 54 L 442 114 L 295 114 Q 245 100 195 114 L 88 114 Z" fill={`url(#${id}-pipe)`} stroke="var(--sl-color-accent)" stroke-width="2.2" />
+
+        <!-- Etichetta strettoia -->
+        <text x="245" y="25" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fc-amber)">Strettoia (Resistenza R)</text>
+        <line data-el="pinch-guide" x1="245" y1="30" x2="245" y2="57" stroke="var(--fc-amber)" stroke-width="1.5" stroke-dasharray="3,2" />
+
+        <!-- Contenitore elettroni -->
+        <g data-el="electrons"></g>
+
+        <!-- Frecce direzione -->
+        <g data-el="dir-arrows">
+          <line x1="78" y1="146" x2="174" y2="146" stroke="var(--fc-cyan)" stroke-width="2.5" />
+          <polygon points="174,141 184,146 174,151" fill="var(--fc-cyan)" data-el="e-arrow-head" />
+          <polygon points="78,141 68,146 78,151" fill="var(--fc-cyan)" data-el="e-arrow-left" opacity="0" />
+          <text x="126" y="170" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fc-cyan)" data-el="e-dir-text">Moto elettroni (− → +)</text>
+
+          <line x1="296" y1="146" x2="392" y2="146" stroke="var(--fc-amber)" stroke-width="2.5" />
+          <polygon points="296,141 286,146 296,151" fill="var(--fc-amber)" data-el="i-arrow-head" />
+          <polygon points="392,141 402,146 392,151" fill="var(--fc-amber)" data-el="i-arrow-right" opacity="0" />
+          <text x="344" y="170" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fc-amber)" data-el="i-dir-text">Corrente convenz. (+ → −)</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="fc-panel">
+      <div class="fc-panel-title">2. Analogia Idraulica (Pressione e Portata)</div>
+      <svg viewBox="0 0 340 190" class="fc-svg" role="img" aria-label="Analogia idraulica serbatoio pressione e tubo">
+        <!-- Serbatoio -->
+        <text data-el="water-lbl" x="60" y="25" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--sl-color-accent-high)">12 V</text>
+        <rect x="22" y="34" width="76" height="114" rx="6" fill="none" stroke="var(--sl-color-accent)" stroke-width="2.2" />
+        <rect data-el="water-rect" x="24" y="84" width="72" height="62" rx="3" fill="#0ea5e9" fill-opacity="0.55" />
+        <text x="60" y="170" text-anchor="middle" font-size="11" font-weight="700" fill="var(--sl-color-text)">Serbatoio (V)</text>
+
+        <!-- Tubo uscita con strozzatura -->
+        <path data-el="hydro-pipe" d="M 98 108 L 168 108 L 190 116 L 228 116 L 250 108 L 318 108 L 318 140 L 250 140 L 228 132 L 190 132 L 168 140 L 98 140 Z" fill="#0ea5e9" fill-opacity="0.2" stroke="var(--sl-color-accent)" stroke-width="2" />
+        <g data-el="droplets"></g>
+        <text x="212" y="92" text-anchor="middle" font-size="11" font-weight="700" fill="var(--fc-amber)">Valvola / Strettoia (R)</text>
+        <text x="212" y="170" text-anchor="middle" font-size="11" font-weight="700" fill="var(--sl-color-text)" data-el="flow-lbl">Portata I = 3.00 A</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="fc-panel fc-graph-panel">
+    <div class="fc-panel-title">3. Grafico live della Tensione nel tempo V(t)</div>
+    <svg viewBox="0 0 640 154" class="fc-svg" role="img" aria-label="Grafico tensione nel tempo">
+      <!-- Griglia -->
+      <line x1="58" y1="22" x2="58" y2="120" stroke="var(--sl-color-gray-4)" stroke-width="1.5" />
+      <line x1="58" y1="71" x2="622" y2="71" stroke="var(--sl-color-gray-4)" stroke-width="1.5" stroke-dasharray="4,4" />
+      <text x="50" y="29" text-anchor="end" font-size="11" font-weight="600" fill="var(--sl-color-gray-2)">+24V</text>
+      <text x="50" y="75" text-anchor="end" font-size="11" font-weight="600" fill="var(--sl-color-gray-2)">0V</text>
+      <text x="50" y="121" text-anchor="end" font-size="11" font-weight="600" fill="var(--sl-color-gray-2)">-24V</text>
+      <text x="620" y="136" text-anchor="end" font-size="11" font-weight="600" fill="var(--sl-color-gray-2)">t (tempo)</text>
+      <path data-el="wave-path" d="" fill="none" stroke="var(--fc-green)" stroke-width="3" stroke-linecap="round" />
+    </svg>
+  </div>
+
+  <div class="fc-stats">
+    <div class="fc-stat">
+      <span class="fc-stat-lbl">Tensione (V)</span>
+      <strong class="fc-stat-val" data-stat="v">12 V</strong>
+    </div>
+    <div class="fc-stat">
+      <span class="fc-stat-lbl">Resistenza (R)</span>
+      <strong class="fc-stat-val" data-stat="r">4 Ω</strong>
+    </div>
+    <div class="fc-stat">
+      <span class="fc-stat-lbl">Corrente (I = V/R)</span>
+      <strong class="fc-stat-val" data-stat="i">3.00 A</strong>
+    </div>
+    <div class="fc-stat">
+      <span class="fc-stat-lbl">Regime</span>
+      <strong class="fc-stat-val" data-stat="regime">DC Costante</strong>
+    </div>
+  </div>
+</div>
+
+<style>
+  .widget-lim {
+    --fc-cyan: #38bdf8;
+    --fc-amber: #f59e0b;
+    --fc-green: #10b981;
+  }
+  :global([data-theme='light']) .widget-lim {
+    --fc-cyan: #0369a1;
+    --fc-amber: #b45309;
+    --fc-green: #047857;
+  }
+  .fc-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .fc-title-group h4 {
+    margin: 0.25rem 0 0;
+    font-size: 1.05rem;
+    color: var(--sl-color-accent-high);
+  }
+  .fc-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--diag-accent-soft);
+    color: var(--sl-color-accent);
+  }
+  .fc-mode-switch {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .fc-btn {
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .fc-btn.active {
+    background: var(--sl-color-accent);
+    color: var(--sl-color-bg);
+    border-color: var(--sl-color-accent);
+  }
+  .fc-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .fc-slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 8px;
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+  }
+  .fc-slider-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+  }
+  .fc-val {
+    font-family: ui-monospace, monospace;
+    font-weight: 700;
+    color: var(--sl-color-accent);
+  }
+  .fc-slider-group input[type='range'] {
+    width: 100%;
+    height: 32px;
+    accent-color: var(--sl-color-accent);
+    cursor: pointer;
+  }
+  .fc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 0.9rem;
+    margin-bottom: 0.9rem;
+  }
+  .fc-panel {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.75rem;
+  }
+  .fc-panel-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--sl-color-gray-2);
+    margin-bottom: 0.45rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .fc-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .fc-graph-panel {
+    margin-bottom: 0.9rem;
+  }
+  .fc-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 0.65rem;
+  }
+  .fc-stat {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 8px;
+    padding: 0.55rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .fc-stat-lbl {
+    font-size: 0.76rem;
+    color: var(--sl-color-gray-2);
+  }
+  .fc-stat-val {
+    font-family: ui-monospace, monospace;
+    font-size: 1.05rem;
+    color: var(--sl-color-accent-high);
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+(() => {
+  const root = document.getElementById(id);
+  if (!root) return;
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const state = { mode: 'dc', v: 12, r: 4, phase: 0 };
+
+  const btns = root.querySelectorAll('[data-mode]');
+  const inV = root.querySelector('[data-in="v"]');
+  const inR = root.querySelector('[data-in="r"]');
+  const outV = root.querySelector('[data-out="v"]');
+  const outR = root.querySelector('[data-out="r"]');
+  const statV = root.querySelector('[data-stat="v"]');
+  const statR = root.querySelector('[data-stat="r"]');
+  const statI = root.querySelector('[data-stat="i"]');
+  const statRegime = root.querySelector('[data-stat="regime"]');
+
+  const wirePath = root.querySelector('[data-el="wire-path"]');
+  const pinchGuide = root.querySelector('[data-el="pinch-guide"]');
+  const hydroPipe = root.querySelector('[data-el="hydro-pipe"]');
+  const waterRect = root.querySelector('[data-el="water-rect"]');
+  const waterLbl = root.querySelector('[data-el="water-lbl"]');
+  const flowLbl = root.querySelector('[data-el="flow-lbl"]');
+  const wavePath = root.querySelector('[data-el="wave-path"]');
+  const genLabel = root.querySelector('[data-el="gen-label"]');
+  const genTop = root.querySelector('[data-el="gen-top"]');
+  const genBot = root.querySelector('[data-el="gen-bot"]');
+  const eDirText = root.querySelector('[data-el="e-dir-text"]');
+  const iDirText = root.querySelector('[data-el="i-dir-text"]');
+  const eArrowLeft = root.querySelector('[data-el="e-arrow-left"]');
+  const iArrowRight = root.querySelector('[data-el="i-arrow-right"]');
+
+  const electronsG = root.querySelector('[data-el="electrons"]');
+  const dropletsG = root.querySelector('[data-el="droplets"]');
+
+  const electrons = [];
+  for (let i = 0; i < 12; i++) {
+    const g = document.createElementNS(SVG_NS, 'g');
+    const c = document.createElementNS(SVG_NS, 'circle');
+    c.setAttribute('r', '7');
+    c.setAttribute('fill', '#38bdf8');
+    c.setAttribute('stroke', '#0284c7');
+    c.setAttribute('stroke-width', '1.5');
+    const t = document.createElementNS(SVG_NS, 'text');
+    t.setAttribute('text-anchor', 'middle');
+    t.setAttribute('dy', '3.5');
+    t.setAttribute('font-size', '11');
+    t.setAttribute('font-weight', '800');
+    t.setAttribute('fill', '#08141f');
+    t.textContent = '−';
+    g.appendChild(c);
+    g.appendChild(t);
+    electronsG.appendChild(g);
+    electrons.push({ el: g, baseX: 118 + i * 26.5, row: i % 2 === 0 ? -9 : 9 });
+  }
+
+  const droplets = [];
+  for (let i = 0; i < 7; i++) {
+    const c = document.createElementNS(SVG_NS, 'circle');
+    c.setAttribute('r', '4.5');
+    c.setAttribute('fill', '#38bdf8');
+    dropletsG.appendChild(c);
+    droplets.push({ el: c, baseX: 118 + i * 28 });
+  }
+
+  function updateStatic() {
+    const I = state.v / state.r;
+    outV.textContent = `${state.v} V`;
+    outR.textContent = `${state.r} Ω`;
+    statV.textContent = state.mode === 'dc' ? `${state.v} V` : `±${state.v} V (picco)`;
+    statR.textContent = `${state.r} Ω`;
+    statI.textContent = `${I.toFixed(2)} A`;
+    statRegime.textContent = state.mode === 'dc' ? 'DC Unidirezionale' : 'AC Oscillante';
+    flowLbl.textContent = `Portata I = ${I.toFixed(2)} A`;
+
+    // Strettoia nel conduttore (dipende da R: 1..10)
+    const pinch = (state.r - 1) * 2.3;
+    const topY = 54 + pinch;
+    const botY = 114 - pinch;
+    wirePath.setAttribute(
+      'd',
+      `M 88 54 L 195 54 Q 245 ${topY} 295 54 L 442 54 L 442 114 L 295 114 Q 245 ${botY} 195 114 L 88 114 Z`
+    );
+    pinchGuide.setAttribute('y2', (54 + pinch * 0.48).toFixed(1));
+
+    // Strettoia tubo idraulico
+    const hPinch = (state.r - 1) * 1.1;
+    hydroPipe.setAttribute(
+      'd',
+      `M 98 108 L 168 108 L 190 ${110 + hPinch} L 228 ${110 + hPinch} L 250 108 L 318 108 L 318 140 L 250 140 L 228 ${138 - hPinch} L 190 ${138 - hPinch} L 168 140 L 98 140 Z`
+    );
+
+    // Livello acqua proporzionale a V (etichetta sempre sopra il serbatoio)
+    const waterH = 14 + (state.v / 24) * 96;
+    const waterY = 146 - waterH;
+    waterRect.setAttribute('y', waterY.toFixed(1));
+    waterRect.setAttribute('height', waterH.toFixed(1));
+    waterLbl.textContent = `${state.v} V`;
+
+    genLabel.textContent = state.mode === 'dc' ? 'DC' : 'AC ~';
+    genTop.textContent = state.mode === 'dc' ? 'Polo −' : '~ Fase';
+    genBot.textContent = state.mode === 'dc' ? 'Polo +' : '~ Neutro';
+    eDirText.textContent =
+      state.mode === 'dc' ? 'Moto elettroni (− → +)' : 'Elettroni oscillano (↔)';
+    iDirText.textContent =
+      state.mode === 'dc' ? 'Corrente convenz. (+ → −)' : 'Verso alternato (50 Hz)';
+    eArrowLeft.setAttribute('opacity', state.mode === 'ac' ? '1' : '0');
+    iArrowRight.setAttribute('opacity', state.mode === 'ac' ? '1' : '0');
+  }
+
+  btns.forEach((b) => {
+    b.addEventListener('click', () => {
+      state.mode = b.dataset.mode;
+      btns.forEach((x) => x.classList.toggle('active', x === b));
+      updateStatic();
+    });
+  });
+
+  inV.addEventListener('input', () => {
+    state.v = Number(inV.value);
+    updateStatic();
+  });
+  inR.addEventListener('input', () => {
+    state.r = Number(inR.value);
+    updateStatic();
+  });
+
+  let dcOffset = 0;
+  let lastT = performance.now();
+
+  function tick(now) {
+    if (!document.body.contains(root)) return;
+    const dt = Math.min((now - lastT) / 1000, 0.05);
+    lastT = now;
+
+    const I = state.v / state.r;
+    const speed = Math.min(260, 18 + I * 18);
+
+    if (state.mode === 'dc') {
+      dcOffset = (dcOffset + speed * dt) % 334;
+      electrons.forEach((e) => {
+        const x = 98 + ((e.baseX - 98 + dcOffset) % 334);
+        const distCenter = Math.abs(x - 245);
+        const squeeze = distCenter < 48 ? 1 - ((48 - distCenter) / 48) * (state.r / 12) : 1;
+        const y = 84 + e.row * squeeze;
+        e.el.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
+      });
+
+      droplets.forEach((d) => {
+        const x = 106 + ((d.baseX - 106 + dcOffset * 0.6) % 204);
+        d.el.setAttribute('cx', x.toFixed(1));
+        d.el.setAttribute('cy', '124');
+      });
+
+      // Grafico DC linea piatta
+      const yDc = 71 - (state.v / 24) * 40;
+      wavePath.setAttribute('d', `M 62 ${yDc.toFixed(1)} L 618 ${yDc.toFixed(1)}`);
+      wavePath.setAttribute('stroke', 'var(--fc-green)');
+    } else {
+      state.phase += dt * 3.4;
+      const amp = Math.min(20, 5 + I * 2.0);
+      const disp = Math.sin(state.phase) * amp;
+      electrons.forEach((e) => {
+        const x = e.baseX + disp;
+        const distCenter = Math.abs(x - 245);
+        const squeeze = distCenter < 48 ? 1 - ((48 - distCenter) / 48) * (state.r / 12) : 1;
+        const y = 84 + e.row * squeeze;
+        e.el.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
+      });
+
+      droplets.forEach((d) => {
+        const x = d.baseX + disp * 0.55;
+        d.el.setAttribute('cx', x.toFixed(1));
+        d.el.setAttribute('cy', '124');
+      });
+
+      // Grafico AC sinusoide scorrevole
+      let dStr = '';
+      const pts = 90;
+      const yAmp = (state.v / 24) * 40;
+      for (let i = 0; i <= pts; i++) {
+        const px = 62 + (i / pts) * 556;
+        const angle = (i / pts) * Math.PI * 6 - state.phase;
+        const py = 71 - Math.sin(angle) * yAmp;
+        dStr += (i === 0 ? 'M ' : ' L ') + `${px.toFixed(1)} ${py.toFixed(1)}`;
+      }
+      wavePath.setAttribute('d', dStr);
+      wavePath.setAttribute('stroke', 'var(--fc-cyan)');
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  updateStatic();
+  requestAnimationFrame(tick);
+})();
+</script>

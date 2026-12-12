@@ -1,0 +1,301 @@
+---
+const id = 'lim-lcd-' + Math.random().toString(36).slice(2, 8);
+const cols = Array.from({ length: 16 }, (_, i) => i);
+---
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="lim-header">
+    <div>
+      <div class="lim-title">Emulatore Display LCD 16×2 Interattivo</div>
+      <div class="lim-sub">Clicca una cella per eseguire <code>lcd.setCursor(col, row)</code>, scrivi testo oppure testa il classico bug senza <code>lcd.clear()</code>!</div>
+    </div>
+    <div class="lim-cursor-badge mono" data-cursor-badge>Cursore: (0, 0)</div>
+  </div>
+
+  <div class="lcd-bezel">
+    <div class="lcd-grid-inner">
+      <div class="lcd-col-header">
+        <span class="lcd-row-lbl"></span>
+        {cols.map((c) => <span class="lcd-idx">{c}</span>)}
+      </div>
+      {[0, 1].map((r) => (
+        <div class="lcd-row">
+          <span class="lcd-row-lbl">R{r}</span>
+          {cols.map((c) => (
+            <button
+              type="button"
+              class="lcd-cell"
+              data-r={r}
+              data-c={c}
+              aria-label={`Riga ${r}, Colonna ${c}`}
+            >&nbsp;</button>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="lim-input-row">
+    <input type="text" class="lim-text-input" maxlength="16" value="Ciao Mondo!" placeholder="Testo da stampare..." data-input />
+    <button type="button" class="lim-btn primary" data-print>lcd.print()</button>
+    <button type="button" class="lim-btn" data-clear>lcd.clear()</button>
+  </div>
+
+  <div class="lim-demo-row">
+    <button type="button" class="lim-btn warn" data-demo-bug>🐛 Demo Bug: "100" → "9" senza clear()</button>
+    <button type="button" class="lim-btn" data-demo-fix>✅ Fix: stampa "9  " (con spazi)</button>
+  </div>
+
+  <div class="lim-code-log mono" data-code>lcd.begin(16, 2); // Clicca una cella o premi lcd.print()</div>
+</div>
+
+<style>
+  .lim-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+  .lim-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-sub {
+    font-size: 0.85rem;
+    color: var(--sl-color-gray-2);
+  }
+  .lim-cursor-badge {
+    padding: 0.35rem 0.75rem;
+    border-radius: 8px;
+    background: var(--diag-accent-soft);
+    border: 1px solid var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  .lcd-bezel {
+    background: #14361d;
+    border: 4px solid #0b1f10;
+    border-radius: 12px;
+    padding: 0.75rem 0.65rem;
+    overflow-x: auto;
+    margin-bottom: 0.85rem;
+    box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.55);
+  }
+  .lcd-grid-inner {
+    min-width: 540px;
+    padding: 4px;
+    box-sizing: border-box;
+  }
+  .lcd-col-header,
+  .lcd-row {
+    display: grid;
+    grid-template-columns: 28px repeat(16, minmax(28px, 1fr));
+    gap: 4px;
+    align-items: center;
+  }
+  .lcd-col-header {
+    margin-bottom: 4px;
+  }
+  .lcd-row + .lcd-row {
+    margin-top: 6px;
+  }
+  .lcd-idx,
+  .lcd-row-lbl {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-align: center;
+    color: #86efac;
+    opacity: 0.9;
+  }
+  .lcd-cell {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 40px !important;
+    padding: 0;
+    border-radius: 4px;
+    border: 1px solid rgba(163, 230, 53, 0.35);
+    background: #65a30d;
+    color: #052e16;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: clamp(0.9rem, 1.8vw, 1.15rem);
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: background 0.1s ease, box-shadow 0.1s ease;
+  }
+  .lcd-cell:hover {
+    background: #84cc16;
+  }
+  .lcd-cell.cursor {
+    outline: 3px solid #fef08a;
+    background: #a3e635;
+    box-shadow: 0 0 10px rgba(254, 240, 138, 0.8);
+    z-index: 2;
+  }
+  .lim-input-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+  }
+  .lim-text-input {
+    flex: 1 1 200px;
+    min-height: 40px;
+    padding: 0.45rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.95rem;
+  }
+  .lim-demo-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .lim-btn {
+    padding: 0.45rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .lim-btn.primary {
+    background: var(--sl-color-accent-low);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+  .lim-btn.warn {
+    background: rgba(245, 158, 11, 0.18);
+    border-color: #f59e0b;
+    color: var(--sl-color-text);
+  }
+  .lim-code-log {
+    padding: 0.65rem 0.9rem;
+    border-radius: 8px;
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-inline-start: 4px solid var(--sl-color-accent);
+    font-size: 0.84rem;
+    white-space: pre-wrap;
+    overflow-x: auto;
+    color: var(--sl-color-accent-high);
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+(() => {
+  const root = document.getElementById(id);
+  if (!root) return;
+
+  const grid = [Array(16).fill(' '), Array(16).fill(' ')];
+  let curR = 0;
+  let curC = 0;
+  let bugStep = 0;
+
+  const cells = Array.from(root.querySelectorAll('.lcd-cell'));
+  const badge = root.querySelector('[data-cursor-badge]');
+  const input = root.querySelector('[data-input]');
+  const codeEl = root.querySelector('[data-code]');
+
+  function render() {
+    badge.textContent = 'Cursore: (col=' + curC + ', row=' + curR + ')';
+    cells.forEach((cell) => {
+      const r = Number(cell.getAttribute('data-r'));
+      const c = Number(cell.getAttribute('data-c'));
+      const ch = grid[r][c];
+      cell.textContent = ch === ' ' ? '\u00A0' : ch;
+      cell.classList.toggle('cursor', r === curR && c === curC);
+    });
+  }
+
+  function writeText(text) {
+    for (let i = 0; i < text.length; i++) {
+      if (curC < 16) {
+        grid[curR][curC] = text[i];
+        curC++;
+      }
+    }
+    if (curC >= 16) curC = 15;
+    render();
+  }
+
+  function clearAll() {
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 16; c++) grid[r][c] = ' ';
+    }
+    curR = 0;
+    curC = 0;
+    render();
+  }
+
+  cells.forEach((cell) => {
+    cell.addEventListener('click', () => {
+      curR = Number(cell.getAttribute('data-r'));
+      curC = Number(cell.getAttribute('data-c'));
+      codeEl.textContent = 'lcd.setCursor(' + curC + ', ' + curR + ');';
+      render();
+    });
+  });
+
+  root.querySelector('[data-print]').addEventListener('click', () => {
+    const txt = input.value;
+    const startC = curC;
+    const startR = curR;
+    writeText(txt);
+    codeEl.textContent = 'lcd.setCursor(' + startC + ', ' + startR + ');\nlcd.print("' + txt + '");';
+  });
+
+  root.querySelector('[data-clear]').addEventListener('click', () => {
+    clearAll();
+    bugStep = 0;
+    codeEl.textContent = 'lcd.clear(); // Display pulito, cursore a (0, 0)';
+  });
+
+  root.querySelector('[data-demo-bug]').addEventListener('click', () => {
+    if (bugStep === 0) {
+      clearAll();
+      curR = 0; curC = 0; writeText('Valore:');
+      curR = 1; curC = 0; writeText('100');
+      bugStep = 1;
+      codeEl.textContent = '// Passo 1: scrivo 100 sulla riga 1\nlcd.setCursor(0, 1); lcd.print(100);\n// Clicca di nuovo il bottone Bug per sovrascrivere con 9!';
+    } else {
+      curR = 1; curC = 0; writeText('9');
+      bugStep = 0;
+      codeEl.textContent = '// Passo 2: scrivo 9 SENZA lcd.clear()!\nlcd.setCursor(0, 1); lcd.print(9);\n// RISULTATO SULLO SCHERMO: "900" (i due zeri vecchi restano lì!)';
+    }
+  });
+
+  root.querySelector('[data-demo-fix]').addEventListener('click', () => {
+    clearAll();
+    curR = 0; curC = 0; writeText('Valore:');
+    curR = 1; curC = 0; writeText('100');
+    curR = 1; curC = 0; writeText('9  ');
+    bugStep = 0;
+    codeEl.textContent = '// Fix: sovrascrivo con spazi i caratteri in eccesso\nlcd.setCursor(0, 1); lcd.print(9); lcd.print("  ");\n// RISULTATO PULITO: "9"';
+  });
+
+  // Initial welcome text
+  writeText('Arduino LCD 16x2');
+  curR = 1; curC = 0;
+  writeText('Clicca una cella');
+  curR = 0; curC = 0;
+  render();
+})();
+</script>

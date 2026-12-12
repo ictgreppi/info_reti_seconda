@@ -1,0 +1,200 @@
+---
+title: "3.3 Blocchi di Codice e Funzioni"
+description: "Come il codice C++ è organizzato in blocchi delimitati da parentesi graffe, cosa significa scope delle variabili e come definire e chiamare le funzioni."
+---
+
+import ScopeFunzioniSim from '/src/components/lim/ScopeFunzioniSim.astro';
+
+### Introduzione
+
+Pensa a come è scritto un libro: non è mai un muro di testo infinito (*wall of text*), ma è diviso in capitoli, paragrafi e sezioni. Ogni gruppo di frasi tratta un argomento preciso, così se cerchi un'informazione sai subito dove guardare.
+
+Il codice di Arduino funziona esattamente allo stesso modo. Le istruzioni non si scrivono tutte di fila alla rinfusa: si raggruppano in **blocchi di codice** e in **funzioni**. In questa lezione impareremo come funzionano le parentesi graffe `{ }`, perché alcune variabili "muoiono" fuori dal loro blocco (*scope*) e come creare funzioni personalizzate per rendere i nostri sketch ordinati e riutilizzabili.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. I Blocchi di Codice e l'Indentazione
+
+In C++, un **blocco di codice** è tutto ciò che si trova racchiuso tra una parentesi graffa aperta `{` e la corrispondente parentesi graffa chiusa `}`:
+
+```cpp
+{
+  // Tutto quello che è qui dentro
+  // fa parte dello stesso blocco
+  int x = 5;
+  int y = 10;
+}
+```
+
+I blocchi possono essere inseriti **uno dentro l'altro**: in questo caso parliamo di **blocco padre** (esterno) e **blocco figlio** (contenuto all'interno del padre):
+
+```cpp
+// Blocco padre
+{
+  int x = 5;
+  // Blocco figlio
+  {
+    int y = 10;
+  }
+}
+```
+
+:::note[L'importanza dell'indentazione]
+Nota come il blocco figlio sia spostato verso destra rispetto al blocco padre. Questa spaziatura si chiama **indentazione** ed è essenziale per leggere il codice a colpo d'occhio. Su Arduino IDE puoi allineare tutto automaticamente premendo `Ctrl + T`; su Tinkercad questa scorciatoia non è disponibile, ma puoi usare formattatori online come <a href="https://codebeautify.org/cpp-formatter-beautifier" target="_blank" rel="noopener noreferrer">CodeBeautify</a>.
+:::
+
+#### 2. Scope: la Visibilità delle Variabili (Locali vs Globali)
+
+Una variabile dichiarata dentro un blocco **esiste solo all'interno di quel blocco e dei suoi blocchi figli**. Appena Arduino incontra la parentesi graffa chiusa `}`, la variabile viene distrutta dalla memoria locale e non è più accessibile. Questa regola si chiama **scope** (o *visibilità*).
+
+```cpp
+{
+  int x = 5; // x nasce qui
+
+  {
+    int y = 10; // y nasce qui
+    Serial.println(x); // OK: x è visibile nel blocco figlio
+    Serial.println(y); // OK: y è visibile nel proprio blocco
+  }
+  // Qui y non esiste più!
+
+  Serial.println(x); // OK: x è ancora viva
+  Serial.println(y); // ERRORE: y non esiste fuori dal suo blocco
+}
+// Qui nemmeno x esiste più
+```
+
+Lo stesso principio vale tra funzioni diverse: una variabile locale dichiarata dentro `led1()` è invisibile a `led2()`:
+
+```cpp
+void led1() {
+  int contatore = 0; // Esiste solo dentro led1()
+}
+
+void led2() {
+  Serial.println(contatore); // ERRORE: contatore non esiste qui
+}
+```
+
+Se invece una variabile deve essere condivisa da **tutte le funzioni**, la dichiariamo **fuori da ogni blocco**, in cima al file: si chiama **variabile globale**.
+
+```cpp
+int contatore = 0; // Variabile globale: visibile ovunque
+
+void led1() {
+  contatore++; // Accessibile
+}
+
+void led2() {
+  Serial.println(contatore); // Accessibile
+}
+```
+
+:::danger[Non abusare delle variabili globali]
+La tentazione è dichiarare tutto globale per non pensarci. È una cattiva abitudine: più variabili globali hai, più diventa difficile capire quale funzione le stia modificando e quando. La regola d'oro è dichiarare ogni variabile **nel blocco più interno possibile** in cui serve davvero.
+:::
+
+#### 3. Le Funzioni: Definizione e Chiamata
+
+Una **funzione** è un blocco di codice a cui diamo un **nome**. Invece di riscrivere le stesse istruzioni ogni volta che servono, le raccogliamo dentro la funzione e la **chiamiamo** al momento opportuno.
+
+**Analogia: le ricette di cucina.** Una ricetta *"Pasta al Pomodoro"* raccoglie tutti i passaggi una volta sola. Quando cucini non riscrivi l'intero procedimento ogni volta: dici semplicemente *"preparo la pasta al pomodoro"*.
+
+**Come si definisce una funzione:**
+
+```cpp
+// Sintassi:
+// tipo nomeFunzione() {
+//   istruzioni...
+// }
+
+void saluta() {
+  Serial.println("Ciao!");
+  Serial.println("Benvenuto.");
+}
+```
+
+La parola chiave `void` davanti al nome indica che la funzione **non restituisce nessun valore**: esegue le sue azioni e basta.
+
+**Come si chiama una funzione:** basta scrivere il suo nome seguito da `()` e dal punto e virgola `;`:
+
+```cpp
+void loop() {
+  saluta(); // Arduino salta dentro saluta() ed esegue tutto il suo blocco
+  saluta(); // Possiamo chiamarla quante volte vogliamo
+}
+```
+
+#### 4. Perché Organizzare il Codice in Funzioni?
+
+Suddividere un programma in funzioni offre tre vantaggi enormi:
+
+| Vantaggio | Significato pratico |
+| :--- | :--- |
+| **1. Riutilizzo** | Scrivi il blocco una sola volta e lo richiami in più punti dello sketch. |
+| **2. Leggibilità** | Il `loop()` diventa un indice chiarissimo delle operazioni svolte dal programma. |
+| **3. Manutenzione** | Se un sensore legge male, sai subito quale funzione correggere senza cercare tra centinaia di righe. |
+
+Guarda quanto diventa pulito e leggibile un `loop()` organizzato per funzioni:
+
+```cpp
+void loop() {
+  leggiSensori();
+  aggiornaDisplay();
+  controllaAllarmi();
+}
+```
+
+#### 5. Segui le Chiamate e lo Scope dal Vivo (Simulatore LIM)
+
+Usa **Passo Avanti** o **Auto Play** per osservare come Arduino salta da `loop()` dentro ogni funzione, come la variabile **globale** conserva il suo valore e come le variabili **locali** nascono alla `{` e spariscono alla `}`!
+
+<ScopeFunzioniSim />
+
+:::tip[Idea chiave]
+Le funzioni trasformano uno sketch confuso in mattoncini ordinati e riutilizzabili; lo *scope* protegge le variabili locali confinandole dentro le parentesi graffe `{ }` in cui sono nate.
+:::
+
+:::caution[Errore tipico in verifica]
+Dichiarare una variabile dentro una funzione (o dentro `setup()`) e poi provare a usarla dentro `loop()` o in un'altra funzione. Il compilatore risponderà `'nome' was not declared in this scope`: se un dato deve sopravvivere tra funzioni diverse, deve essere globale!
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Cosa indica la parola chiave <code>void</code> davanti al nome di una funzione come <code>void saluta()</code>?</summary>
+  <p>Indica che la funzione <strong>non restituisce alcun valore</strong> al chiamante: si limita a eseguire le istruzioni contenute nel proprio blocco.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Una variabile dichiarata dentro un blocco figlio è sempre visibile anche nel blocco padre che lo contiene.</summary>
+  <p><strong>Falso.</strong> Vale esattamente il contrario: il blocco figlio vede le variabili del padre, ma una variabile nata nel blocco figlio viene distrutta appena si chiude la sua graffa <code>&#125;</code>.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Ho definito <code>void lampeggia() &#123; ... &#125;</code>, ma dentro <code>loop()</code> ho scritto solo <code>lampeggia;</code> senza parentesi tonde. Il codice verrà eseguito?</summary>
+  <p>No: per <strong>chiamare</strong> una funzione occorrono sempre le parentesi tonde seguite dal punto e virgola: <code>lampeggia();</code>.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Blocchi `{ }`:** delimitano gruppi logici di istruzioni e possono essere annidati in blocchi padre e blocchi figlio.
+* **Indentazione:** rientrare verso destra ogni blocco figlio rende leggibile la struttura del codice (`Ctrl + T` in Arduino IDE).
+* **Scope (visibilità):** ogni variabile locale vive solo dentro il blocco `{ }` in cui è dichiarata; alla chiusura `}` viene eliminata.
+* **Variabili globali:** dichiarate fuori da tutte le funzioni, sono visibili ovunque, ma vanno usate con parsimonia.
+* **Funzioni (`void nome()`):** raccolgono blocchi di codice con un nome per favorire riutilizzo, leggibilità e manutenzione.
+
+---
+
+### Glossario
+
+* **Blocco di codice:** Insieme di istruzioni delimitato da una coppia di parentesi graffe `{` e `}`.
+* **Indentazione:** Spostamento verso destra (con spazi o tabulazioni) delle righe interne a un blocco per evidenziarne visivamente la gerarchia.
+* **Scope (Visibilità):** L'area del programma in cui una variabile esiste ed è accessibile.
+* **Variabile Locale:** Variabile dichiarata dentro un blocco o una funzione, creata all'ingresso e distrutta all'uscita dal blocco.
+* **Variabile Globale:** Variabile dichiarata fuori da tutti i blocchi, visibile e modificabile da qualsiasi funzione dello sketch.
+* **Funzione:** Blocco di codice identificato da un nome, eseguibile su richiesta tramite una *chiamata* (es. `saluta();`).

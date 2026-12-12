@@ -1,52 +1,217 @@
 ---
 import Default from '@astrojs/starlight/components/ThemeSelect.astro';
 import type { Props } from '@astrojs/starlight/props';
+
+const sitePrefix = (import.meta.env.BASE_URL || '/').replace(/^\/+|\/+$/g, '').replace(/[^a-z0-9_-]/gi, '_') || 'site';
 ---
-<div style="display: flex; align-items: center; gap: 0.5rem;">
-  
-  <!-- Nuovi bottoni per lo Zoom del testo -->
-  <button 
-    onclick="cambiaZoom(-0.1)" 
-    style="padding: 5px 10px; background-color: transparent; color: inherit; border: 1px solid var(--sl-color-gray-4); border-radius: 6px; cursor: pointer; font-size: 0.9rem; font-weight: bold;"
+<div class="lim-toolbar" data-lim-prefix={sitePrefix}>
+  <button
+    type="button"
+    data-lim-action="zoom-out"
+    class="lim-btn"
     title="Riduci testo"
+    aria-label="Riduci testo"
   >
     A-
   </button>
-  <button 
-    onclick="cambiaZoom(0.1)" 
-    style="padding: 5px 10px; background-color: transparent; color: inherit; border: 1px solid var(--sl-color-gray-4); border-radius: 6px; cursor: pointer; font-size: 0.9rem; font-weight: bold;"
+  <button
+    type="button"
+    data-lim-action="zoom-reset"
+    class="lim-btn lim-zoom-badge"
+    title="Ripristina zoom al 100%"
+    aria-label="Ripristina zoom al 100%"
+    hidden
+  >
+    100%
+  </button>
+  <button
+    type="button"
+    data-lim-action="zoom-in"
+    class="lim-btn"
     title="Ingrandisci testo"
+    aria-label="Ingrandisci testo"
   >
     A+
   </button>
-
-  <!-- Bottone Schermo Intero esistente -->
-  <button 
-    onclick="document.body.classList.toggle('schermo-intero')" 
-    style="padding: 5px 10px; background-color: transparent; color: inherit; border: 1px solid var(--sl-color-gray-4); border-radius: 6px; cursor: pointer; font-size: 0.9rem;"
-    title="Attiva/Disattiva Schermo Intero"
+  <button
+    type="button"
+    data-lim-action="toc"
+    class="lim-btn lim-btn-toc"
+    aria-expanded="false"
+    title="Apri o chiudi l'indice analitico della lezione"
+  >
+    📑 Indice
+  </button>
+  <button
+    type="button"
+    data-lim-action="fullscreen"
+    class="lim-btn"
+    aria-pressed="false"
+    title="Attiva/Disattiva Schermo Intero per LIM"
   >
     ↔️ Schermo Intero
   </button>
-  
   <Default {...Astro.props} />
 </div>
 
-<!-- Piccolo script per gestire l'ingrandimento -->
-<script is:inline>
-  let livelloZoom = 1;
-  
-  function cambiaZoom(modifica) {
-    livelloZoom += modifica;
-    
-    // Limiti di sicurezza: evita che il testo diventi illeggibile (troppo piccolo o gigante)
-    if (livelloZoom < 0.7) livelloZoom = 0.7;
-    if (livelloZoom > 2.5) livelloZoom = 2.5;
-    
-    // Cerca l'area centrale (il tag <main> della pagina) e applica lo zoom
-    const areaCentrale = document.querySelector('main');
-    if (areaCentrale) {
-      areaCentrale.style.zoom = livelloZoom;
+<style>
+  .lim-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .lim-btn {
+    padding: 5px 10px;
+    background-color: transparent;
+    color: inherit;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .lim-btn:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent);
+  }
+
+  .lim-btn.is-active {
+    background-color: var(--sl-color-accent);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-bg);
+  }
+
+  .lim-zoom-badge {
+    font-size: 0.78rem;
+    padding: 5px 7px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :global(html:not([data-has-toc])) .lim-btn-toc {
+    display: none;
+  }
+
+  @media (max-width: 71.999rem) {
+    .lim-btn-toc {
+      display: none;
     }
   }
+</style>
+
+<script is:inline>
+  (function () {
+    if (window.__tpsLimToolbarInit) return;
+    window.__tpsLimToolbarInit = true;
+
+    const prefix = document.querySelector('.lim-toolbar')?.getAttribute('data-lim-prefix') || 'site';
+    const KEY_FULLSCREEN = `${prefix}_schermo_intero`;
+    const KEY_ZOOM = `${prefix}_zoom`;
+
+    function safeGet(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    }
+
+    function safeSet(key, val) {
+      try {
+        localStorage.setItem(key, val);
+      } catch {
+        // Ignora errori in modalità privata o storage bloccato
+      }
+    }
+
+    let livelloZoom = parseFloat(safeGet(KEY_ZOOM) || '1');
+    if (!Number.isFinite(livelloZoom) || livelloZoom < 0.7 || livelloZoom > 2.5) {
+      livelloZoom = 1;
+    }
+
+    function aggiornaUIZoom() {
+      const isDefault = Math.abs(livelloZoom - 1) < 0.01;
+      const label = Math.round(livelloZoom * 100) + '%';
+      document.querySelectorAll('[data-lim-action="zoom-reset"]').forEach((btn) => {
+        btn.hidden = isDefault;
+        btn.textContent = label;
+      });
+    }
+
+    function applicaZoom(val) {
+      livelloZoom = Math.round(Math.min(2.5, Math.max(0.7, val)) * 10) / 10;
+      document.documentElement.style.setProperty('--lim-zoom', String(livelloZoom));
+      safeSet(KEY_ZOOM, String(livelloZoom));
+      aggiornaUIZoom();
+    }
+
+    function aggiornaUISchermoIntero() {
+      const attivo = document.body.classList.contains('schermo-intero');
+      document.querySelectorAll('[data-lim-action="fullscreen"]').forEach((btn) => {
+        btn.classList.toggle('is-active', attivo);
+        btn.setAttribute('aria-pressed', String(attivo));
+      });
+    }
+
+    function impostaSchermoIntero(attivo) {
+      document.body.classList.toggle('schermo-intero', attivo);
+      safeSet(KEY_FULLSCREEN, attivo ? '1' : '0');
+      aggiornaUISchermoIntero();
+    }
+
+    function impostaToc(aperto) {
+      document.body.classList.toggle('toc-aperto', aperto);
+      document.querySelectorAll('[data-lim-action="toc"]').forEach((btn) => {
+        btn.classList.toggle('is-active', aperto);
+        btn.setAttribute('aria-expanded', String(aperto));
+      });
+    }
+
+    applicaZoom(livelloZoom);
+    impostaSchermoIntero(safeGet(KEY_FULLSCREEN) === '1');
+
+    document.addEventListener('DOMContentLoaded', () => {
+      aggiornaUIZoom();
+      aggiornaUISchermoIntero();
+    });
+
+    document.addEventListener('click', (e) => {
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+
+      const btn = target.closest('[data-lim-action]');
+      if (btn) {
+        const action = btn.getAttribute('data-lim-action');
+        if (action === 'zoom-out') {
+          applicaZoom(livelloZoom - 0.1);
+        } else if (action === 'zoom-in') {
+          applicaZoom(livelloZoom + 0.1);
+        } else if (action === 'zoom-reset') {
+          applicaZoom(1);
+        } else if (action === 'fullscreen') {
+          impostaSchermoIntero(!document.body.classList.contains('schermo-intero'));
+        } else if (action === 'toc') {
+          impostaToc(!document.body.classList.contains('toc-aperto'));
+        }
+        return;
+      }
+
+      if (document.body.classList.contains('toc-aperto')) {
+        const inSidebar = target.closest('.right-sidebar');
+        if (!inSidebar || target.closest('.right-sidebar a')) {
+          impostaToc(false);
+        }
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.body.classList.contains('toc-aperto')) {
+        impostaToc(false);
+      }
+    });
+  })();
 </script>

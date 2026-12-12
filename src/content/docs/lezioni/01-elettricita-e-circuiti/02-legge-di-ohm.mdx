@@ -1,0 +1,131 @@
+---
+title: "1.2 Legge di Ohm e Resistori"
+description: "Resistenza elettrica, effetto Joule, Prima Legge di Ohm (triangolo di Ohm e formule inverse) e Seconda Legge di Ohm legata a materiale, lunghezza e sezione."
+---
+
+import OhmLabSim from '/src/components/lim/OhmLabSim.astro';
+
+### Introduzione
+
+Nella lezione precedente abbiamo scoperto che la tensione spinge le cariche elettriche generando una corrente. Ma quanta corrente scorre effettivamente in un circuito quando applichiamo una certa batteria? La risposta dipende da quanto il materiale si oppone al passaggio degli elettroni.
+
+Questo capitolo introduce la **resistenza elettrica** e le due leggi scoperte dal fisico tedesco **Georg Simon Ohm**: la Prima Legge, che lega matematicamente tensione, corrente e resistenza, e la Seconda Legge, che spiega come il materiale e la geometria di un cavo determinino la sua resistenza.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. La Resistenza: L'Ostacolo al Flusso di Cariche
+
+La **resistenza elettrica**, indicata con la lettera **R**, misura l'opposizione che un materiale offre al flusso di cariche elettriche.
+
+Ma perché esiste questa opposizione? A livello microscopico, gli elettroni che si muovono in un conduttore urtano continuamente gli ioni del reticolo cristallino del materiale. Questo processo ostacola il loro movimento fluido e, come conseguenza, trasforma parte dell'energia elettrica in calore: un fenomeno fondamentale noto come **effetto Joule**.
+
+L'unità di misura della resistenza è l'**Ohm (Ω)**, in onore di Georg Simon Ohm.
+
+![Analogia Idraulica della Resistenza](/info_reti_seconda/immagini/analogia_resistenza.jpg)
+*Figura 1: Analogia idraulica della resistenza.*
+
+**Esempio pratico:** Continuando con la nostra analogia idraulica, la resistenza può essere paragonata alla larghezza o alla rugosità di un tubo. Un tubo molto stretto o con pareti ruvide offre una maggiore resistenza al flusso dell'acqua, riducendone la portata anche se la pressione (la tensione) rimane costante. In modo del tutto analogo, un conduttore con un'alta resistenza permette il passaggio di una corrente minore a parità di tensione applicata.
+
+#### 2. La Prima Legge di Ohm
+
+La **Prima Legge di Ohm** stabilisce la relazione fondamentale tra tensione, corrente e resistenza per i cosiddetti **conduttori ohmici** (tipicamente i metalli mantenuti a temperatura costante). La legge afferma che la resistenza funge da costante di proporzionalità che lega la tensione (`V`) applicata ai capi del conduttore all'intensità di corrente (`I`) che lo attraversa.
+
+La formula principale è:
+
+<div class="formula-box">
+  V = I · R
+</div>
+
+Da questa equazione fondamentale si ricavano facilmente le formule inverse, essenziali per il calcolo delle grandezze incognite in qualsiasi circuito:
+
+<div class="formula-box">
+  I = V / R &nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp; R = V / I
+</div>
+
+![Il Triangolo di Ohm](/info_reti_seconda/immagini/triangolo_ohm.jpg)
+*Figura 2: Il triangolo di Ohm per memorizzare facilmente le formule dirette e inverse.*
+
+![Rappresentazione idraulica della legge di Ohm](/info_reti_seconda/immagini/idraulica_ohm.jpg)
+*Figura 3: Rappresentazione idraulica della legge di Ohm.*
+
+È importante ricordare che non tutti i materiali obbediscono a questa regola. I conduttori che seguono questa proporzionalità lineare sono chiamati **conduttori ohmici** (come i resistori). Esistono invece componenti realizzati con semiconduttori — come i **diodi** e i **LED** — definiti **non-ohmici**, poiché il loro rapporto `V / I` non rimane costante al variare della tensione.
+
+#### 3. La Seconda Legge di Ohm: Fattori che Determinano la Resistenza
+
+Mentre la Prima Legge si concentra sulla relazione tra le grandezze all'interno di un circuito, la **Seconda Legge di Ohm** spiega *quali proprietà fisiche e geometriche* di un conduttore determinano il suo specifico valore di resistenza.
+
+La resistenza di un conduttore dipende da tre fattori fisici principali:
+1. Il **tipo di materiale** di cui è fatto (resistività `ρ`).
+2. La sua **lunghezza (`L`)**, a cui è direttamente proporzionale.
+3. L'**area della sezione trasversale (`A`)**, a cui è inversamente proporzionale.
+
+La formula che esprime questa legge è:
+
+<div class="formula-box">
+  R = ρ · (L / A)
+</div>
+
+In questa formula, **ρ (rho)** indica la **resistività** del materiale. La resistività è una proprietà intrinseca del materiale stesso e non dipende dalle sue dimensioni; nel Sistema Internazionale si misura in **Ohm per metro (`Ω·m`)** (nella pratica impiantistica si usa spesso `Ω·mm²/m`). Un blocco di rame e un filo sottilissimo di rame avranno resistenze diversissime, ma condivideranno la stessa identica resistività.
+
+| Materiale | Resistività ρ (a 20 °C) | Comportamento tipico |
+| :--- | :--- | :--- |
+| **Rame (Cu)** | `1,72 × 10⁻⁸ Ω·m` (`0,0172 Ω·mm²/m`) | Ottimo conduttore, standard per cavi elettrici |
+| **Alluminio (Al)** | `2,82 × 10⁻⁸ Ω·m` (`0,0282 Ω·mm²/m`) | Leggero ed economico, usato nei cavi ad alta tensione |
+| **Ferro (Fe)** | `9,70 × 10⁻⁸ Ω·m` (`0,097 Ω·mm²/m`) | Resistività ~5,6 volte maggiore del rame |
+| **Nichel-Cromo** | `1,10 × 10⁻⁶ Ω·m` (`1,10 Ω·mm²/m`) | Alta resistività, ideale per elementi scaldanti (stufe, phon) |
+
+**Esempio pratico:** Comprendere questa legge è vitale in elettronica e impiantistica:
+* Se **raddoppi la lunghezza (`L`)** di un filo, **raddoppi** la sua resistenza (la strada per gli elettroni è lunga il doppio).
+* Se **aumenti lo spessore o la sezione (`A`)** del filo, la resistenza **diminuisce**, perché fornisci più spazio al passaggio degli elettroni, proprio come allargare un tubo aumenta la portata dell'acqua.
+
+<OhmLabSim />
+
+:::tip[Idea chiave]
+Nella Prima Legge di Ohm (`V = I · R`), a tensione costante, **corrente e resistenza sono inversamente proporzionali**: se raddoppi la resistenza, la corrente si dimezza. Nella Seconda Legge (`R = ρ · L / A`), un cavo lungo e sottile ha resistenza alta, mentre un cavo corto e spesso ha resistenza bassissima.
+:::
+
+:::caution[Errore tipico in verifica]
+Attenzione alle **unità di misura** prima di applicare `V = I · R`! Se la corrente è data in milliampere (`mA`), va convertita in Ampere (`A`) dividendo per `1000` (es. `20 mA = 0,02 A`); allo stesso modo, se la resistenza è in kiloohm (`kΩ`), va moltiplicata per `1000` (es. `2,2 kΩ = 2200 Ω`).
+:::
+
+:::tip[Collegamento con il Laboratorio]
+Puoi mettere subito in pratica questa legge nell'esperienza dedicata: [Verifica sperimentale della Legge di Ohm](/info_reti_seconda/progetti/elettronica/01-leggeohm/).
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Qual è la corrente che attraversa un resistore da 240 Ω alimentato con una batteria da 12 V?</summary>
+  <p>Usando la formula inversa <code>I = V / R</code>: <code>I = 12 V / 240 Ω = 0,05 A = 50 mA</code>.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Se taglio esattamente a metà un filo di rame (dimezzando la lunghezza), la sua resistività ρ si dimezza.</summary>
+  <p><strong>Falso.</strong> Si dimezza la <strong>resistenza R</strong>, non la resistività! La resistività <code>ρ</code> è una proprietà intrinseca del materiale (il rame) e non cambia al variare delle dimensioni del filo.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Uno studente calcola la tensione ai capi di un resistore da 1 kΩ attraversato da 5 mA facendo <code>V = 5 × 1 = 5 V</code>. Il risultato è corretto, ma perché il procedimento è rischioso?</summary>
+  <p>In questo caso particolare <code>mA × kΩ</code> si compensa (<code>10⁻³ × 10³ = 1</code>), quindi il numero risulta <code>5 V</code> per coincidenza; tuttavia se la resistenza fosse in <code>Ω</code> e la corrente in <code>mA</code>, omettere la conversione in unità SI porterebbe a un errore di un fattore 1000!</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **La Resistenza (`R`):** È l'ostacolo incontrato dalle cariche nel conduttore; si misura in Ohm (`Ω`) e trasforma energia elettrica in calore (**effetto Joule**).
+*   **Prima Legge di Ohm:** Nei conduttori ohmici vale `V = I · R` (con formule inverse `I = V / R` e `R = V / I`), facilmente memorizzabili con il Triangolo di Ohm.
+*   **Conduttori ohmici e non-ohmici:** I resistori metallici rispettano la proporzionalità lineare; semiconduttori come diodi e LED sono non-ohmici.
+*   **Seconda Legge di Ohm:** La resistenza dipende dal materiale (`ρ`), dalla lunghezza (`L`) e dalla sezione (`A`) secondo `R = ρ · (L / A)`.
+*   **Effetto della geometria:** Più un filo è lungo, maggiore è la sua resistenza; più è spesso (sezione ampia), minore è la sua resistenza.
+
+---
+
+### Glossario
+
+*   **Conduttore Ohmico (o Resistore):** Materiale (generalmente metallico a temperatura costante) per il quale il rapporto `V / I` rimane costante.
+*   **Effetto Joule:** Fenomeno fisico per cui il passaggio di corrente elettrica attraverso un conduttore dotato di resistenza produce calore.
+*   **Ohm (Ω):** Unità di misura della resistenza elettrica nel Sistema Internazionale (`1 Ω = 1 V / 1 A`).
+*   **Resistività (ρ):** Proprietà intrinseca di un materiale che quantifica la sua tendenza a opporsi al passaggio della corrente elettrica; si misura in `Ω·m`.

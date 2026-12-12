@@ -1,0 +1,190 @@
+---
+title: "4.9 Matrix Keypad"
+description: "Come funziona la scansione a righe e colonne di un tastierino a matrice 4x4, come collegarlo con soli 8 pin ad Arduino e come leggere i tasti con la libreria Keypad."
+---
+
+import KeypadMatrixSim from '/src/components/lim/KeypadMatrixSim.astro';
+
+### Introduzione
+
+Nella lezione precedente abbiamo imparato a organizzare i dati in **matrici 2D** con righe e colonne. Ora vediamo una delle applicazioni hardware più geniali di questo concetto: il **Matrix Keypad** (tastierino a matrice), proprio quello che troviamo ogni giorno su bancomat, citofoni, casseforti e pannelli d'allarme.
+
+Se volessimo collegare 16 pulsanti indipendenti ad Arduino, esauriremmo quasi tutti i pin digitali disponibili! Grazie a una disposizione a **matrice `4×4`**, invece, bastano appena **8 pin** (`4` righe + `4` colonne) per leggere 16 tasti diversi. Scopriamo come funziona la scansione "a battaglia navale" e come usare la libreria `<Keypad.h>`.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Cos'è un Matrix Keypad e Perché Usa una Griglia
+
+![Tastierino a matrice](../../../../assets/matrix_keypad.webp "Matrix Keypad")
+
+Un tastierino a matrice è un insieme di normali pulsanti disposti in un unico modulo compatto. I modelli più diffusi sono:
+* **4×4** (16 tasti: cifre `0–9`, lettere `A–D`, `*` e `#`)
+* **4×3** (12 tasti, come i vecchi telefoni)
+
+Con i pulsanti singoli servirebbe un pin per ogni tasto (16 pin per 16 tasti). Collegandoli invece a **griglia** (`R` righe e `C` colonne), il numero di pin necessari scende da `R × C` a **`R + C`** (`4 + 4 = 8` pin invece di `16`!).
+
+#### 2. Come Funziona la Scansione (la "Battaglia Navale")
+
+Sotto ogni tasto c'è un interruttore normalmente aperto. Quando premi un bottone — ad esempio il **"6"**, posto all'incrocio tra **Riga 2** e **Colonna 3** — chiudi fisicamente un ponte elettrico tra quella riga e quella colonna.
+
+Come fa Arduino a capire *quale* incrocio hai chiuso se tutti i fili sono condivisi? Esegue una **scansione velocissima una riga alla volta** (decine di volte al secondo):
+
+1. **Scansione Riga 1:** Arduino attiva solo la Riga 1 e "ascolta" le 4 colonne. Il tasto `"6"` non è qui, quindi il circuito è aperto e nessuna colonna risponde. Arduino passa alla riga seguente.
+2. **Scansione Riga 2 (Il contatto):** Arduino attiva la Riga 2. Poiché il tuo dito tiene premuto `"6"`, hai creato un ponte tra Riga 2 e Colonna 3.
+3. **Il Ritorno del Segnale:** Il segnale viaggia sulla Riga 2, attraversa il tasto premuto e scende lungo la Colonna 3 fino al pin di Arduino in ascolto.
+4. **Il Calcolo:** Arduino incrocia le coordinate: *"Ho attivato Riga 2 e ho letto il segnale su Colonna 3 → l'unico tasto a quell'incrocio è `'6'`!"*.
+
+#### 3. Simulatore Interattivo di Scansione 4×4
+
+Prova il meccanismo al rallentatore! **Tieni premuto** un tasto (oppure attiva **Blocca tasto** se stai spiegando alla LIM) e osserva la scansione gialla scorrere sulle righe `R1–R4`: quando incrocia il tasto premuto, il segnale verde raggiunge la colonna corretta `C1–C4` e `tastierino.getKey()` restituisce il carattere corrispondente!
+
+<KeypadMatrixSim />
+
+:::note[Tinkercad vs Realtà]
+I tastierini su Tinkercad funzionano in modo **identico** a quelli reali: codice e collegamenti sperimentati nel simulatore non cambiano quando si passa al componente fisico sulla breadboard.
+:::
+
+#### 4. Collegamento Hardware (8 Pin)
+
+Il tastierino `4×4` ha **8 piedini** in fila. Guardandolo frontalmente da sinistra a destra rappresentano generalmente:
+* **Pin 1, 2, 3, 4:** Righe (`R1`, `R2`, `R3`, `R4`)
+* **Pin 5, 6, 7, 8:** Colonne (`C1`, `C2`, `C3`, `C4`)
+
+Si collegano direttamente a 8 pin digitali qualsiasi di Arduino (nell'esempio più comodo, in fila dal pin `9` al pin `2`):
+
+![Collegamento Ideale e Comodo](../../../../assets/matrix_keypad_connections.png "Matrix Keypad connections")
+
+Non servono resistenze esterne: la libreria `<Keypad.h>` attiva automaticamente le resistenze di **pull-up interne** integrate nel microcontrollore di Arduino, rendendo il cablaggio pulitissimo.
+
+#### 5. Programmazione con la Libreria `<Keypad.h>`
+
+Scrivere a mano la scansione delle righe e il *debouncing* di 16 tasti sarebbe lungo e facile da sbagliare. Sfruttiamo quindi la libreria ufficiale **`<Keypad.h>`**: come abbiamo già visto per il DHT11, una libreria è una raccolta di codice già testato che fa il "lavoro sporco" dietro le quinte.
+
+:::tip[Come aggiungere la libreria]
+* **Su Tinkercad:** Clicca su **Librerie** (icona del cassetto), cerca `Keypad` e clicca **Includi**.
+* **Sull'Arduino IDE:** Vai su *Sketch → Include Library → Manage Libraries...* e installa **Keypad** (di *Mark Stanley, Alexander Brevig*).
+:::
+
+Prima del `setup()`, descriviamo alla libreria dimensioni, mappa dei caratteri (usando una **matrice 2D `char keys[ROWS][COLS]`**!) e pin collegati:
+
+```cpp
+#include <Keypad.h>
+
+const byte ROWS = 4; // Quattro righe
+const byte COLS = 4; // Quattro colonne
+
+// Mappiamo i tasti fisici tramite una matrice 2D di caratteri
+char keys[ROWS][COLS] = {
+  {'1', '2', '3', 'A'},
+  {'4', '5', '6', 'B'},
+  {'7', '8', '9', 'C'},
+  {'*', '0', '#', 'D'}
+};
+
+// Pin di Arduino collegati a righe e colonne (obbligatoriamente di tipo byte)
+byte rowPins[ROWS] = {9, 8, 7, 6}; // R1, R2, R3, R4
+byte colPins[COLS] = {5, 4, 3, 2}; // C1, C2, C3, C4
+
+// Oggetto tastierino fornito dalla libreria Keypad
+Keypad tastierino = Keypad(makeKeymap(keys), rowPins, colPins, ROWS, COLS);
+```
+
+In precedenza abbiamo definito le costanti con `#define`; qui usiamo **`const byte`** perché `const` permette di dichiarare una costante con un **tipo esplicito** (`byte`), esattamente il tipo richiesto dalla libreria `Keypad` per `ROWS`, `COLS`, `rowPins` e `colPins`.
+
+#### 6. Esempio Completo (`setup()` e `loop()`)
+
+Nel `loop()` basta interrogare `tastierino.getKey()`: se nessun tasto è stato appena premuto restituisce `NO_KEY` (equivalente a `0`/falso), altrimenti restituisce il `char` corrispondente dalla nostra matrice `keys`:
+
+```cpp
+#include <Keypad.h>
+
+const byte ROWS = 4; // Quattro righe
+const byte COLS = 4; // Quattro colonne
+
+// Mappiamo i tasti per come appaiono fisicamente utilizzando una matrice
+char keys[ROWS][COLS] = {
+  {'1', '2', '3', 'A'},
+  {'4', '5', '6', 'B'},
+  {'7', '8', '9', 'C'},
+  {'*', '0', '#', 'D'}
+};
+
+// Indichiamo i pin di Arduino a cui abbiamo collegato righe e colonne
+byte rowPins[ROWS] = {9, 8, 7, 6}; // R1, R2, R3, R4
+byte colPins[COLS] = {5, 4, 3, 2}; // C1, C2, C3, C4
+
+// Creiamo l'oggetto "tastierino" passando tutte le informazioni
+Keypad tastierino = Keypad(makeKeymap(keys), rowPins, colPins, ROWS, COLS);
+
+void setup() {
+  Serial.begin(9600);
+  Serial.println("Premi un tasto...");
+}
+
+void loop() {
+  // Legge il tasto premuto; se nessuno è premuto restituisce NO_KEY (0)
+  char tastoPremuto = tastierino.getKey();
+
+  // Se la variabile contiene effettivamente un carattere...
+  if (tastoPremuto) {
+    Serial.print("Hai premuto: ");
+    Serial.println(tastoPremuto);
+
+    // Esempio: eseguire un'azione specifica per un tasto
+    if (tastoPremuto == '*') {
+      Serial.println("Azione: Reset sistema!");
+    }
+  }
+}
+```
+
+:::tip[Idea chiave]
+Il Keypad a matrice risparmia pin collegando `R × C` pulsanti su soli `R + C` fili: la libreria `Keypad` esegue la scansione riga per riga e trasforma l'incrocio `(riga, colonna)` nel carattere definito nella matrice `char keys[ROWS][COLS]`.
+:::
+
+:::caution[Errore tipico in verifica]
+Confrontare `tastoPremuto` con un numero intero invece che con un **carattere tra apici singoli** (scrivere `if (tastoPremuto == 5)` invece di `if (tastoPremuto == '5')`), oppure dichiarare `rowPins` e `colPins` come `int` invece di `byte` causando un errore di compilazione con il costruttore `Keypad(...)`.
+:::
+
+:::tip[Collegamento con il Laboratorio]
+Usa il Matrix Keypad come controller vero e proprio per piazzare le mosse sulla griglia nel progetto [Tic-Tac-Toe (Tris)](/info_reti_seconda/progetti/arduino/05-tris/)!
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Quanti pin digitali di Arduino servono per collegare un tastierino a matrice <code>4×3</code> (12 tasti) e perché non ne servono 12?</summary>
+  <p>Servono solo <strong>7 pin</strong> (<code>4</code> per le righe + <code>3</code> per le colonne), perché i pulsanti sono collegati a griglia e individuati tramite l'incrocio tra la riga scansionata e la colonna attiva.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> La condizione <code>if (tastoPremuto == 1)</code> è corretta per verificare se l'utente ha premuto il tasto <code>1</code> sul Matrix Keypad.</summary>
+  <p><strong>Falso.</strong> <code>getKey()</code> restituisce un <code>char</code>: bisogna confrontarlo con il carattere tra apici singoli, cioè <code>if (tastoPremuto == '1')</code> (il codice ASCII di <code>'1'</code> è <code>49</code>, non <code>1</code>!).</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Un programma dichiara <code>int rowPins[ROWS] = &#123;9, 8, 7, 6&#125;;</code> e fallisce la compilazione alla riga <code>Keypad tastierino = Keypad(...);</code>. Cosa va corretto?</summary>
+  <p>La libreria <code>Keypad</code> richiede array di tipo <strong><code>byte</code></strong> (non <code>int</code>) e costanti <code>const byte ROWS = 4;</code> e <code>const byte COLS = 4;</code>.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Risparmio di pin:** Una matrice di `R × C` tasti utilizza solo `R + C` pin digitali (`4 + 4 = 8` per 16 tasti).
+* **Scansione a righe e colonne:** Arduino attiva una riga alla volta e verifica su quale colonna ritorna il segnale, determinando le coordinate esatte del tasto premuto.
+* **Pull-up interne:** Non servono resistenze esterne perché le attiva automaticamente `<Keypad.h>`.
+* **Mappa 2D:** La matrice `char keys[ROWS][COLS]` associa a ogni incrocio il carattere desiderato.
+* **`getKey()`:** Restituisce il carattere (`char`) premuto oppure `NO_KEY` (falso in un `if`) se nessun tasto è stato premuto.
+
+---
+
+### Glossario
+
+* **`const byte`:** Dichiarazione di costante tipizzata a 1 byte (`0–255`), richiesta dalla libreria `Keypad` per dimensioni e pin.
+* **`getKey()`:** Metodo non bloccante della libreria `Keypad` che restituisce il carattere del tasto appena premuto (o `NO_KEY`).
+* **Matrix Keypad:** Tastierino composto da pulsanti collegati elettricamente in una griglia di righe e colonne.
+* **Pull-up interna:** Resistenza interna ai pin di Arduino attivabile via software per mantenere stabile lo stato logico di un ingresso quando il pulsante è aperto.
+* **Scansione (*multiplexing*):** Tecnica che interroga in rapida sequenza una riga alla volta per rilevare quale tasto è chiuso sulla griglia.

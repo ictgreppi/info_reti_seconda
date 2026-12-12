@@ -1,3 +1,3 @@
-# Appunti STA
+# info_reti_seconda
 
-Libreria di appunti e materiale per le lezioni di STA di prof. Daniele Riva
+Appunti e materiale didattico per la classe seconda (STA / Informatica e Reti).

@@ -1,0 +1,323 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+import type { Props } from '@astrojs/starlight/props';
+
+const slug = Astro.locals.starlightRoute?.id ?? '';
+const isHome = slug === '' || slug === 'index';
+---
+{!isHome && (
+  <div class="print-btn-wrapper no-print">
+    <button onclick="window.print()" class="print-pdf-btn" type="button">
+      🖨️ Stampa / Salva in PDF
+    </button>
+  </div>
+)}
+
+<!-- Pillola dinamica di lettura + sezione corrente + pulsante Torna su -->
+<div id="reading-dock" class="reading-dock no-print" hidden>
+  <button
+    type="button"
+    id="reading-pill"
+    class="reading-pill"
+    title="Apri o chiudi l'indice della lezione"
+    aria-label="Avanzamento lettura e sezione corrente"
+  >
+    <span class="pill-led" aria-hidden="true"></span>
+    <span id="pill-pct" class="pill-pct">0%</span>
+    <span id="pill-sep" class="pill-sep" hidden>·</span>
+    <span id="pill-section" class="pill-section" hidden></span>
+  </button>
+
+  <button
+    type="button"
+    id="back-to-top-btn"
+    class="back-to-top"
+    aria-label="Torna all'inizio della pagina"
+    title="Torna su"
+  >
+    <svg class="btt-ring" viewBox="0 0 44 44" aria-hidden="true">
+      <circle class="btt-track" cx="22" cy="22" r="19" />
+      <circle class="btt-progress" cx="22" cy="22" r="19" />
+    </svg>
+    <span class="btt-arrow" aria-hidden="true">↑</span>
+  </button>
+</div>
+
+<Default {...Astro.props} />
+
+<style>
+  .print-btn-wrapper {
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+  }
+  .print-pdf-btn {
+    padding: 10px 18px;
+    background-color: var(--sl-color-accent);
+    color: var(--sl-color-bg);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.95rem;
+    min-height: 40px;
+    transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+  }
+  .print-pdf-btn:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  }
+
+  /* Dock in basso a destra: Pillola Capitolo + Torna su */
+  .reading-dock {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .reading-dock[hidden] {
+    display: none;
+  }
+
+  .reading-dock.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reading-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    max-width: min(320px, calc(100vw - 6.2rem));
+    padding: 0.5rem 0.85rem;
+    border-radius: 999px;
+    background: var(--sl-color-bg-nav);
+    color: var(--sl-color-text);
+    border: 1px solid var(--paper-border, var(--sl-color-hairline));
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+    font-size: 0.82rem;
+    font-weight: 500;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .reading-pill:hover {
+    border-color: var(--sl-color-accent);
+    transform: translateY(-2px);
+    box-shadow: var(--paper-card-glow, 0 6px 18px rgba(0, 0, 0, 0.24));
+  }
+
+  .pill-led {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    background: var(--sl-color-accent);
+    box-shadow: 0 0 8px var(--sl-color-accent);
+  }
+
+  .pill-pct {
+    font-family: var(--sl-font-mono);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--sl-color-accent);
+    flex-shrink: 0;
+  }
+
+  .pill-sep {
+    color: var(--diag-muted, var(--sl-color-gray-3));
+    flex-shrink: 0;
+  }
+
+  .pill-section {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  .back-to-top {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 999px;
+    background: var(--sl-color-bg-nav);
+    color: var(--sl-color-accent);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+  }
+
+  .back-to-top:hover {
+    transform: translateY(-2px);
+  }
+
+  .btt-ring {
+    position: absolute;
+    inset: 0;
+    width: 44px;
+    height: 44px;
+    transform: rotate(-90deg);
+  }
+
+  .btt-track,
+  .btt-progress {
+    fill: none;
+    stroke-width: 3;
+  }
+
+  .btt-track {
+    stroke: var(--sl-color-hairline);
+  }
+
+  .btt-progress {
+    stroke: var(--sl-color-accent);
+    stroke-linecap: round;
+    stroke-dasharray: 119.38;
+    stroke-dashoffset: 119.38;
+    transition: stroke-dashoffset 0.1s linear;
+  }
+
+  .btt-arrow {
+    position: relative;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  @media (max-width: 480px) {
+    .reading-dock {
+      right: 0.85rem;
+      bottom: 0.85rem;
+    }
+    .reading-pill {
+      padding: 0.45rem 0.72rem;
+      font-size: 0.78rem;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const dock = document.getElementById('reading-dock');
+    // Sposta il dock su document.body così lo zoom LIM su <main> non sposta gli elementi fixed
+    if (dock && dock.parentElement !== document.body) {
+      document.body.appendChild(dock);
+    }
+    const pill = document.getElementById('reading-pill');
+    const pillPct = document.getElementById('pill-pct');
+    const pillSep = document.getElementById('pill-sep');
+    const pillSection = document.getElementById('pill-section');
+    const bttBtn = document.getElementById('back-to-top-btn');
+    const bttProgress = bttBtn?.querySelector('.btt-progress');
+    const circumference = 2 * Math.PI * 19;
+
+    function getHeadings() {
+      return Array.from(
+        document.querySelectorAll('.sl-markdown-content h2, .sl-markdown-content h3, .sl-markdown-content h4')
+      ).filter((h) => h.textContent && h.textContent.trim().length > 0);
+    }
+
+    let headings = getHeadings();
+
+    function findActiveSection() {
+      if (!headings.length) return '';
+      const threshold = 135;
+      let current = '';
+      for (const h of headings) {
+        if (h.getBoundingClientRect().top <= threshold) {
+          current = h.textContent.trim();
+        } else {
+          break;
+        }
+      }
+      return current || headings[0].textContent.trim();
+    }
+
+    function update() {
+      const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+      const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const ratio = scrollHeight > 0 ? Math.min(1, Math.max(0, scrollTop / scrollHeight)) : 0;
+      const pct = Math.round(ratio * 100);
+
+      if (bttProgress) {
+        bttProgress.style.strokeDashoffset = String(circumference * (1 - ratio));
+      }
+      if (pillPct) {
+        pillPct.textContent = pct + '%';
+      }
+      if (pillSection && pillSep) {
+        const sec = findActiveSection();
+        if (sec) {
+          pillSection.textContent = sec;
+          pillSection.hidden = false;
+          pillSep.hidden = false;
+        } else {
+          pillSection.hidden = true;
+          pillSep.hidden = true;
+        }
+      }
+
+      if (dock) {
+        const show = scrollTop > 180 && scrollHeight > 220;
+        if (show) {
+          dock.hidden = false;
+          requestAnimationFrame(() => dock.classList.add('is-visible'));
+        } else {
+          dock.classList.remove('is-visible');
+          dock.hidden = true;
+        }
+      }
+    }
+
+    if (bttBtn) {
+      bttBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    if (pill) {
+      pill.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const tocBtn = document.querySelector('[data-lim-action="toc"]');
+        const isDesktop = window.matchMedia('(min-width: 72rem)').matches;
+        if (isDesktop && tocBtn && document.documentElement.hasAttribute('data-has-toc')) {
+          tocBtn.click();
+        } else {
+          const mobileToc = document.querySelector('mobile-starlight-toc summary');
+          if (mobileToc instanceof HTMLElement) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            mobileToc.click();
+          } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }
+      });
+    }
+
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', () => {
+      headings = getHeadings();
+      update();
+    }, { passive: true });
+    document.addEventListener('DOMContentLoaded', () => {
+      headings = getHeadings();
+      update();
+    });
+
+    update();
+  })();
+</script>

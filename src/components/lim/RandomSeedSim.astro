@@ -1,0 +1,400 @@
+---
+const id = 'lim-random-' + Math.random().toString(36).slice(2, 8);
+---
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="lim-header">
+    <div>
+      <div class="lim-title">Simulatore <code>random(min, max)</code> &amp; <code>randomSeed()</code></div>
+      <div class="lim-sub">Osserva l'estremo superiore <strong>escluso</strong> (<code>max - 1</code>) e confronta cosa succede al reset di Arduino con o senza seme casuale.</div>
+    </div>
+    <div class="lim-range-badge mono" data-call-lbl>random(1, 7) → [1 .. 6]</div>
+  </div>
+
+  <div class="rnd-top-grid">
+    <label class="rnd-field">
+      <span>Valore <code>min</code>: <strong class="mono" data-min-lbl>1</strong></span>
+      <input type="range" min="0" max="5" step="1" value="1" data-min />
+    </label>
+    <label class="rnd-field">
+      <span>Valore <code>max</code> (ESCLUSO): <strong class="mono" data-max-lbl>7</strong></span>
+      <input type="range" min="2" max="12" step="1" value="7" data-max />
+    </label>
+    <div class="rnd-last-box">
+      <div class="rnd-small">Ultimo estratto</div>
+      <div class="rnd-big mono" data-last>—</div>
+      <div class="rnd-small" data-total>Totale lanci: 0</div>
+    </div>
+  </div>
+
+  <div class="rnd-controls">
+    <button type="button" class="lim-btn primary" data-roll="1">🎲 Lancia 1 volta</button>
+    <button type="button" class="lim-btn primary" data-roll="20">🎲 Lancia 20 volte</button>
+    <button type="button" class="lim-btn" data-reset>🔄 Reset istogramma</button>
+  </div>
+
+  <div class="rnd-hist-box">
+    <div class="rnd-hist-head">
+      <span>Distribuzione dei valori estratti (notare che <strong class="mono" data-excl-lbl>7</strong> non esce MAI!)</span>
+    </div>
+    <div class="rnd-bars" data-bars></div>
+  </div>
+
+  <div class="rnd-seed-box">
+    <div class="rnd-seed-head">
+      <strong>Esperimento "Reset Arduino": senza vs con <code>randomSeed(analogRead(A0))</code></strong>
+      <div class="lim-seg-group">
+        <button type="button" class="lim-btn active" data-seed-mode="fixed">Senza randomSeed()</button>
+        <button type="button" class="lim-btn" data-seed-mode="seeded">Con randomSeed(analogRead(A0))</button>
+      </div>
+    </div>
+    <div class="rnd-seed-body">
+      <button type="button" class="lim-btn accent" data-arduino-reset>🔌 Simula Reset di Arduino (estrai 6 numeri)</button>
+      <div class="rnd-seq-list mono" data-seq-list>Premi il pulsante per simulare il riavvio di Arduino...</div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .widget-lim {
+    --bar-fill: #38bdf8;
+    --err-fg: #f87171;
+  }
+  :global([data-theme='light']) .widget-lim {
+    --bar-fill: #0284c7;
+    --err-fg: #b91c1c;
+  }
+  .lim-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+  .lim-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-sub {
+    font-size: 0.85rem;
+    color: var(--sl-color-gray-2);
+  }
+  .lim-range-badge {
+    padding: 0.35rem 0.75rem;
+    border-radius: 8px;
+    background: var(--diag-accent-soft);
+    border: 1px solid var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+    font-weight: 800;
+    font-size: 0.85rem;
+  }
+  .rnd-top-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.7rem;
+    margin-bottom: 0.85rem;
+  }
+  .rnd-field,
+  .rnd-last-box {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.7rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.35rem;
+    font-size: 0.86rem;
+  }
+  .rnd-last-box {
+    align-items: center;
+    text-align: center;
+  }
+  .rnd-small {
+    font-size: 0.75rem;
+    color: var(--sl-color-gray-2);
+  }
+  .rnd-big {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+    line-height: 1.1;
+  }
+  input[type='range'] {
+    width: 100%;
+    accent-color: var(--sl-color-accent);
+  }
+  .rnd-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+  }
+  .rnd-hist-box {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.8rem;
+    margin-bottom: 0.9rem;
+  }
+  .rnd-hist-head {
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-2);
+    margin-bottom: 0.7rem;
+  }
+  .rnd-bars {
+    display: flex;
+    align-items: stretch;
+    gap: 0.35rem;
+    height: 156px;
+    padding: 0.25rem 0.15rem 0.15rem;
+    overflow-x: auto;
+  }
+  .rnd-bars :global(.bar-col) {
+    flex: 1 0 32px;
+    min-width: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    gap: 0.25rem;
+  }
+  .rnd-bars :global(.bar-cnt) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--sl-color-gray-2);
+    line-height: 1.15;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .rnd-bars :global(.bar-track) {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .rnd-bars :global(.bar-rect) {
+    width: 100%;
+    max-width: 44px;
+    border-radius: 6px 6px 2px 2px;
+    background: var(--bar-fill);
+    min-height: 4px;
+    transition: height 0.2s ease;
+  }
+  .rnd-bars :global(.bar-col.excluded .bar-rect) {
+    background: rgba(239, 68, 68, 0.22);
+    border: 1px dashed #ef4444;
+  }
+  .rnd-bars :global(.bar-lbl) {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--sl-color-text);
+    line-height: 1.15;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .rnd-bars :global(.bar-col.excluded .bar-cnt),
+  .rnd-bars :global(.bar-col.excluded .bar-lbl) {
+    color: var(--err-fg);
+  }
+  .rnd-bars :global(.bar-col.excluded .bar-lbl) {
+    text-decoration: line-through;
+  }
+  .rnd-seed-box {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.85rem;
+  }
+  .rnd-seed-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.7rem;
+    font-size: 0.88rem;
+  }
+  .lim-seg-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .rnd-seed-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    align-items: flex-start;
+  }
+  .rnd-seq-list {
+    width: 100%;
+    padding: 0.65rem 0.8rem;
+    border-radius: 8px;
+    background: #050d14;
+    color: #c2e7ff;
+    border: 1px solid var(--diag-border);
+    font-size: 0.82rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-x: auto;
+    box-sizing: border-box;
+  }
+  .lim-btn {
+    padding: 0.42rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    font-weight: 700;
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+  .lim-btn.active,
+  .lim-btn.primary {
+    background: var(--sl-color-accent-low);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+  .lim-btn.accent {
+    background: var(--diag-accent-soft);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+(() => {
+  const root = document.getElementById(id);
+  if (!root) return;
+
+  let minVal = 1;
+  let maxVal = 7;
+  let counts = {};
+  let total = 0;
+  let seedMode = 'fixed';
+  let resetRuns = [];
+
+  const minIn = root.querySelector('[data-min]');
+  const maxIn = root.querySelector('[data-max]');
+  const minLbl = root.querySelector('[data-min-lbl]');
+  const maxLbl = root.querySelector('[data-max-lbl]');
+  const callLbl = root.querySelector('[data-call-lbl]');
+  const exclLbl = root.querySelector('[data-excl-lbl]');
+  const lastEl = root.querySelector('[data-last]');
+  const totalEl = root.querySelector('[data-total]');
+  const barsEl = root.querySelector('[data-bars]');
+  const seqList = root.querySelector('[data-seq-list]');
+
+  // Simple deterministic LCG to mimic Arduino's pseudo-random generator
+  function makeLcg(seed) {
+    let s = seed >>> 0;
+    return () => {
+      s = (1664525 * s + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  function resetHist() {
+    counts = {};
+    for (let v = minVal; v < maxVal; v++) counts[v] = 0;
+    total = 0;
+    lastEl.textContent = '—';
+    renderHist();
+  }
+
+  function renderHist() {
+    minLbl.textContent = String(minVal);
+    maxLbl.textContent = String(maxVal);
+    callLbl.textContent = 'random(' + minVal + ', ' + maxVal + ') → [' + minVal + ' .. ' + (maxVal - 1) + ']';
+    exclLbl.textContent = String(maxVal);
+    totalEl.textContent = 'Totale lanci: ' + total;
+
+    const maxCount = Math.max(1, ...Object.values(counts));
+    barsEl.innerHTML = '';
+
+    for (let v = minVal; v <= maxVal; v++) {
+      const isExcluded = v === maxVal;
+      const c = isExcluded ? 0 : (counts[v] || 0);
+      const pct = isExcluded ? 6 : Math.max(4, Math.round((c / maxCount) * 100));
+      const col = document.createElement('div');
+      col.className = 'bar-col' + (isExcluded ? ' excluded' : '');
+      col.innerHTML =
+        '<span class="bar-cnt">' + (isExcluded ? 'MAI' : c) + '</span>' +
+        '<div class="bar-track"><div class="bar-rect" style="height:' + pct + '%"></div></div>' +
+        '<span class="bar-lbl">' + v + '</span>';
+      barsEl.appendChild(col);
+    }
+  }
+
+  function roll(n) {
+    let last = minVal;
+    for (let i = 0; i < n; i++) {
+      last = Math.floor(Math.random() * (maxVal - minVal)) + minVal;
+      counts[last] = (counts[last] || 0) + 1;
+      total++;
+    }
+    lastEl.textContent = String(last);
+    renderHist();
+  }
+
+  minIn.addEventListener('input', () => {
+    minVal = Number(minIn.value);
+    if (maxVal <= minVal + 1) {
+      maxVal = minVal + 2;
+      maxIn.value = String(maxVal);
+    }
+    resetHist();
+  });
+
+  maxIn.addEventListener('input', () => {
+    maxVal = Number(maxIn.value);
+    if (minVal >= maxVal - 1) {
+      minVal = Math.max(0, maxVal - 2);
+      minIn.value = String(minVal);
+    }
+    resetHist();
+  });
+
+  root.querySelectorAll('[data-roll]').forEach((btn) => {
+    btn.addEventListener('click', () => roll(Number(btn.getAttribute('data-roll'))));
+  });
+
+  root.querySelector('[data-reset]').addEventListener('click', resetHist);
+
+  root.querySelectorAll('[data-seed-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      seedMode = btn.getAttribute('data-seed-mode');
+      root.querySelectorAll('[data-seed-mode]').forEach((b) => b.classList.toggle('active', b === btn));
+      resetRuns = [];
+      seqList.textContent = seedMode === 'fixed'
+        ? 'Modalità SENZA randomSeed(): premi "Simula Reset" più volte e osserva la sequenza identica!'
+        : 'Modalità CON randomSeed(analogRead(A0)): ogni reset legge rumore diverso dal pin A0!';
+    });
+  });
+
+  root.querySelector('[data-arduino-reset]').addEventListener('click', () => {
+    const seed = seedMode === 'fixed' ? 1 : Math.floor(Math.random() * 1024);
+    const rng = makeLcg(seed);
+    const seq = [];
+    for (let i = 0; i < 6; i++) {
+      seq.push(Math.floor(rng() * (maxVal - minVal)) + minVal);
+    }
+    const label = seedMode === 'fixed'
+      ? 'Reset #' + (resetRuns.length + 1) + ' (seed fisso = 1)  → [' + seq.join(', ') + ']'
+      : 'Reset #' + (resetRuns.length + 1) + ' (A0 noise = ' + seed + ') → [' + seq.join(', ') + ']';
+    resetRuns.push(label);
+    if (resetRuns.length > 5) resetRuns.shift();
+    seqList.textContent = resetRuns.join('\n');
+  });
+
+  resetHist();
+})();
+</script>

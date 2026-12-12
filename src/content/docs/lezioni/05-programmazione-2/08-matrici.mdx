@@ -1,0 +1,198 @@
+---
+title: "4.8 Matrici (Array 2D)"
+description: "Cosa sono le matrici (array bidimensionali) in C++ per Arduino, come dichiararle, leggere e modificare le celle e come scorrerle con due cicli for annidati."
+---
+
+import MatriceStepperSim from '/src/components/lim/MatriceStepperSim.astro';
+
+### Introduzione
+
+Nel modulo precedente abbiamo imparato a usare gli **array** (o vettori), immaginandoli come una singola fila di cassetti numerati da `0` in poi. Ma come facciamo se i nostri dati non stanno su una sola riga, bensì su una **griglia** — come la scacchiera del Tris, un foglio Excel, la tabella dei segmenti delle 10 cifre o la tastiera di un **Matrix Keypad** che vedremo nella prossima lezione?
+
+La risposta in C++ sono le **matrici**, dette anche **array bidimensionali (2D)**. In questa lezione vedremo come dichiararle, come accedere alle singole celle tramite coppia di coordinate `[riga][colonna]` e come visitarle o azzerarle interamente usando due **cicli `for` annidati**.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Cos'è una Matrice?
+
+Una **matrice** non è altro che un **"array di array"**: una struttura dati organizzata in **righe** (orizzontali) e **colonne** (verticali).
+
+Immagina una matrice di numeri interi con 2 righe e 3 colonne fatta così:
+
+```text
+          Colonna 0   Colonna 1   Colonna 2
+        -----------------------------------
+Riga 0 |     10          20          30
+Riga 1 |     40          50          60
+```
+
+Per trovare un dato specifico non basta più un solo indice: servono **due coordinate**, esattamente come nel gioco della **Battaglia Navale** (prima la riga, poi la colonna).
+
+#### 2. Dichiarazione e Inizializzazione in C++
+
+Su Arduino, per creare una matrice indichiamo il tipo di dato, il nome e **due coppie di parentesi quadre**: la prima specifica il numero di **righe**, la seconda il numero di **colonne**.
+
+```cpp
+// Dichiara una matrice di interi con 2 righe e 3 colonne
+int miaMatrice[2][3];
+```
+
+Possiamo anche inizializzarla immediatamente usando **parentesi graffe annidate**, una coppia per ciascuna riga:
+
+```cpp
+int miaMatrice[2][3] = {
+  {10, 20, 30}, // Valori della Riga 0
+  {40, 50, 60}  // Valori della Riga 1
+};
+```
+
+:::note[Tipi di dato omogenei]
+Esattamente come negli array monodimensionali, una matrice può contenere solo elementi dello **stesso tipo**. Non è possibile mescolare numeri `int` e caratteri `char` nella stessa matrice.
+:::
+
+#### 3. Leggere e Modificare una Singola Cella
+
+La regola degli indici è identica a quella degli array: **si conta sempre da zero**. La prima riga ha indice `0`, la prima colonna ha indice `0`. Per leggere o scrivere si usano le coordinate `[riga][colonna]`:
+
+```cpp
+int valore = miaMatrice[1][2];
+// Vai alla riga 1 (la seconda) e colonna 2 (la terza).
+// La variabile 'valore' conterrà 60.
+
+// Possiamo modificare un valore esistente con '=':
+miaMatrice[0][0] = 99;
+// Ora il numero 10 in alto a sinistra è diventato 99.
+```
+
+Per esempio, se stiamo programmando il gioco del Tris con una matrice `char griglia[3][3]` e vogliamo piazzare una `'X'` al centro:
+
+```cpp
+char griglia[3][3] = {
+  {' ', ' ', ' '},
+  {' ', ' ', ' '},
+  {' ', ' ', ' '}
+};
+
+// Inserisco una X al centro (Riga 1, Colonna 1)
+griglia[1][1] = 'X';
+```
+
+Dopo questa assegnazione, la matrice diventa:
+
+```cpp
+char griglia[3][3] = {
+  {' ', ' ', ' '},
+  {' ', 'X', ' '},
+  {' ', ' ', ' '}
+};
+```
+
+:::danger[Attenzione ai limiti (*Out of Bounds*)!]
+Se una matrice ha `2` righe (indici validi `0` e `1`), cercare di leggere o scrivere `miaMatrice[2][0]` accede a una zona di memoria che non appartiene alla matrice! Su Arduino questo bug (errore *Out of Bounds*) può corrompere altre variabili o bloccare il programma senza alcun avviso.
+:::
+
+#### 4. Scorrere e Modificare Tutta la Matrice: i Cicli Annidati
+
+Per leggere un array normale basta un solo ciclo `for`. Poiché una matrice ha due dimensioni, per visitarla tutta servono **due cicli `for` uno dentro l'altro** (*cicli annidati*):
+* Il **ciclo esterno** scorre le **righe** (es. `r` o `i`).
+* Il **ciclo interno** scorre tutte le **colonne** (es. `c` o `j`) della riga corrente, prima di passare alla riga successiva.
+
+```cpp
+int griglia[3][3] = {
+  {1, 2, 3}, // Valori della Riga 0
+  {4, 5, 6}, // Valori della Riga 1
+  {7, 8, 9}  // Valori della Riga 2
+};
+
+void setup() {
+  Serial.begin(9600);
+
+  // Ciclo esterno: scorre le righe (0, 1, 2)
+  for (int i = 0; i < 3; i++) {
+    // Ciclo interno: scorre le colonne (0, 1, 2)
+    for (int j = 0; j < 3; j++) {
+      Serial.print("[");
+      Serial.print(griglia[i][j]);
+      Serial.print("]");
+    }
+    Serial.println(); // A capo al termine di ogni riga
+  }
+}
+```
+
+Output prodotto sul Monitor Seriale:
+
+```text
+[1][2][3]
+[4][5][6]
+[7][8][9]
+```
+
+Con esattamente la stessa tecnica possiamo **modificare o azzerare tutte le celle** in poche righe — ad esempio per ripulire la scacchiera all'inizio di una nuova partita di Tris, evitando di scrivere 9 assegnazioni manuali:
+
+```cpp
+// Funzione per svuotare tutta la griglia 3x3
+void resettaGriglia() {
+  for (int i = 0; i < 3; i++) {
+    for (int j = 0; j < 3; j++) {
+      griglia[i][j] = ' ';
+    }
+  }
+}
+```
+
+#### 5. Esploratore Interattivo Matrice 2D & Cicli Annidati
+
+Clicca sulle celle della matrice `3×4` per modificarne il valore, poi usa **Passo** o **Play** per seguire dal vivo l'evoluzione degli indici `r` (righe) e `c` (colonne) e vedere come si forma l'output sul Monitor Seriale!
+
+<MatriceStepperSim />
+
+:::tip[Idea chiave]
+In una matrice `tipo nome[RIGHE][COLONNE]`, il primo indice indica sempre la **riga** e il secondo la **colonna** (entrambi partendo da `0`). Per attraversarla interamente si usano due cicli `for` annidati: esterno sulle righe, interno sulle colonne.
+:::
+
+:::caution[Errore tipico in verifica]
+Scambiare i limiti nei due `for` annidati su una matrice non quadrata (es. `int m[3][4];` dove le righe sono `3` e le colonne sono `4`, scrivendo erroneamente `r < 4` e `c < 3`), oppure usare `<=` al posto di `<` causando un accesso *Out of Bounds*.
+:::
+
+:::tip[Collegamento con il Laboratorio]
+Usa le matrici 2D e i cicli annidati per gestire la griglia di gioco nel progetto [Tic-Tac-Toe (Tris)](/info_reti_seconda/progetti/arduino/05-tris/)!
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Data la matrice <code>int tab[2][3] = &#123;&#123;10, 20, 30&#125;, &#123;40, 50, 60&#125;&#125;;</code>, quale valore restituisce <code>tab[1][0]</code>?</summary>
+  <p>Restituisce <strong><code>40</code></strong>: riga <code>1</code> (la seconda riga) e colonna <code>0</code> (il primo elemento di quella riga).</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> In un doppio ciclo <code>for</code> su <code>int m[3][4]</code> (esterno su <code>r &lt; 3</code>, interno su <code>c &lt; 4</code>), il corpo del ciclo interno viene eseguito in totale <code>7</code> volte.</summary>
+  <p><strong>Falso.</strong> Viene eseguito <strong>3 × 4 = 12 volte</strong> (4 volte per ciascuna delle 3 righe).</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Per accedere all'ultima cella in basso a destra di <code>char griglia[3][3]</code> uno studente scrive <code>griglia[3][3] = 'O';</code>. Perché è sbagliato e come va corretto?</summary>
+  <p>Gli indici validi di una matrice <code>3×3</code> sono <code>0, 1, 2</code>! L'indice <code>3</code> è fuori dai limiti (<em>Out of Bounds</em>). La cella in basso a destra è <strong><code>griglia[2][2]</code></strong>.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Matrice (Array 2D):** Struttura a griglia composta da righe e colonne di elementi tutti dello stesso tipo (`tipo nome[R][C]`).
+* **Coordinate `[riga][colonna]`:** Entrambi gli indici partono da `0` e arrivano rispettivamente a `R - 1` e `C - 1`.
+* **Inizializzazione:** Avviene con parentesi graffe annidate, una lista di valori per ogni riga.
+* **Cicli annidati:** Un `for` esterno scorre le righe e un `for` interno scorre le colonne, eseguendo `R × C` iterazioni totali.
+* **Applicazioni:** Fondamentali per mappare griglie di gioco (Tris), tastierini matriciali (Keypad) e tabelle di dati.
+
+---
+
+### Glossario
+
+* **Cicli annidati (*nested loops*):** Un ciclo (`for` o `while`) inserito all'interno del corpo di un altro ciclo; a ogni singola iterazione del ciclo esterno, quello interno si esegue interamente.
+* **Indice di riga / colonna:** Numero intero non negativo che identifica la posizione verticale (`riga`) e orizzontale (`colonna`) di una cella nella matrice.
+* **Matrice (Array bidimensionale):** Array di array organizzato su due dimensioni (`[righe][colonne]`).
+* **Out of Bounds:** Errore di accesso a una posizione di memoria esterna ai limiti dichiarati di un array o di una matrice.

@@ -1,0 +1,514 @@
+---
+const id = 'lim-pull-' + Math.random().toString(36).slice(2, 8);
+---
+
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="pull-header">
+    <div>
+      <span class="pull-badge">Laboratorio Interattivo LIM</span>
+      <h4 class="pull-title">Ingresso Flottante, Pull-Down, Pull-Up e <code>INPUT_PULLUP</code></h4>
+    </div>
+    <p class="pull-sub">Scegli la configurazione elettrica, poi premi (o blocca) il pulsante per osservare cosa legge <code>digitalRead(2)</code>.</p>
+  </div>
+
+  <div class="pull-modes" role="tablist" aria-label="Modalità ingresso digitale">
+    <button type="button" class="pull-mode-btn is-active" data-mode="floating">1. Flottante (Errore)</button>
+    <button type="button" class="pull-mode-btn" data-mode="pulldown">2. Pull-Down (10 kΩ)</button>
+    <button type="button" class="pull-mode-btn" data-mode="pullup">3. Pull-Up (10 kΩ)</button>
+    <button type="button" class="pull-mode-btn" data-mode="internal">4. INPUT_PULLUP (20 kΩ)</button>
+  </div>
+
+  <div class="pull-grid">
+    <!-- Schema Circuitale SVG -->
+    <div class="pull-circuit-card">
+      <svg viewBox="0 0 600 310" class="pull-svg" role="img" aria-label="Schema elettrico configurazione pulsante su Pin 2 di Arduino">
+        <!-- Linee di riferimento 5V e GND -->
+        <line x1="32" y1="42" x2="332" y2="42" stroke="var(--pull-vcc)" stroke-width="3.5" stroke-linecap="round" />
+        <text x="32" y="28" font-family="monospace" font-size="13" font-weight="800" fill="var(--pull-vcc)">+5 V</text>
+
+        <line x1="32" y1="268" x2="332" y2="268" stroke="var(--pull-gnd)" stroke-width="3.5" stroke-linecap="round" />
+        <text x="32" y="288" font-family="monospace" font-size="13" font-weight="800" fill="var(--pull-gnd)">GND (0 V)</text>
+
+        <!-- Ramo superiore (da 5V al nodo centrale y=155) -->
+        <line x1="164" y1="42" x2="164" y2="72" stroke="#94a3b8" stroke-width="3" data-el="top-wire-a" />
+        <line x1="164" y1="126" x2="164" y2="155" stroke="#94a3b8" stroke-width="3" data-el="top-wire-b" />
+
+        <!-- Ramo inferiore (dal nodo centrale y=155 a GND) -->
+        <line x1="164" y1="155" x2="164" y2="184" stroke="#94a3b8" stroke-width="3" data-el="bot-wire-a" />
+        <line x1="164" y1="238" x2="164" y2="268" stroke="#94a3b8" stroke-width="3" data-el="bot-wire-b" />
+
+        <!-- Pulsante SOPRA (Floating e Pull-Down) — etichetta a SINISTRA per zero collisioni con Rumore EM -->
+        <g data-el="btn-top">
+          <circle cx="164" cy="74" r="4.5" fill="#f8fafc" stroke="#334155" stroke-width="2" />
+          <circle cx="164" cy="124" r="4.5" fill="#f8fafc" stroke="#334155" stroke-width="2" />
+          <line data-el="btn-top-arm" x1="164" y1="124" x2="190" y2="78" stroke="var(--pull-low)" stroke-width="4" stroke-linecap="round" />
+          <text x="146" y="103" text-anchor="end" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="currentColor">Pulsante</text>
+        </g>
+
+        <!-- Resistore SOPRA (Pull-Up esterna) -->
+        <g data-el="res-top" style="display:none;">
+          <rect x="150" y="74" width="28" height="50" rx="5" fill="#fde68a" stroke="#92400e" stroke-width="2" />
+          <text x="138" y="103" text-anchor="end" font-family="monospace" font-size="12" font-weight="800" fill="var(--pull-warn)">R = 10 kΩ</text>
+        </g>
+
+        <!-- Resistore SOTTO (Pull-Down esterna) -->
+        <g data-el="res-bot" style="display:none;">
+          <rect x="150" y="186" width="28" height="50" rx="5" fill="#fde68a" stroke="#92400e" stroke-width="2" />
+          <text x="138" y="215" text-anchor="end" font-family="monospace" font-size="12" font-weight="800" fill="var(--pull-warn)">R = 10 kΩ</text>
+        </g>
+
+        <!-- Pulsante SOTTO (Pull-Up esterna e INPUT_PULLUP) -->
+        <g data-el="btn-bot" style="display:none;">
+          <circle cx="164" cy="186" r="4.5" fill="#f8fafc" stroke="#334155" stroke-width="2" />
+          <circle cx="164" cy="236" r="4.5" fill="#f8fafc" stroke="#334155" stroke-width="2" />
+          <line data-el="btn-bot-arm" x1="164" y1="236" x2="190" y2="190" stroke="var(--pull-low)" stroke-width="4" stroke-linecap="round" />
+          <text x="146" y="215" text-anchor="end" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="currentColor">Pulsante</text>
+        </g>
+
+        <!-- Etichetta Circuito Aperto (Floating, centrata nello spazio libero del ramo inferiore) -->
+        <g data-el="open-label">
+          <rect x="86" y="184" width="156" height="52" rx="8" fill="none" stroke="var(--pull-warn)" stroke-width="1.5" stroke-dasharray="5 4" />
+          <text x="164" y="206" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="var(--pull-warn)">Nessuna R!</text>
+          <text x="164" y="224" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="600" fill="var(--pull-warn)">(pin "antenna")</text>
+        </g>
+
+        <!-- Onde disturbo EM (Floating a riposo, ben separate a destra del pulsante) -->
+        <g data-el="noise-waves" stroke="var(--pull-warn)" stroke-width="2.2" fill="none" stroke-linecap="round">
+          <text x="276" y="96" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="var(--pull-warn)" stroke="none">Rumore EM</text>
+          <path d="M 238 112 Q 250 102 262 112 T 286 112 T 310 112" />
+          <path d="M 244 128 Q 256 118 268 128 T 292 128 T 316 128" />
+        </g>
+
+        <!-- Nodo e filo verso Pin 2 -->
+        <circle cx="164" cy="155" r="5.5" fill="var(--pull-low)" data-el="pin-node" />
+        <line data-el="pin-wire" x1="164" y1="155" x2="354" y2="155" stroke="var(--pull-low)" stroke-width="4" />
+
+        <!-- Blocco Arduino UNO (ampliato per ampio respiro su INPUT_PULLUP) -->
+        <rect x="366" y="36" width="216" height="238" rx="12" fill="#0d6e7d" stroke="#084c57" stroke-width="2.5" />
+        <text x="474" y="66" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="800" fill="#ffffff">ARDUINO UNO</text>
+
+        <!-- Pull-up INTERNA (solo modalità 4) -->
+        <g data-el="internal-res" style="display:none;">
+          <line x1="428" y1="88" x2="456" y2="88" stroke="#fca5a5" stroke-width="2.5" stroke-linecap="round" />
+          <line x1="442" y1="88" x2="442" y2="102" stroke="#fca5a5" stroke-width="2.5" />
+          <text x="466" y="92" font-family="monospace" font-size="10.5" font-weight="700" fill="#fecaca">+5 V int.</text>
+          <rect x="430" y="102" width="24" height="36" rx="4" fill="#fde68a" stroke="#92400e" stroke-width="1.8" />
+          <line x1="442" y1="138" x2="442" y2="155" stroke="#fde68a" stroke-width="2.5" />
+          <line x1="402" y1="155" x2="442" y2="155" stroke="#fde68a" stroke-width="2.5" />
+          <circle cx="442" cy="155" r="3.5" fill="#fde68a" />
+          <text x="468" y="117" font-family="monospace" font-size="11" font-weight="800" fill="#fef08a">20 kΩ</text>
+          <text x="468" y="134" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#e0f2fe">interna</text>
+        </g>
+
+        <!-- Pin 2 box -->
+        <rect x="354" y="141" width="48" height="28" rx="4" fill="#111827" stroke="#38bdf8" stroke-width="2" />
+        <text x="378" y="159" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#f8fafc">D2</text>
+
+        <!-- Display interno lettura -->
+        <rect x="386" y="196" width="176" height="58" rx="8" fill="#08141f" stroke="#38bdf8" stroke-width="1.5" />
+        <text x="474" y="216" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#cbd5e1">digitalRead(2)</text>
+        <text data-el="svg-readout" x="474" y="241" text-anchor="middle" font-family="monospace" font-size="16" font-weight="800" fill="#facc15">FLOATING</text>
+      </svg>
+    </div>
+
+    <!-- Pannello Comandi e Letture -->
+    <div class="pull-controls-card">
+      <div class="pull-press-area">
+        <button type="button" class="pull-push-btn" data-action="push">
+          Premi e tieni il pulsante
+        </button>
+        <button type="button" class="pull-lock-btn" data-action="lock" aria-pressed="false">
+          Tieni premuto: OFF
+        </button>
+      </div>
+
+      <div class="pull-readout-grid">
+        <div class="pull-stat">
+          <span class="pull-stat-lbl">Stato fisico</span>
+          <strong class="pull-stat-val" data-out="btn-state">Rilasciato</strong>
+        </div>
+        <div class="pull-stat">
+          <span class="pull-stat-lbl">Valore letto</span>
+          <strong class="pull-stat-val" data-out="read-val">HIGH / LOW (?)</strong>
+        </div>
+      </div>
+
+      <div class="pull-code-snippet">
+        <span class="pull-stat-lbl">Configurazione nel <code>setup()</code></span>
+        <code data-out="setup-code">pinMode(2, INPUT);</code>
+      </div>
+
+      <div class="pull-alert" data-out="alert"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .pull-header {
+    margin-bottom: 0.85rem;
+  }
+  .pull-badge {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: var(--diag-accent-soft);
+    color: var(--sl-color-accent);
+    margin-bottom: 0.3rem;
+  }
+  .pull-title {
+    margin: 0;
+    font-size: 1.12rem;
+    color: var(--sl-color-accent-high);
+  }
+  .pull-sub {
+    margin: 0.25rem 0 0;
+    font-size: 0.9rem;
+    color: var(--sl-color-gray-2);
+  }
+  .pull-modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.95rem;
+  }
+  .pull-mode-btn {
+    min-height: 40px;
+    padding: 0.45rem 0.8rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: transparent;
+    color: var(--sl-color-text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+  .pull-mode-btn:hover {
+    background: var(--diag-accent-soft);
+  }
+  .pull-mode-btn.is-active {
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+    border-color: var(--sl-color-accent);
+  }
+  .pull-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr);
+    gap: 1rem;
+    align-items: stretch;
+  }
+  @media (max-width: 860px) {
+    .pull-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .pull-circuit-card,
+  .pull-controls-card {
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    padding: 0.9rem;
+  }
+  .pull-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    color: var(--sl-color-text);
+    --pull-vcc: #f87171;
+    --pull-gnd: #94a3b8;
+    --pull-warn: #fbbf24;
+    --pull-low: #38bdf8;
+  }
+  :global(:root[data-theme='light']) .pull-svg {
+    --pull-vcc: #dc2626;
+    --pull-gnd: #475569;
+    --pull-warn: #b45309;
+    --pull-low: #0284c7;
+  }
+  .pull-controls-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    justify-content: space-between;
+  }
+  .pull-press-area {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  .pull-push-btn {
+    min-height: 52px;
+    padding: 0.65rem 1rem;
+    border-radius: 10px;
+    border: 2px solid var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    user-select: none;
+    touch-action: none;
+    transition: transform 0.08s ease, filter 0.12s ease;
+  }
+  .pull-push-btn.is-pressed {
+    transform: scale(0.98);
+    filter: brightness(1.18);
+  }
+  .pull-lock-btn {
+    min-height: 40px;
+    padding: 0.4rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: transparent;
+    color: var(--sl-color-text);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pull-lock-btn[aria-pressed='true'] {
+    background: var(--diag-accent-soft);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+  .pull-readout-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+  .pull-stat,
+  .pull-code-snippet {
+    padding: 0.6rem 0.75rem;
+    border-radius: 8px;
+    background: var(--diag-accent-soft);
+    border: 1px solid var(--diag-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .pull-stat-lbl {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-2);
+  }
+  .pull-stat-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.95rem;
+    color: var(--sl-color-accent-high);
+  }
+  .pull-code-snippet code {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--sl-color-accent-high);
+  }
+  .pull-alert {
+    padding: 0.7rem 0.8rem;
+    border-radius: 8px;
+    border-left: 4px solid var(--sl-color-accent);
+    background: var(--diag-accent-soft);
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: var(--sl-color-text);
+  }
+  .pull-alert.is-warn {
+    border-left-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.14);
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+  (() => {
+    const root = document.getElementById(id);
+    if (!root) return;
+
+    const modeBtns = Array.from(root.querySelectorAll('.pull-mode-btn'));
+    const pushBtn = root.querySelector('[data-action="push"]');
+    const lockBtn = root.querySelector('[data-action="lock"]');
+    const outBtnState = root.querySelector('[data-out="btn-state"]');
+    const outReadVal = root.querySelector('[data-out="read-val"]');
+    const outSetup = root.querySelector('[data-out="setup-code"]');
+    const outAlert = root.querySelector('[data-out="alert"]');
+
+    const btnTop = root.querySelector('[data-el="btn-top"]');
+    const btnTopArm = root.querySelector('[data-el="btn-top-arm"]');
+    const resTop = root.querySelector('[data-el="res-top"]');
+    const resBot = root.querySelector('[data-el="res-bot"]');
+    const btnBot = root.querySelector('[data-el="btn-bot"]');
+    const btnBotArm = root.querySelector('[data-el="btn-bot-arm"]');
+    const openLabel = root.querySelector('[data-el="open-label"]');
+    const noiseWaves = root.querySelector('[data-el="noise-waves"]');
+    const internalRes = root.querySelector('[data-el="internal-res"]');
+    const topWireA = root.querySelector('[data-el="top-wire-a"]');
+    const topWireB = root.querySelector('[data-el="top-wire-b"]');
+    const botWireA = root.querySelector('[data-el="bot-wire-a"]');
+    const botWireB = root.querySelector('[data-el="bot-wire-b"]');
+    const pinNode = root.querySelector('[data-el="pin-node"]');
+    const pinWire = root.querySelector('[data-el="pin-wire"]');
+    const svgReadout = root.querySelector('[data-el="svg-readout"]');
+
+    let mode = 'floating';
+    let held = false;
+    let locked = false;
+    let floatBit = true;
+
+    const isPressed = () => held || locked;
+
+    function updateCircuitLayout() {
+      const showTopBtn = mode === 'floating' || mode === 'pulldown';
+      const showTopRes = mode === 'pullup';
+      const showBotRes = mode === 'pulldown';
+      const showBotBtn = mode === 'pullup' || mode === 'internal';
+      const showTopWires = mode !== 'internal';
+      const showBotWires = mode !== 'floating';
+
+      if (btnTop) btnTop.style.display = showTopBtn ? '' : 'none';
+      if (resTop) resTop.style.display = showTopRes ? '' : 'none';
+      if (resBot) resBot.style.display = showBotRes ? '' : 'none';
+      if (btnBot) btnBot.style.display = showBotBtn ? '' : 'none';
+      if (openLabel) openLabel.style.display = mode === 'floating' ? '' : 'none';
+      if (internalRes) internalRes.style.display = mode === 'internal' ? '' : 'none';
+
+      if (topWireA) topWireA.style.display = showTopWires ? '' : 'none';
+      if (topWireB) topWireB.style.display = showTopWires ? '' : 'none';
+      if (botWireA) botWireA.style.display = showBotWires ? '' : 'none';
+      if (botWireB) botWireB.style.display = showBotWires ? '' : 'none';
+
+      if (outSetup) {
+        outSetup.textContent = mode === 'internal'
+          ? 'pinMode(2, INPUT_PULLUP);'
+          : 'pinMode(2, INPUT);';
+      }
+    }
+
+    function renderState() {
+      const pressed = isPressed();
+      if (pushBtn) pushBtn.classList.toggle('is-pressed', pressed);
+      if (outBtnState) outBtnState.textContent = pressed ? 'PREMUTO (chiuso)' : 'Rilasciato (aperto)';
+
+      // Animazione contatti pulsante
+      if (btnTopArm) {
+        btnTopArm.setAttribute('x2', pressed ? '164' : '190');
+        btnTopArm.setAttribute('y2', pressed ? '74' : '78');
+      }
+      if (btnBotArm) {
+        btnBotArm.setAttribute('x2', pressed ? '164' : '190');
+        btnBotArm.setAttribute('y2', pressed ? '186' : '190');
+      }
+
+      let logicHigh = false;
+      let isFloatingNow = false;
+
+      if (mode === 'floating') {
+        if (pressed) {
+          logicHigh = true;
+        } else {
+          isFloatingNow = true;
+          logicHigh = floatBit;
+        }
+      } else if (mode === 'pulldown') {
+        logicHigh = pressed;
+      } else {
+        // pullup e internal: logica invertita
+        logicHigh = !pressed;
+      }
+
+      if (noiseWaves) {
+        noiseWaves.style.display = isFloatingNow ? '' : 'none';
+      }
+
+      const wireColor = isFloatingNow ? 'var(--pull-warn)' : logicHigh ? 'var(--pull-vcc)' : 'var(--pull-low)';
+      if (pinWire) pinWire.setAttribute('stroke', wireColor);
+      if (pinNode) pinNode.setAttribute('fill', wireColor);
+
+      if (svgReadout) {
+        if (isFloatingNow) {
+          svgReadout.textContent = floatBit ? 'HIGH? (!)' : 'LOW? (!)';
+          svgReadout.setAttribute('fill', '#f59e0b');
+        } else {
+          svgReadout.textContent = logicHigh ? 'HIGH (5 V)' : 'LOW (0 V)';
+          svgReadout.setAttribute('fill', logicHigh ? '#4ade80' : '#93c5fd');
+        }
+      }
+
+      if (outReadVal) {
+        if (isFloatingNow) {
+          outReadVal.textContent = floatBit ? 'HIGH (casuale!)' : 'LOW (casuale!)';
+        } else {
+          outReadVal.textContent = logicHigh ? 'HIGH (5 V)' : 'LOW (0 V)';
+        }
+      }
+
+      if (outAlert) {
+        outAlert.classList.remove('is-warn');
+        if (mode === 'floating') {
+          outAlert.classList.add('is-warn');
+          outAlert.textContent = pressed
+            ? 'Premendo il pulsante il pin legge 5 V (HIGH), ma appena lo rilasci tornerà a fluttuare per colpa delle interferenze!'
+            : 'INGRESSO FLOTTANTE: senza resistenza di riferimento, il pin si comporta come un\'antenna e oscilla casualmente tra HIGH e LOW.';
+        } else if (mode === 'pulldown') {
+          outAlert.textContent = pressed
+            ? 'Logica diretta: pulsante premuto → il pin sale stabilmente a 5 V (HIGH), la resistenza da 10 kΩ evita il cortocircuito verso GND.'
+            : 'Logica diretta: pulsante a riposo → la resistenza di pull-down ancora saldamente il pin a massa (LOW / 0 V).';
+        } else if (mode === 'pullup') {
+          outAlert.classList.add('is-warn');
+          outAlert.textContent = pressed
+            ? 'LOGICA INVERTITA: premendo il pulsante il pin viene collegato a massa e legge LOW (0 V).'
+            : 'LOGICA INVERTITA: a riposo la resistenza da 10 kΩ tiene il pin ancorato a 5 V (HIGH).';
+        } else {
+          outAlert.classList.add('is-warn');
+          outAlert.textContent = pressed
+            ? 'INPUT_PULLUP (Logica invertita): pulsante premuto → digitalRead(2) restituisce LOW! Nel codice dovrai scrivere if (stato == LOW).'
+            : 'INPUT_PULLUP (Logica invertita): nessuna resistenza esterna sulla breadboard! La resistenza interna da 20 kΩ tiene il pin su HIGH a riposo.';
+        }
+      }
+    }
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        mode = btn.dataset.mode;
+        modeBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        updateCircuitLayout();
+        renderState();
+      });
+    });
+
+    if (pushBtn) {
+      pushBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        held = true;
+        renderState();
+      });
+      const release = () => {
+        if (!held) return;
+        held = false;
+        renderState();
+      };
+      pushBtn.addEventListener('pointerup', release);
+      pushBtn.addEventListener('pointerleave', release);
+      pushBtn.addEventListener('pointercancel', release);
+    }
+
+    if (lockBtn) {
+      lockBtn.addEventListener('click', () => {
+        locked = !locked;
+        lockBtn.setAttribute('aria-pressed', locked ? 'true' : 'false');
+        lockBtn.textContent = locked ? 'Tieni premuto: ON' : 'Tieni premuto: OFF';
+        renderState();
+      });
+    }
+
+    setInterval(() => {
+      if (mode === 'floating' && !isPressed()) {
+        floatBit = Math.random() > 0.45;
+        renderState();
+      }
+    }, 360);
+
+    updateCircuitLayout();
+    renderState();
+  })();
+</script>

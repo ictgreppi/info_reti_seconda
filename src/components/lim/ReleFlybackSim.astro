@@ -1,0 +1,379 @@
+---
+const id = 'lim-rele-' + Math.random().toString(36).slice(2, 8);
+---
+
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="rel-header">
+    <div class="rel-title-group">
+      <span class="rel-badge">Simulatore LIM</span>
+      <h4>Relè Elettromeccanico (SPDT), Isolamento Galvanico &amp; Diodo di Flyback</h4>
+    </div>
+    <div class="rel-actions">
+      <button type="button" class="rel-btn primary" data-act="coil">⚡ Eccita Bobina (5 V)</button>
+      <button type="button" class="rel-btn active" data-act="diode">🛡️ Diodo Flyback: PRESENTE</button>
+    </div>
+  </div>
+
+  <div class="rel-stage">
+    <svg viewBox="0 0 720 296" class="rel-svg" role="img" aria-label="Schema relè a due stadi con isolamento galvanico e diodo di flyback">
+      <!-- Box Stadio 1 (Comando 5V) -->
+      <rect x="14" y="14" width="322" height="236" rx="10" fill="none" stroke="var(--diag-border)" stroke-width="1.5" />
+      <text x="175" y="34" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--rel-cyan)">STADIO 1: COMANDO (5 V DC / Arduino)</text>
+
+      <!-- Linea di Isolamento Galvanico + Pill badge in basso (nessuna sovrapposizione) -->
+      <line x1="360" y1="14" x2="360" y2="250" stroke="var(--rel-amber)" stroke-width="2" stroke-dasharray="6,4" />
+      <rect x="264" y="258" width="192" height="24" rx="12" fill="var(--sl-color-bg)" stroke="var(--rel-amber)" stroke-width="1.6" />
+      <text x="360" y="274" text-anchor="middle" font-size="11" font-weight="800" fill="var(--rel-amber)">ISOLAMENTO GALVANICO</text>
+
+      <!-- Box Stadio 2 (Potenza 230V) -->
+      <rect x="384" y="14" width="322" height="236" rx="10" fill="none" stroke="var(--diag-border)" stroke-width="1.5" />
+      <text x="545" y="34" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--rel-red)">STADIO 2: CARICO DI POTENZA (230 V AC)</text>
+
+      <!-- STADIO 1: Generatore 5V + Interruttore + Bobina + Diodo Flyback -->
+      <rect x="26" y="102" width="60" height="66" rx="7" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" stroke-width="2" />
+      <text x="56" y="130" text-anchor="middle" font-size="13" font-weight="800" fill="var(--sl-color-accent-high)">5 V</text>
+      <text x="56" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="var(--sl-color-accent-high)">Pin Out</text>
+
+      <!-- Fili stadio 1 -->
+      <path d="M 56 102 L 56 68 L 284 68 L 284 96" fill="none" stroke="var(--sl-color-accent)" stroke-width="2.6" />
+      <path d="M 56 168 L 56 208 L 106 208" fill="none" stroke="var(--sl-color-accent)" stroke-width="2.6" />
+      <path d="M 160 208 L 284 208 L 284 168" fill="none" stroke="var(--sl-color-accent)" stroke-width="2.6" />
+
+      <!-- Interruttore / Transistor di comando -->
+      <circle cx="106" cy="208" r="4" fill="var(--sl-color-accent)" />
+      <circle cx="160" cy="208" r="4" fill="var(--sl-color-accent)" />
+      <line data-el="sw-arm" x1="106" y1="208" x2="156" y2="186" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+      <text x="133" y="234" text-anchor="middle" font-size="11" font-weight="700" fill="var(--sl-color-gray-2)">Transistor / Cmd</text>
+
+      <!-- Scintilla sul transistor (in caso di flyback senza diodo) -->
+      <g data-el="spark" opacity="0">
+        <polygon points="133,180 139,192 153,189 143,200 151,212 137,208 133,221 129,208 115,212 123,200 113,189 127,192" fill="#ef4444" stroke="#fef08a" stroke-width="1.5" />
+        <rect x="105" y="154" width="56" height="20" rx="5" fill="var(--sl-color-bg)" stroke="#ef4444" stroke-width="1.4" />
+        <text x="133" y="168" text-anchor="middle" font-size="11" font-weight="800" fill="var(--rel-red)">−80 V!</text>
+      </g>
+
+      <!-- Diodo di Flyback in antiparallelo (x=202, etichetta a sinistra senza fili dietro) -->
+      <g data-el="diode-group">
+        <line x1="202" y1="68" x2="202" y2="208" stroke="var(--rel-green)" stroke-width="2.4" />
+        <polygon points="190,144 214,144 202,122" fill="var(--rel-green)" />
+        <line x1="190" y1="120" x2="214" y2="120" stroke="var(--rel-green)" stroke-width="3" />
+      </g>
+      <text data-el="diode-lbl" x="182" y="136" text-anchor="end" font-size="11" font-weight="800" fill="var(--rel-green)">Flyback</text>
+      <g data-el="diode-absent" opacity="0">
+        <line x1="188" y1="116" x2="216" y2="148" stroke="#ef4444" stroke-width="3" />
+        <line x1="216" y1="116" x2="188" y2="148" stroke="#ef4444" stroke-width="3" />
+        <text x="182" y="136" text-anchor="end" font-size="11" font-weight="800" fill="var(--rel-red)">ASSENTE!</text>
+      </g>
+
+      <!-- Anello di ricircolo sicuro -->
+      <rect data-el="recirc" x="202" y="68" width="82" height="140" rx="6" fill="none" stroke="var(--rel-green)" stroke-width="3.5" stroke-dasharray="6,4" opacity="0" />
+
+      <!-- Bobina elettromagnetica -->
+      <rect data-el="coil-box" x="262" y="96" width="44" height="72" rx="6" fill="var(--diag-surface)" stroke="var(--sl-color-accent)" stroke-width="2.5" />
+      <path d="M 266 108 Q 284 101 302 108 M 266 122 Q 284 115 302 122 M 266 136 Q 284 129 302 136 M 266 150 Q 284 143 302 150" fill="none" stroke="#f59e0b" stroke-width="2" />
+      <!-- Pill opaca per etichetta Bobina (nessun filo attraversa il testo) -->
+      <rect x="255" y="177" width="58" height="20" rx="5" fill="var(--sl-color-bg)" stroke="var(--diag-border)" stroke-width="1.2" />
+      <text x="284" y="191" text-anchor="middle" font-size="11" font-weight="800" fill="var(--sl-color-text)">Bobina</text>
+
+      <!-- Campo magnetico (visibile quando eccitata, pill opaca sulla linea di isolamento) -->
+      <g data-el="mag-field" opacity="0">
+        <path d="M 314 108 Q 344 134 314 160" fill="none" stroke="var(--rel-cyan)" stroke-width="2.2" stroke-dasharray="4,3" />
+        <path d="M 326 96 Q 368 134 326 172" fill="none" stroke="var(--rel-cyan)" stroke-width="2.2" stroke-dasharray="4,3" />
+        <rect x="317" y="54" width="86" height="22" rx="11" fill="var(--sl-color-bg)" stroke="var(--rel-cyan)" stroke-width="1.5" />
+        <text x="360" y="69" text-anchor="middle" font-size="11" font-weight="800" fill="var(--rel-cyan)">Campo B →</text>
+      </g>
+
+      <!-- STADIO 2: Contatti COM / NC / NO e Carico 230V -->
+      <!-- Circuito Carico 230V collegato a NO (spezzato attorno al box 230 V ~) -->
+      <path d="M 510 184 L 644 184 L 644 158" fill="none" stroke="#ef4444" stroke-width="2.6" />
+      <path d="M 418 140 L 418 63 L 558 63" fill="none" stroke="#ef4444" stroke-width="2.6" />
+      <path d="M 628 63 L 644 63 L 644 106" fill="none" stroke="#ef4444" stroke-width="2.6" />
+
+      <!-- Rete 230V (base opaca + tint rosso) -->
+      <rect x="558" y="50" width="70" height="26" rx="6" fill="var(--sl-color-bg)" />
+      <rect x="558" y="50" width="70" height="26" rx="6" fill="rgba(239,68,68,0.16)" stroke="#ef4444" stroke-width="1.8" />
+      <text x="593" y="67" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--rel-red)">230 V ~</text>
+
+      <!-- COM -->
+      <circle cx="418" cy="146" r="6" fill="var(--sl-color-accent)" />
+      <text x="418" y="172" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--sl-color-text)">COM</text>
+
+      <!-- NC (in alto) -->
+      <circle cx="504" cy="114" r="6" fill="var(--rel-green)" />
+      <text x="504" y="94" text-anchor="middle" font-size="11" font-weight="800" fill="var(--rel-green)">NC (Riposo)</text>
+
+      <!-- NO (in basso) -->
+      <circle cx="504" cy="184" r="6" fill="var(--rel-amber)" />
+      <text x="504" y="212" text-anchor="middle" font-size="11" font-weight="800" fill="var(--rel-amber)">NO (Attivo)</text>
+
+      <!-- Ancora mobile -->
+      <line data-el="armature" x1="418" y1="146" x2="498" y2="117" stroke="var(--sl-color-accent-high)" stroke-width="4" stroke-linecap="round" />
+
+      <!-- Lampada Carico -->
+      <g data-el="lamp-glow"></g>
+      <circle data-el="lamp" cx="644" cy="132" r="26" fill="var(--diag-surface)" stroke="var(--sl-color-accent)" stroke-width="2.4" />
+      <text data-el="lamp-txt" x="644" y="136" text-anchor="middle" font-size="12" font-weight="800" fill="var(--sl-color-gray-2)">OFF</text>
+      <text x="644" y="212" text-anchor="middle" font-size="11" font-weight="700" fill="var(--sl-color-text)">Lampada 230 V</text>
+    </svg>
+  </div>
+
+  <!-- Mini grafico tensione sulla bobina / transistor -->
+  <div class="rel-bottom">
+    <div class="rel-scope">
+      <div class="rel-scope-title">Andamento tensione sul transistor allo spegnimento</div>
+      <svg viewBox="0 0 380 116" class="rel-svg" role="img" aria-label="Grafico picco di tensione flyback">
+        <line x1="52" y1="16" x2="52" y2="100" stroke="var(--diag-border)" stroke-width="1.2" />
+        <line x1="52" y1="48" x2="366" y2="48" stroke="var(--diag-border)" stroke-width="1.2" stroke-dasharray="3,3" />
+        <text x="46" y="28" text-anchor="end" font-size="11" font-weight="600" fill="var(--sl-color-gray-2)">+5V</text>
+        <text x="46" y="52" text-anchor="end" font-size="11" font-weight="600" fill="var(--sl-color-gray-2)">0V</text>
+        <text x="46" y="96" text-anchor="end" font-size="11" font-weight="700" fill="var(--rel-red)">-80V</text>
+        <path data-el="scope-path" d="M 54 48 L 364 48" fill="none" stroke="var(--rel-green)" stroke-width="2.6" />
+        <text data-el="scope-note" x="364" y="96" text-anchor="end" font-size="11" font-weight="700" fill="var(--sl-color-gray-2)"></text>
+      </svg>
+    </div>
+
+    <div class="rel-status info" data-el="status">
+      <strong>Stato a riposo:</strong> La bobina non è alimentata. Il contatto <strong>COM</strong> è chiuso su <strong>NC</strong>, mentre il carico su <strong>NO</strong> (lampada 230 V) è spento. Premi <em>"Eccita Bobina"</em>!
+    </div>
+  </div>
+</div>
+
+<style>
+  .widget-lim {
+    --rel-cyan: #38bdf8;
+    --rel-green: #10b981;
+    --rel-amber: #f59e0b;
+    --rel-red: #f87171;
+  }
+  :global([data-theme='light']) .widget-lim {
+    --rel-cyan: #0369a1;
+    --rel-green: #047857;
+    --rel-amber: #b45309;
+    --rel-red: #dc2626;
+  }
+  .rel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+  .rel-title-group h4 {
+    margin: 0.25rem 0 0;
+    font-size: 1.05rem;
+    color: var(--sl-color-accent-high);
+  }
+  .rel-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--diag-accent-soft);
+    color: var(--sl-color-accent);
+  }
+  .rel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .rel-btn {
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .rel-btn.primary {
+    background: var(--sl-color-accent);
+    color: var(--sl-color-bg);
+    border-color: var(--sl-color-accent);
+  }
+  .rel-btn.active {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: #10b981;
+    color: var(--sl-color-accent-high);
+  }
+  .rel-btn.danger {
+    background: #ef4444;
+    border-color: #ef4444;
+    color: #ffffff;
+  }
+  .rel-stage {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.65rem;
+    margin-bottom: 0.85rem;
+  }
+  .rel-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .rel-bottom {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) 1.3fr;
+    gap: 0.85rem;
+    align-items: stretch;
+  }
+  @media (max-width: 680px) {
+    .rel-bottom {
+      grid-template-columns: 1fr;
+    }
+  }
+  .rel-scope {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.6rem 0.75rem;
+  }
+  .rel-scope-title {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--sl-color-gray-2);
+    margin-bottom: 0.35rem;
+  }
+  .rel-status {
+    padding: 0.8rem 1rem;
+    border-radius: 10px;
+    font-size: 0.89rem;
+    line-height: 1.45;
+    border: 1.5px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    display: flex;
+    align-items: center;
+  }
+  .rel-status.ok {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: #10b981;
+  }
+  .rel-status.err {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: #ef4444;
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+(() => {
+  const root = document.getElementById(id);
+  if (!root) return;
+
+  const st = { energized: false, hasDiode: true, lastEvent: 'idle' };
+
+  const btnCoil = root.querySelector('[data-act="coil"]');
+  const btnDiode = root.querySelector('[data-act="diode"]');
+  const swArm = root.querySelector('[data-el="sw-arm"]');
+  const coilBox = root.querySelector('[data-el="coil-box"]');
+  const magField = root.querySelector('[data-el="mag-field"]');
+  const armature = root.querySelector('[data-el="armature"]');
+  const lamp = root.querySelector('[data-el="lamp"]');
+  const lampGlow = root.querySelector('[data-el="lamp-glow"]');
+  const lampTxt = root.querySelector('[data-el="lamp-txt"]');
+  const diodeG = root.querySelector('[data-el="diode-group"]');
+  const diodeLbl = root.querySelector('[data-el="diode-lbl"]');
+  const diodeAbs = root.querySelector('[data-el="diode-absent"]');
+  const spark = root.querySelector('[data-el="spark"]');
+  const recirc = root.querySelector('[data-el="recirc"]');
+  const scopePath = root.querySelector('[data-el="scope-path"]');
+  const scopeNote = root.querySelector('[data-el="scope-note"]');
+  const statusBox = root.querySelector('[data-el="status"]');
+
+  function render() {
+    diodeG.setAttribute('opacity', st.hasDiode ? '1' : '0.18');
+    diodeLbl.setAttribute('opacity', st.hasDiode ? '1' : '0');
+    diodeAbs.setAttribute('opacity', st.hasDiode ? '0' : '1');
+    btnDiode.textContent = st.hasDiode ? '🛡️ Diodo Flyback: PRESENTE' : '⚠️ Diodo Flyback: ASSENTE';
+    btnDiode.className = st.hasDiode ? 'rel-btn active' : 'rel-btn danger';
+
+    if (st.energized) {
+      btnCoil.textContent = '⏹️ Diseccita Bobina (Spegni)';
+      swArm.setAttribute('y2', '208');
+      coilBox.setAttribute('stroke', 'var(--rel-cyan)');
+      magField.setAttribute('opacity', '1');
+      armature.setAttribute('y2', '181');
+      lamp.setAttribute('fill', '#facc15');
+      lampGlow.innerHTML = '<circle cx="644" cy="132" r="36" fill="#facc15" fill-opacity="0.34" />';
+      lampTxt.textContent = 'ON';
+      lampTxt.setAttribute('fill', '#78350f');
+      spark.setAttribute('opacity', '0');
+      recirc.setAttribute('opacity', '0');
+
+      scopePath.setAttribute('d', 'M 54 48 L 116 48 L 122 24 L 364 24');
+      scopePath.setAttribute('stroke', 'var(--rel-cyan)');
+      scopeNote.textContent = 'Bobina attiva (+5 V)';
+      scopeNote.setAttribute('fill', 'var(--rel-cyan)');
+      statusBox.className = 'rel-status ok';
+      statusBox.innerHTML =
+        '<div><strong>⚡ Bobina ECCITATA (+5 V):</strong> Il campo magnetico attira l\'ancora da <strong>NC</strong> a <strong>NO</strong>. La lampada a 230 V si accende mantenendo i 5 V completamente isolati! Prova ora a <strong>diseccitare</strong> la bobina.</div>';
+    } else {
+      btnCoil.textContent = '⚡ Eccita Bobina (5 V)';
+      swArm.setAttribute('y2', '186');
+      coilBox.setAttribute('stroke', 'var(--sl-color-accent)');
+      magField.setAttribute('opacity', '0');
+      armature.setAttribute('y2', '117');
+      lamp.setAttribute('fill', 'var(--diag-surface)');
+      lampGlow.innerHTML = '';
+      lampTxt.textContent = 'OFF';
+      lampTxt.setAttribute('fill', 'var(--sl-color-gray-2)');
+
+      if (st.lastEvent === 'turnoff-safe') {
+        spark.setAttribute('opacity', '0');
+        recirc.setAttribute('opacity', '1');
+        scopePath.setAttribute('d', 'M 54 24 L 166 24 L 172 54 Q 215 50 260 48 L 364 48');
+        scopePath.setAttribute('stroke', 'var(--rel-green)');
+        scopeNote.textContent = 'Bloccato a −0,7 V (salvo)';
+        scopeNote.setAttribute('fill', 'var(--rel-green)');
+        statusBox.className = 'rel-status ok';
+        statusBox.innerHTML =
+          '<div><strong>✅ Spegnimento PROTETTO dal Diodo di Flyback!</strong> Al collasso del campo magnetico, il diodo si polarizza direttamente e fa ricircolare la corrente in sicurezza (tensione bloccata a soli −0,7 V). Arduino e transistor sono salvi!</div>';
+      } else if (st.lastEvent === 'turnoff-spike') {
+        spark.setAttribute('opacity', '1');
+        recirc.setAttribute('opacity', '0');
+        scopePath.setAttribute('d', 'M 54 24 L 166 24 L 171 92 L 184 38 L 195 58 L 218 48 L 364 48');
+        scopePath.setAttribute('stroke', '#ef4444');
+        scopeNote.textContent = 'Picco −80 V (pericolo!)';
+        scopeNote.setAttribute('fill', 'var(--rel-red)');
+        statusBox.className = 'rel-status err';
+        statusBox.innerHTML =
+          '<div><strong>💥 PICCO DI FLYBACK (−80 V)!</strong> Senza diodo di protezione, il rapido collasso del campo magnetico genera una violenta extratensione inversa che può <strong>bruciare il transistor o il pin di Arduino</strong>!</div>';
+      } else {
+        spark.setAttribute('opacity', '0');
+        recirc.setAttribute('opacity', '0');
+        scopePath.setAttribute('d', 'M 54 48 L 364 48');
+        scopePath.setAttribute('stroke', 'var(--rel-green)');
+        scopeNote.textContent = 'Riposo (0 V)';
+        scopeNote.setAttribute('fill', 'var(--sl-color-gray-2)');
+        statusBox.className = 'rel-status';
+        statusBox.innerHTML =
+          '<div><strong>Stato a riposo:</strong> La bobina non è alimentata. <strong>COM</strong> è collegato a <strong>NC</strong>, mentre la lampada su <strong>NO</strong> è spenta. Premi <em>"Eccita Bobina"</em> per testare il relè e poi spegnilo con e senza diodo!</div>';
+      }
+    }
+  }
+
+  btnCoil.addEventListener('click', () => {
+    if (st.energized) {
+      st.energized = false;
+      st.lastEvent = st.hasDiode ? 'turnoff-safe' : 'turnoff-spike';
+    } else {
+      st.energized = true;
+      st.lastEvent = 'on';
+    }
+    render();
+  });
+
+  btnDiode.addEventListener('click', () => {
+    st.hasDiode = !st.hasDiode;
+    if (!st.energized) st.lastEvent = 'idle';
+    render();
+  });
+
+  render();
+})();
+</script>

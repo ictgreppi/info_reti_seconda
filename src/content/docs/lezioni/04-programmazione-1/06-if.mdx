@@ -1,0 +1,175 @@
+---
+title: "3.6 Condizioni: if, else, else if"
+description: "Come prendere decisioni nel codice in base a condizioni con gli operatori di confronto e i costrutti if, else, else if e if annidati."
+---
+
+import IfElseFlowSim from '/src/components/lim/IfElseFlowSim.astro';
+
+### Introduzione
+
+Finora abbiamo visto codice **sequenziale**: Arduino esegue le istruzioni una dopo l'altra, sempre allo stesso modo, senza fare scelte. Un sistema intelligente, però, deve saper **reagire** in modo diverso a seconda della situazione.
+
+Un termostato accende il riscaldamento se fa freddo e lo spegne se fa caldo; un allarme suona se rileva movimento e resta silenzioso altrimenti. Per dotare Arduino di capacità decisionale utilizziamo il costrutto **`if`**, insieme alle sue estensioni **`else`** ed **`else if`**.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Il Costrutto `if` e gli Operatori di Confronto
+
+`if` significa letteralmente *"se"*. Permette di eseguire un blocco di codice **solo quando la condizione tra parentesi tonde risulta vera (`true`)**:
+
+```cpp
+// Sintassi:
+// if (condizione) {
+//   istruzioni eseguite solo se la condizione è vera
+// }
+
+int temperatura = 30;
+
+if (temperatura > 25) {
+  Serial.println("Fa caldo!");
+}
+```
+
+Se `temperatura` vale `30`, il confronto `30 > 25` è vero (`true`) e Arduino stampa `"Fa caldo!"`. Se invece valesse `20`, la condizione `20 > 25` sarebbe falsa (`false`) e l'intero blocco verrebbe saltato.
+
+Per scrivere le condizioni disponiamo di sei **operatori di confronto**:
+
+| Operatore | Significato | Esempio |
+| :---: | :--- | :--- |
+| `==` | Uguale a | `stato == HIGH` |
+| `!=` | Diverso da | `stato != LOW` |
+| `>` | Maggiore di | `temp > 30` |
+| `<` | Minore di | `temp < 0` |
+| `>=` | Maggiore o uguale a | `livello >= 100` |
+| `<=` | Minore o uguale a | `livello <= 0` |
+
+#### 2. I Rami `else` e `else if`
+
+* **`else` ("altrimenti"):** si aggiunge dopo un `if` e racchiude il codice da eseguire quando la condizione è **falsa**. È come un bivio stradale: si imbocca sempre una sola delle due strade, mai entrambe.
+  ```cpp
+  int temperatura = 15;
+
+  if (temperatura > 25) {
+    Serial.println("Fa caldo, accendo il condizionatore.");
+  } else {
+    Serial.println("Temperatura ok, condizionatore spento.");
+  }
+  ```
+
+* **`else if` ("altrimenti se"):** quando i casi possibili sono più di due, permette di testare condizioni intermedie in cascata.
+  ```cpp
+  int temperatura = 10;
+
+  if (temperatura > 30) {
+    Serial.println("Molto caldo.");
+  } else if (temperatura > 20) {
+    Serial.println("Caldo.");
+  } else if (temperatura > 10) {
+    Serial.println("Fresco.");
+  } else {
+    Serial.println("Freddo!");
+  }
+  ```
+
+Arduino controlla le condizioni **dall'alto verso il basso** e si ferma alla **prima che risulta vera**, saltando tutte le altre. Il blocco `else` finale è opzionale e raccoglie tutti i casi non intercettati in precedenza.
+
+:::note[L'ordine delle condizioni conta!]
+Nell'esempio sopra, se `temperatura` vale `35`, la prima condizione (`> 30`) è già vera: Arduino esegue solo quel blocco e salta `> 20` e `> 10` (anche se sarebbero vere!). Se scrivessi `> 10` per primo, `35` entrerebbe nel ramo `"Fresco."` e non raggiungerebbe mai `"Molto caldo."`.
+:::
+
+#### 3. Esempio Pratico e `if` Annidati
+
+Ecco un classico controllo di un LED tramite pulsante usando `if / else`:
+
+```cpp
+#define LED_PIN 5
+#define BUTTON_PIN 3
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(LED_PIN, OUTPUT);
+  pinMode(BUTTON_PIN, INPUT);
+}
+
+void loop() {
+  if (digitalRead(BUTTON_PIN) == HIGH) {
+    digitalWrite(LED_PIN, HIGH);
+    Serial.println("Pulsante premuto -> LED acceso");
+    delay(250);   // debounce
+  } else {
+    digitalWrite(LED_PIN, LOW);
+    Serial.println("Pulsante rilasciato -> LED spento");
+  }
+}
+```
+
+È anche possibile inserire un `if` dentro un altro `if`: si chiamano **`if` annidati** (un blocco figlio dentro un blocco padre):
+
+```cpp
+bool sistemaAttivo = true;
+int temperatura = 35;
+
+if (sistemaAttivo) {
+  // Entro qui solo se il sistema è attivo
+  if (temperatura > 30) {
+    // Entro qui solo se il sistema è attivo E la temperatura è alta
+    Serial.println("ALLARME: temperatura critica!");
+  }
+}
+```
+
+:::note[Evitare troppi `if` annidati]
+Annidare molti `if` uno dentro l'altro rende il codice contorto e difficile da leggere. Nella maggior parte dei casi conviene unire le condizioni in un unico `if` tramite la logica booleana (`&&`, `||`), argomento della prossima lezione.
+:::
+
+#### 4. Segui il Bivio Decisionale in Diretta (Simulatore LIM)
+
+Muovi lo slider della temperatura (oppure clicca le soglie critiche `20 °C` e `30 °C`) per vedere live quale condizione diventa `VERO`, quale diventa `FALSO`, quali rami vengono `SALTATI` e quale LED si accende!
+
+<IfElseFlowSim />
+
+:::tip[Idea chiave]
+In una catena `if / else if / else`, Arduino valuta i rami **dall'alto verso il basso** ed esegue **al massimo un solo blocco**: il primo la cui condizione risulta vera (oppure `else` se tutte sono false).
+:::
+
+:::caution[Errore tipico in verifica]
+Confondere `=` con `==`! Un singolo uguale `=` è l'**assegnazione** (mette un valore dentro una variabile, es. `x = 5`), mentre il doppio uguale `==` è il **confronto** (chiede se due valori sono uguali, es. `if (x == 5)`). Scrivere `if (x = 5)` modifica `x` anziché confrontarlo!
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Qual è la differenza tra scrivere <code>stato = HIGH</code> e scrivere <code>stato == HIGH</code>?</summary>
+  <p><code>stato = HIGH</code> <strong>assegna</strong> il valore <code>HIGH</code> alla variabile <code>stato</code>; <code>stato == HIGH</code> <strong>confronta</strong> il valore attuale di <code>stato</code> con <code>HIGH</code> restituendo <code>true</code> oppure <code>false</code>.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> In una struttura <code>if ... else if ... else</code>, se risultano vere sia la prima che la seconda condizione, Arduino esegue entrambi i blocchi.</summary>
+  <p><strong>Falso.</strong> Arduino esegue <strong>solo il primo</strong> ramo la cui condizione è vera e salta automaticamente tutti i successivi <code>else if</code> ed <code>else</code>.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Con <code>int temp = 30;</code>, nella catena <code>if (temp &gt; 30) &#123; ... &#125; else &#123; ... &#125;</code> quale ramo viene eseguito?</summary>
+  <p>Viene eseguito il ramo <strong><code>else</code></strong>, perché <code>30 &gt; 30</code> è falso! Per includere anche il valore esatto <code>30</code> occorre l'operatore <code>&gt;=</code> (maggiore o uguale).</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Decisioni con `if`:** esegue un blocco solo se la condizione tra parentesi tonde è vera (`true`).
+* **Operatori di confronto:** `==`, `!=`, `>`, `<`, `>=`, `<=`; non confondere mai `==` (confronto) con `=` (assegnazione).
+* **Bivio `if / else`:** garantisce l'esecuzione di uno solo dei due rami alternativi.
+* **Cascata `else if`:** gestisce più intervalli valutati dall'alto verso il basso, fermandosi alla prima condizione vera.
+* **`if` annidati:** un `if` dentro un altro `if`, utili in casi semplici ma spesso sostituibili con la logica booleana.
+
+---
+
+### Glossario
+
+* **Controllo del flusso:** Insieme dei costrutti (`if`, `switch`, `while`, `for`) che permettono di deviare o ripetere la sequenza lineare delle istruzioni.
+* **Condizione:** Espressione che produce un valore booleano (`true` o `false`) valutato dal microcontrollore per decidere quale ramo seguire.
+* **Operatore di confronto:** Simbolo (`==`, `!=`, `>`, `<`, `>=`, `<=`) che mette in relazione due valori restituendo vero o falso.
+* **`if` annidati:** Costrutto condizionale inserito all'interno del blocco di un altro `if`.

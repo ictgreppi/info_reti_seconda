@@ -1,0 +1,434 @@
+---
+const id = 'lim-keypad-' + Math.random().toString(36).slice(2, 8);
+const keys = [
+  ['1', '2', '3', 'A'],
+  ['4', '5', '6', 'B'],
+  ['7', '8', '9', 'C'],
+  ['*', '0', '#', 'D'],
+];
+---
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="lim-header">
+    <div>
+      <div class="lim-title">Simulatore Scansione Matrix Keypad 4×4</div>
+      <div class="lim-sub">Tieni premuto un tasto (oppure attiva <strong>Blocca tasto</strong> alla LIM) per vedere la scansione per righe e il ritorno sulla colonna!</div>
+    </div>
+    <button type="button" class="lim-btn" data-latch aria-pressed="false">📌 Blocca tasto: OFF</button>
+  </div>
+
+  <div class="kp-layout-wrap">
+    <div class="kp-layout">
+      <div class="kp-matrix-wrap">
+        <div class="kp-matrix-inner">
+          <div class="kp-col-pins">
+            <span class="kp-corner">R \ C</span>
+            {[0, 1, 2, 3].map((c) => (
+              <div class="kp-pin col-pin" data-col-pin={c}>
+                <span>C{c + 1}</span>
+                <small>Pin {5 - c}</small>
+              </div>
+            ))}
+          </div>
+
+          {keys.map((row, r) => (
+            <div class="kp-row">
+              <div class="kp-pin row-pin" data-row-pin={r}>
+                <span>R{r + 1}</span>
+                <small>Pin {9 - r}</small>
+              </div>
+              {row.map((ch, c) => (
+                <button
+                  type="button"
+                  class="kp-key"
+                  data-r={r}
+                  data-c={c}
+                  data-key={ch}
+                >
+                  {ch}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="kp-info-panel">
+        <div class="kp-status-box">
+          <div class="kp-lbl">Scansione attiva</div>
+          <div class="kp-val mono" data-scan-info>Riga R1 (Pin 9) alimentata</div>
+        </div>
+
+        <div class="kp-status-box highlight">
+          <div class="kp-lbl">Output <code>tastierino.getKey()</code></div>
+          <div class="kp-val big mono" data-getkey>NO_KEY</div>
+          <div class="kp-sub" data-cross-info>Nessun ponte Riga-Colonna chiuso</div>
+        </div>
+
+        <label class="kp-speed">
+          <div class="kp-speed-top">
+            <span>Velocità scansione riga</span>
+            <strong class="mono" data-speed-lbl>650 ms</strong>
+          </div>
+          <input type="range" min="180" max="1500" step="50" value="650" data-speed />
+        </label>
+
+        <div class="kp-controls">
+          <button type="button" class="lim-btn primary" data-toggle>⏸️ Pausa</button>
+          <button type="button" class="lim-btn" data-step-row>⏭️ Passo Riga</button>
+          <button type="button" class="lim-btn" data-release>Rilascia tasto</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .widget-lim {
+    --row-fg: #fbbf24;
+    --col-fg: #4ade80;
+  }
+  :global([data-theme='light']) .widget-lim {
+    --row-fg: #b45309;
+    --col-fg: #15803d;
+  }
+  .lim-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+  .lim-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-sub {
+    font-size: 0.85rem;
+    color: var(--sl-color-gray-2);
+  }
+  .kp-layout-wrap {
+    container-type: inline-size;
+  }
+  .kp-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+  .kp-layout > * {
+    min-width: 0;
+  }
+  @container (max-width: 600px) {
+    .kp-layout { grid-template-columns: 1fr; }
+  }
+  .kp-matrix-wrap {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 12px;
+    padding: 0.75rem;
+    overflow-x: auto;
+  }
+  .kp-matrix-inner {
+    min-width: 256px;
+  }
+  .kp-col-pins,
+  .kp-row {
+    display: grid;
+    grid-template-columns: 56px repeat(4, minmax(44px, 1fr));
+    gap: 6px;
+    align-items: center;
+  }
+  .kp-col-pins { margin-bottom: 8px; }
+  .kp-row + .kp-row { margin-top: 6px; }
+  .kp-corner {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--sl-color-gray-2);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: nowrap;
+  }
+  .kp-pin {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.3rem 0.15rem;
+    border-radius: 7px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    font-weight: 800;
+    min-width: 0;
+    transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+  }
+  .kp-pin small {
+    font-size: 0.64rem;
+    font-weight: 600;
+    opacity: 0.82;
+    white-space: nowrap;
+  }
+  .kp-pin.row-active {
+    background: rgba(245, 158, 11, 0.22);
+    border-color: #f59e0b;
+    color: var(--row-fg);
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.35);
+  }
+  .kp-pin.col-hit {
+    background: rgba(34, 197, 94, 0.22);
+    border-color: #22c55e;
+    color: var(--col-fg);
+    box-shadow: 0 0 12px rgba(34, 197, 94, 0.45);
+  }
+  .kp-key {
+    min-width: 0;
+    width: 100%;
+    padding: 0;
+    box-sizing: border-box;
+    min-height: 48px !important;
+    border-radius: 9px;
+    border: 2px solid var(--diag-border);
+    background: var(--diag-surface);
+    color: var(--sl-color-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.15rem;
+    font-weight: 800;
+    cursor: pointer;
+    user-select: none;
+    touch-action: none;
+    transition: background 0.1s ease, border-color 0.1s ease, transform 0.08s ease;
+  }
+  .kp-key.row-scan {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.55);
+  }
+  .kp-key.pressed {
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+    transform: scale(0.95);
+  }
+  .kp-key.detected {
+    border-color: #22c55e !important;
+    background: rgba(34, 197, 94, 0.32) !important;
+    color: var(--sl-color-accent-high);
+    box-shadow: 0 0 14px rgba(34, 197, 94, 0.7);
+  }
+  .kp-info-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .kp-status-box {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.75rem 0.85rem;
+  }
+  .kp-status-box.highlight {
+    border-color: var(--sl-color-accent);
+    background: var(--diag-accent-soft);
+  }
+  .kp-lbl {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--sl-color-gray-2);
+    margin-bottom: 0.25rem;
+  }
+  .kp-val {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .kp-val.big {
+    font-size: 1.45rem;
+    min-height: 1.75rem;
+    display: flex;
+    align-items: center;
+    overflow-wrap: break-word;
+  }
+  .kp-val.big.waiting {
+    font-size: 1rem;
+  }
+  .kp-sub {
+    font-size: 0.8rem;
+    color: var(--sl-color-gray-2);
+    margin-top: 0.2rem;
+  }
+  .kp-speed {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.65rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .kp-speed-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+  }
+  input[type='range'] {
+    width: 100%;
+    accent-color: var(--sl-color-accent);
+  }
+  .kp-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .lim-btn {
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    font-weight: 700;
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+  .lim-btn.active,
+  .lim-btn.primary {
+    background: var(--sl-color-accent-low);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+(() => {
+  const root = document.getElementById(id);
+  if (!root) return;
+
+  let scanRow = 0;
+  let running = true;
+  let latchMode = false;
+  let speedMs = 650;
+  let pressed = null; // { r, c, key }
+  let timer = null;
+
+  const rowPins = Array.from(root.querySelectorAll('[data-row-pin]'));
+  const colPins = Array.from(root.querySelectorAll('[data-col-pin]'));
+  const keyBtns = Array.from(root.querySelectorAll('.kp-key'));
+  const scanInfo = root.querySelector('[data-scan-info]');
+  const getKeyEl = root.querySelector('[data-getkey]');
+  const crossInfo = root.querySelector('[data-cross-info]');
+  const speedInput = root.querySelector('[data-speed]');
+  const speedLbl = root.querySelector('[data-speed-lbl]');
+  const toggleBtn = root.querySelector('[data-toggle]');
+  const latchBtn = root.querySelector('[data-latch]');
+
+  function render() {
+    const rowPinNum = 9 - scanRow;
+    scanInfo.textContent = 'Riga R' + (scanRow + 1) + ' (Pin ' + rowPinNum + ') alimentata';
+
+    const hit = pressed && pressed.r === scanRow;
+
+    rowPins.forEach((el, idx) => el.classList.toggle('row-active', idx === scanRow));
+    colPins.forEach((el, idx) => el.classList.toggle('col-hit', !!hit && pressed.c === idx));
+
+    keyBtns.forEach((btn) => {
+      const r = Number(btn.getAttribute('data-r'));
+      const c = Number(btn.getAttribute('data-c'));
+      const isPressed = pressed && pressed.r === r && pressed.c === c;
+      btn.classList.toggle('row-scan', r === scanRow);
+      btn.classList.toggle('pressed', !!isPressed);
+      btn.classList.toggle('detected', !!isPressed && r === scanRow);
+    });
+
+    if (hit) {
+      const colPinNum = 5 - pressed.c;
+      getKeyEl.classList.remove('waiting');
+      getKeyEl.textContent = "'" + pressed.key + "'";
+      crossInfo.textContent = '✅ Ponte chiuso! R' + (pressed.r + 1) + ' → C' + (pressed.c + 1) + ' (Pin ' + colPinNum + ')';
+    } else if (pressed) {
+      getKeyEl.classList.add('waiting');
+      getKeyEl.textContent = "'" + pressed.key + "' (attesa riga R" + (pressed.r + 1) + ')';
+      crossInfo.textContent = 'Tasto premuto su R' + (pressed.r + 1) + ': attesa passaggio scansione...';
+    } else {
+      getKeyEl.classList.remove('waiting');
+      getKeyEl.textContent = 'NO_KEY';
+      crossInfo.textContent = 'Nessun ponte Riga-Colonna chiuso';
+    }
+  }
+
+  function restartTimer() {
+    if (timer) clearInterval(timer);
+    if (running) {
+      timer = setInterval(() => {
+        scanRow = (scanRow + 1) % 4;
+        render();
+      }, speedMs);
+    }
+  }
+
+  keyBtns.forEach((btn) => {
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const r = Number(btn.getAttribute('data-r'));
+      const c = Number(btn.getAttribute('data-c'));
+      const key = btn.getAttribute('data-key');
+      if (latchMode && pressed && pressed.r === r && pressed.c === c) {
+        pressed = null;
+      } else {
+        pressed = { r, c, key };
+      }
+      render();
+    });
+
+    const releaseIfNotLatched = () => {
+      if (!latchMode) {
+        pressed = null;
+        render();
+      }
+    };
+    btn.addEventListener('pointerup', releaseIfNotLatched);
+    btn.addEventListener('pointercancel', releaseIfNotLatched);
+    btn.addEventListener('pointerleave', releaseIfNotLatched);
+  });
+
+  latchBtn.addEventListener('click', () => {
+    latchMode = !latchMode;
+    latchBtn.classList.toggle('active', latchMode);
+    latchBtn.setAttribute('aria-pressed', String(latchMode));
+    latchBtn.textContent = latchMode ? '📌 Blocca tasto: ON' : '📌 Blocca tasto: OFF';
+  });
+
+  speedInput.addEventListener('input', () => {
+    speedMs = Number(speedInput.value);
+    speedLbl.textContent = speedMs + ' ms';
+    restartTimer();
+  });
+
+  toggleBtn.addEventListener('click', () => {
+    running = !running;
+    toggleBtn.textContent = running ? '⏸️ Pausa' : '▶️ Riprendi';
+    restartTimer();
+  });
+
+  root.querySelector('[data-step-row]').addEventListener('click', () => {
+    running = false;
+    toggleBtn.textContent = '▶️ Riprendi';
+    if (timer) clearInterval(timer);
+    scanRow = (scanRow + 1) % 4;
+    render();
+  });
+
+  root.querySelector('[data-release]').addEventListener('click', () => {
+    pressed = null;
+    render();
+  });
+
+  render();
+  restartTimer();
+})();
+</script>

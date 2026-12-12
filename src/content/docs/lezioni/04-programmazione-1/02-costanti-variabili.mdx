@@ -1,0 +1,158 @@
+---
+title: "3.2 Costanti e Variabili"
+description: "Come salvare e gestire i dati nella memoria di Arduino attraverso costanti (#define) e variabili, con i principali tipi di dato in C++."
+---
+
+import MemoriaTipiSim from '/src/components/lim/MemoriaTipiSim.astro';
+
+### Introduzione
+
+Ora che sappiamo scrivere uno sketch sintatticamente corretto e tradurlo tramite il compilatore, dobbiamo affrontare un problema fondamentale: **dove vive la memoria di un programma?** Anche il progetto più semplice ha bisogno di ricordare informazioni mentre gira — la temperatura letta da un sensore, quante volte è stato premuto un pulsante, se un LED è acceso o spento, o a quale pin è collegato un componente.
+
+In C++, i dati si salvano in due modi diversi rispondendo a una sola domanda chiave: **questo valore cambierà mai durante l'esecuzione del programma?** Se la risposta è **no**, usiamo una **Costante**; se la risposta è **sì**, usiamo una **Variabile**. In questa lezione vediamo come dichiararle, quali tipi di dato esistono su Arduino e quanta preziosa memoria SRAM occupa ciascuno.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Le Costanti e la Direttiva `#define`
+
+Una **costante** è un valore **fissato una volta per sempre**. Arduino lo legge e lo usa, ma non può mai modificarlo mentre il programma è in esecuzione.
+
+**Analogia: il numero civico di casa tua.** Il tuo indirizzo non cambia mentre sei fuori a passeggiare: è scritto sul campanello ed è sempre lo stesso. Una costante funziona nello stesso modo: è un'etichetta fissa associata a un valore immutabile.
+
+Per definire una costante su Arduino usiamo la direttiva `#define`, scritta **in cima al file**, prima di `setup()` e `loop()`:
+
+```cpp
+// Sintassi: #define NOME valore
+#define RED_LED 5
+#define GREEN_LED 6
+#define BUTTON_PIN 3
+```
+
+:::danger[Regola fondamentale per i pin]
+Usa **sempre** `#define` per indicare ad Arduino a quale pin è collegato un componente elettronico. Un LED o un pulsante, una volta inserito sulla breadboard, non cambia pin mentre lo sketch gira. Se un giorno sposterai il filo su un pin diverso, ti basterà modificare **una sola riga** in cima al file anziché cercare il numero del pin in tutto il codice.
+:::
+
+:::note[Convenzione sui nomi delle costanti]
+Per le costanti `#define`, la convenzione dei programmatori prevede nomi tutti in **MAIUSCOLO** con le parole separate dal trattino basso `_` (es. `BUTTON_PIN`). Non è obbligatorio per il compilatore, ma rende subito chiaro cosa è una costante e cosa è una variabile.
+:::
+
+#### 2. Le Variabili: Scatole nella Memoria SRAM
+
+Una **variabile** è una "scatola" nella memoria RAM (SRAM) di Arduino a cui diamo un nome. A differenza delle costanti, il contenuto di questa scatola può essere letto e **modificato** quante volte vogliamo durante l'esecuzione.
+
+**Analogia: le monete in un videogioco.** Un contatore di monete parte da `0`, sale ogni volta che raccogliamo una moneta e scende quando acquistiamo un potenziamento. Il valore cambia continuamente: è una variabile.
+
+Per dichiarare una variabile in C++ servono tre elementi:
+1. Il **tipo di dato** che conterrà (numero intero, decimale, booleano, carattere).
+2. Un **nome** identificativo.
+3. Un **valore** iniziale (consigliato).
+
+```cpp
+// Sintassi: tipo nome = valore;
+int monete = 0;
+```
+
+#### 3. I Tipi di Dato (Data Types) in C++ per Arduino
+
+Il C++ pretende di sapere in anticipo che tipo di informazione metteremo in ogni variabile, perché tipi diversi occupano quantità diverse di memoria SRAM (su Arduino UNO ne abbiamo solo **2.048 byte**!) e supportano operazioni diverse.
+
+* **Numeri interi — `int` (2 byte):** usato per numeri **senza virgola**, positivi o negativi. Occupa 2 byte (16 bit), quindi accetta valori da **-32.768 a +32.767**.
+  ```cpp
+  int contatore = 0;
+  int temperatura = -5;
+  int livello = 255;
+  ```
+* **Numeri interi grandi — `long` (4 byte):** quando i valori possono superare i limiti di `int` (ad esempio contatori enormi o tempi in millisecondi), si usa `long`. Occupa il doppio di memoria (4 byte, 32 bit) e copre da **-2.147.483.648 a +2.147.483.647**.
+  ```cpp
+  long distanzaKm = 384400;     // Distanza Terra-Luna in km
+  long millisecondi = 1000000;  // Un milione di ms
+  ```
+* **Numeri decimali — `float` (4 byte):** usato per numeri **con la virgola**. Attenzione: in C++ il separatore decimale è il **punto** (`.`), mai la virgola. È più pesante da elaborare per Arduino: va usato solo quando servono davvero i decimali (es. temperature).
+  ```cpp
+  float temperatura = 23.5;
+  float tensione = 3.14;
+  ```
+* **Valori logici — `bool` (1 byte):** può contenere **solo due valori**: `true` (vero) oppure `false` (falso). È ideale per ricordare stati binari (LED acceso/spento, allarme attivo/disattivo).
+  ```cpp
+  bool ledAcceso = false;
+  bool allarmeAttivo = true;
+  ```
+* **Carattere singolo — `char` (1 byte):** contiene **un solo carattere**, racchiuso tra **apici singoli** `' '`.
+  ```cpp
+  char voto = 'A';
+  char iniziale = 'M';
+  ```
+* **Stringa di testo — `char[]`:** per memorizzare una parola o una frase si usa un *array* (un insieme ordinato) di `char`, racchiuso tra **virgolette doppie** `" "`. Vedremo gli array in dettaglio nella lezione 3.10.
+  ```cpp
+  char saluto[] = "Ciao mondo";
+  char messaggio[] = "Temperatura OK";
+  ```
+
+:::note[Apici singoli `'A'` contro virgolette doppie `"A"`]
+È una distinzione fondamentale: `'A'` indica il singolo carattere `A` (tipo `char`), mentre `"A"` è una stringa di testo (un insieme di caratteri terminato da un carattere invisibile di fine stringa). Confonderli genera errori di tipo.
+:::
+
+#### 4. Tabella Riepilogativa dei Data Types
+
+| Tipo | Cosa contiene | Memoria | Range / Valori | Esempio |
+| :--- | :--- | :---: | :--- | :--- |
+| `#define` | Costante fissa | 0 byte SRAM | Sostituita dal compilatore | `#define LED_PIN 5` |
+| `int` | Numero intero | 2 byte | -32.768 → +32.767 | `int contatore = 0;` |
+| `long` | Numero intero grande | 4 byte | -2.147.483.648 → +2.147.483.647 | `long ms = 100000;` |
+| `float` | Numero decimale | 4 byte | ~-3.4×10³⁸ → ~+3.4×10³⁸ | `float temp = 23.5;` |
+| `bool` | Vero o falso | 1 byte | `true` / `false` | `bool acceso = false;` |
+| `char` | Un singolo carattere | 1 byte | 1 carattere ASCII | `char lettera = 'A';` |
+| `char[]` | Stringa di testo | N+1 byte | Sequenza di caratteri | `char msg[] = "Ciao";` |
+
+#### 5. Esplora le Scatole di Memoria (Simulatore LIM)
+
+Usa il simulatore per testare l'occupazione in SRAM di ogni tipo, provare cosa succede quando inserisci un decimale in un `int` (*troncamento*), quando superi `32767` (*overflow*) o quando provi a modificare una costante `#define`!
+
+<MemoriaTipiSim />
+
+:::tip[Idea chiave]
+Scegli sempre il tipo di dato più piccolo e preciso adatto al problema: `#define` per i pin fissi, `int` per i normali numeri interi, `long` solo oltre 32.767, `float` solo quando servono i decimali, `bool` per gli stati vero/falso.
+:::
+
+:::caution[Errore tipico in verifica]
+Mettere il punto e virgola alla fine di `#define` (es. `#define LED_PIN 5;`)! Mentre **ogni dichiarazione di variabile deve terminare con `;`**, le direttive `#define` sono le uniche righe che **NON** vogliono il punto e virgola finale: inserirlo rompe il codice dove la costante viene sostituita. Un secondo errore frequente è usare `long` o `float` quando basta un `int`, sprecando la poca SRAM di Arduino.
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Cosa succede se salvi il numero <code>23.9</code> dentro una variabile di tipo <code>int</code>?</summary>
+  <p>Avviene un <strong>troncamento</strong>: la parte decimale viene tagliata via senza arrotondamento e nella variabile viene salvato solo <code>23</code>.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> La riga <code>#define BUTTON_PIN 3;</code> è scritta correttamente in C++ per Arduino.</summary>
+  <p><strong>Falso.</strong> Le direttive <code>#define</code> non devono mai avere il punto e virgola finale; la forma corretta è <code>#define BUTTON_PIN 3</code>.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Un contatore su Arduino deve arrivare fino a <code>50000</code>, ma è dichiarato come <code>int contatore = 0;</code>. Cosa accadrà?</summary>
+  <p>Superato <code>32767</code> si verifica un <strong>overflow</strong>: il valore "riparte" dai numeri negativi (<code>-32768</code>). Bisogna dichiararlo come <code>long</code> (4 byte).</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Costanti (`#define`):** etichette fisse scritte in cima al file, senza `;` finale, ideali per associare nomi leggibili ai pin fisici senza consumare SRAM.
+* **Variabili:** contenitori in memoria SRAM il cui valore cambia durante lo sketch (`tipo nome = valore;`).
+* **Interi (`int` vs `long`):** `int` occupa 2 byte (fino a +32.767) ed è lo standard; `long` occupa 4 byte e si usa solo per valori molto grandi.
+* **Decimali (`float`):** occupano 4 byte e usano il punto `.` come separatore decimale; vanno usati solo se servono davvero cifre dopo la virgola.
+* **Booleani e caratteri:** `bool` salva `true`/`false`, `char` salva un singolo carattere tra apici singoli `' '`, mentre `char[]` salva stringhe tra virgolette doppie `" "`.
+
+---
+
+### Glossario
+
+* **Costante (`#define`):** Identificatore associato a un valore fisso che il preprocessore sostituisce nel codice prima della compilazione; non è modificabile durante l'esecuzione.
+* **Variabile:** Area di memoria SRAM identificata da un nome e da un tipo, capace di conservare un dato che può cambiare nel corso del programma.
+* **Data Type (Tipo di dato):** Specifica che indica al compilatore quanta memoria riservare per una variabile e quali valori/operazioni sono consentiti.
+* **Troncamento:** Perdita della parte decimale quando si assegna un numero con la virgola a una variabile intera (`int` o `long`).
+* **Overflow:** Situazione in cui un numero supera il limite massimo rappresentabile dal suo tipo di dato (es. `32767` per `int`), causando un "ribaltamento" del valore verso il minimo negativo.

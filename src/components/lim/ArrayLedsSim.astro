@@ -1,0 +1,335 @@
+---
+const id = 'lim-array-' + Math.random().toString(36).slice(2, 8);
+---
+
+<div class="widget-lim not-content no-print lim-arr" id={id}>
+  <div class="lim-arr-header">
+    <div>
+      <div class="lim-arr-badge">Simulatore LIM · Array &amp; Indici</div>
+      <h4 class="lim-arr-title">Il Palazzo Array: <code>int ledPins[5] = &#123;5, 6, 7, 8, 9&#125;;</code></h4>
+    </div>
+    <div class="lim-arr-actions">
+      <button type="button" class="lim-arr-btn lim-arr-btn-pri" data-role="run-for">Scorri con for ▶</button>
+      <button type="button" class="lim-arr-btn lim-arr-btn-err" data-role="oob">Prova indice [5]!</button>
+      <button type="button" class="lim-arr-btn" data-role="reset">Spegni tutti</button>
+    </div>
+  </div>
+
+  <p class="lim-arr-hint">
+    Clicca su un appartamento (indice <code>0..4</code>) per accendere o spegnere il relativo LED, oppure lancia il ciclo <code>for</code>!
+  </p>
+
+  <div class="lim-arr-cells">
+    <button type="button" class="lim-arr-cell" data-idx="0">
+      <span class="lim-arr-idx">ledPins[0]</span>
+      <span class="lim-arr-led" data-led="0"></span>
+      <span class="lim-arr-val">Pin <strong>5</strong></span>
+    </button>
+    <button type="button" class="lim-arr-cell" data-idx="1">
+      <span class="lim-arr-idx">ledPins[1]</span>
+      <span class="lim-arr-led" data-led="1"></span>
+      <span class="lim-arr-val">Pin <strong>6</strong></span>
+    </button>
+    <button type="button" class="lim-arr-cell" data-idx="2">
+      <span class="lim-arr-idx">ledPins[2]</span>
+      <span class="lim-arr-led" data-led="2"></span>
+      <span class="lim-arr-val">Pin <strong>7</strong></span>
+    </button>
+    <button type="button" class="lim-arr-cell" data-idx="3">
+      <span class="lim-arr-idx">ledPins[3]</span>
+      <span class="lim-arr-led" data-led="3"></span>
+      <span class="lim-arr-val">Pin <strong>8</strong></span>
+    </button>
+    <button type="button" class="lim-arr-cell" data-idx="4">
+      <span class="lim-arr-idx">ledPins[4]</span>
+      <span class="lim-arr-led" data-led="4"></span>
+      <span class="lim-arr-val">Pin <strong>9</strong></span>
+    </button>
+    <div class="lim-arr-cell lim-arr-oob-cell" data-role="oob-cell">
+      <span class="lim-arr-idx">ledPins[5]</span>
+      <span class="lim-arr-oob-icon">⚠</span>
+      <span class="lim-arr-val">FUORI! (??)</span>
+    </div>
+  </div>
+
+  <div class="lim-arr-codebox">
+    <code data-role="code-live">for (int i = 0; i &lt; 5; i++) &#123; digitalWrite(ledPins[i], HIGH); &#125;</code>
+  </div>
+
+  <div class="lim-arr-status" data-role="status" aria-live="polite">
+    Array pronto: 5 elementi con indici validi da <strong>0</strong> a <strong>4</strong> (<code>dimensione - 1</code>).
+  </div>
+</div>
+
+<style>
+  .lim-arr {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .lim-arr-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .lim-arr-badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--sl-color-accent);
+  }
+  .lim-arr-title {
+    margin: 0.15rem 0 0;
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-arr-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .lim-arr-btn {
+    min-height: 40px;
+    padding: 0.45rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: transparent;
+    color: var(--sl-color-text);
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .lim-arr-btn:not(.lim-arr-btn-pri):not(.lim-arr-btn-err):hover {
+    background: var(--diag-accent-soft);
+  }
+  .lim-arr-btn-pri {
+    background: var(--sl-color-accent-low);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+  .lim-arr-btn-err {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.14);
+    color: var(--sl-color-text);
+  }
+  .lim-arr-hint {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--sl-color-gray-2);
+  }
+  .lim-arr-cells {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+  .lim-arr-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    gap: 0.45rem;
+    padding: 0.75rem 0.35rem;
+    border-radius: 10px;
+    border: 2px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .lim-arr-cell:not(.lim-arr-oob-cell):hover {
+    background: var(--diag-accent-soft);
+  }
+  .lim-arr-cell.cursor {
+    border-color: var(--sl-color-accent);
+    box-shadow: 0 0 0 3px var(--diag-accent-soft);
+  }
+  .lim-arr-oob-cell {
+    border-style: dashed;
+    border-color: rgba(239, 68, 68, 0.55);
+    opacity: 0.68;
+    cursor: default;
+  }
+  .lim-arr-oob-cell.triggered {
+    opacity: 1;
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.18);
+  }
+  .lim-arr-idx {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--sl-color-accent);
+    white-space: nowrap;
+  }
+  .lim-arr-led {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #334155;
+    border: 2px solid var(--diag-border);
+    transition: all 0.15s;
+  }
+  .lim-arr-led.on {
+    background: #22c55e;
+    border-color: #86efac;
+    box-shadow: 0 0 18px #22c55e;
+  }
+  .lim-arr-oob-icon {
+    font-size: 1.55rem;
+    line-height: 34px;
+    color: #f87171;
+    font-weight: 900;
+  }
+  :global(:root[data-theme='light']) .lim-arr-oob-icon {
+    color: #dc2626;
+  }
+  .lim-arr-val {
+    font-size: 0.82rem;
+    text-align: center;
+  }
+  .lim-arr-codebox {
+    padding: 0.65rem 0.9rem;
+    border-radius: 8px;
+    background: var(--diag-accent-soft);
+    border: 1px solid var(--diag-border);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9rem;
+    overflow-x: auto;
+    overflow-wrap: break-word;
+  }
+  .lim-arr-status {
+    padding: 0.75rem 0.95rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+  .lim-arr-status.err {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.16);
+    font-weight: 700;
+  }
+  @media (max-width: 680px) {
+    .lim-arr-cells {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 400px) {
+    .lim-arr-cells {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+  (() => {
+    const root = document.getElementById(id);
+    if (!root) return;
+
+    const pins = [5, 6, 7, 8, 9];
+    const states = [false, false, false, false, false];
+    let forTimer = null;
+
+    const cells = Array.from(root.querySelectorAll('.lim-arr-cell[data-idx]'));
+    const leds = Array.from(root.querySelectorAll('[data-led]'));
+    const oobCell = root.querySelector('[data-role="oob-cell"]');
+    const codeLive = root.querySelector('[data-role="code-live"]');
+    const statusEl = root.querySelector('[data-role="status"]');
+    const runForBtn = root.querySelector('[data-role="run-for"]');
+
+    function stopFor() {
+      if (forTimer) {
+        clearInterval(forTimer);
+        forTimer = null;
+        runForBtn.textContent = 'Scorri con for ▶';
+      }
+    }
+
+    function clearCursors() {
+      cells.forEach((c) => c.classList.remove('cursor'));
+      oobCell.classList.remove('triggered');
+    }
+
+    function renderLeds() {
+      states.forEach((on, i) => {
+        leds[i].classList.toggle('on', on);
+      });
+    }
+
+    cells.forEach((cell) => {
+      cell.addEventListener('click', () => {
+        stopFor();
+        clearCursors();
+        const idx = Number(cell.dataset.idx);
+        states[idx] = !states[idx];
+        cell.classList.add('cursor');
+        renderLeds();
+        const lv = states[idx] ? 'HIGH' : 'LOW';
+        codeLive.textContent = `digitalWrite(ledPins[${idx}], ${lv});  // Accede al pin ${pins[idx]}`;
+        statusEl.className = 'lim-arr-status';
+        statusEl.textContent = `Hai selezionato l'indice [${idx}]: contiene il pin ${pins[idx]}, impostato ora su ${lv}.`;
+      });
+    });
+
+    runForBtn.addEventListener('click', () => {
+      if (forTimer) {
+        stopFor();
+        return;
+      }
+      clearCursors();
+      states.fill(false);
+      renderLeds();
+      statusEl.className = 'lim-arr-status';
+      let i = 0;
+      runForBtn.textContent = 'Ferma for ⏹';
+
+      const tick = () => {
+        clearCursors();
+        states.fill(false);
+        if (i >= pins.length) {
+          stopFor();
+          renderLeds();
+          codeLive.textContent = '// Ciclo terminato: i == 5 → condizione (i < 5) FALSA!';
+          statusEl.textContent = 'Il ciclo for ha visitato tutti i 5 elementi (indici 0, 1, 2, 3, 4) e si è fermato prima di uscire dai limiti!';
+          return;
+        }
+        states[i] = true;
+        cells[i].classList.add('cursor');
+        renderLeds();
+        codeLive.textContent = `i = ${i} → digitalWrite(ledPins[${i}], HIGH); // Pin ${pins[i]} ACCESO`;
+        statusEl.textContent = `Iterazione i = ${i}: accede a ledPins[${i}] (Pin ${pins[i]}) e accende il LED #${i + 1}.`;
+        i += 1;
+      };
+
+      tick();
+      forTimer = setInterval(tick, 750);
+    });
+
+    root.querySelector('[data-role="oob"]').addEventListener('click', () => {
+      stopFor();
+      clearCursors();
+      oobCell.classList.add('triggered');
+      codeLive.textContent = 'digitalWrite(ledPins[5], HIGH); // ❌ OUT OF BOUNDS!';
+      statusEl.className = 'lim-arr-status err';
+      statusEl.textContent =
+        'ERRORE OUT OF BOUNDS! L\'array ha 5 elementi numerati da 0 a 4. L\'indice [5] legge una cella di memoria RAM estranea (valore casuale "spazzatura") e causa bug imprevedibili!';
+    });
+
+    root.querySelector('[data-role="reset"]').addEventListener('click', () => {
+      stopFor();
+      clearCursors();
+      states.fill(false);
+      renderLeds();
+      codeLive.textContent = 'for (int i = 0; i < 5; i++) { digitalWrite(ledPins[i], LOW); }';
+      statusEl.className = 'lim-arr-status';
+      statusEl.textContent = 'Tutti i 5 LED spenti. Clicca una cella o avvia "Scorri con for".';
+    });
+  })();
+</script>

@@ -1,0 +1,192 @@
+---
+title: "4.4 Sensore DHT11"
+description: "Come collegare e programmare il sensore digitale DHT11 con Arduino tramite la libreria Adafruit DHT, gestendo il timing da 2 secondi con millis() e il controllo isnan()."
+---
+
+import Dht11Sim from '/src/components/lim/Dht11Sim.astro';
+
+### Introduzione
+
+Dopo aver imparato a gestire il tempo senza bloccare Arduino (`millis()`) e a produrre segnali sonori (`tone()`), facciamo un passo fondamentale verso i sistemi intelligenti: **percepire l'ambiente reale**.
+
+In questa lezione introduciamo il **DHT11**, uno dei sensori digitali più diffusi nel mondo Arduino, capace di misurare sia la **temperatura** sia l'**umidità relativa** attraverso un solo filo dati. Scopriremo anche cos'è una **libreria esterna** e perché il controllo degli errori (`isnan()`) e il campionamento ogni 2 secondi sono indispensabili per un programma affidabile.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Il Sensore DHT11 e il Collegamento
+
+Il **DHT11** è un sensore digitale riconoscibile dalla sua caratteristica scocca blu traforata a griglia frontale. Al suo interno integra un elemento sensibile all'umidità, un termistore per la temperatura e un piccolo chip che converte i dati in un segnale digitale seriale su un unico pin.
+
+Il DHT11 ha **4 piedini**, numerati da sinistra a destra guardando il lato frontale con la griglia:
+
+| Piedino | Nome | Collegamento |
+| :---: | :---: | :--- |
+| 1 | **VCC** | **5V** di Arduino |
+| 2 | **SDA** (Data) | Pin digitale di Arduino (es. pin `6`) |
+| 3 | **NC** | Non collegato (*Not Connected*) |
+| 4 | **GND** | **GND** di Arduino |
+
+Il piedino 3 (**NC**) si lascia sempre scollegato: non svolge alcuna funzione elettrica. *(Nota: alcuni moduli DHT11 montati su piccola basetta PCB hanno già la resistenza di pull-up saldata ed espongono direttamente solo i 3 pin `VCC`, `DATA`, `GND`.)*
+
+#### 2. Cos'è una Libreria e Come Installare la Libreria DHT
+
+Per comunicare con il DHT11 servirebbe gestire impulsi digitali precisi al microsecondo. Per nostra fortuna esiste la **DHT sensor library** di **Adafruit**.
+
+**Ma cos'è esattamente una libreria?** In programmazione, una libreria è una raccolta di codice già scritto, testato e messo a disposizione dalla community di sviluppatori. Immaginala come un manuale aggiuntivo che insegna ad Arduino comandi che prima non conosceva: invece di dover **reinventare la ruota** scrivendo da zero tutto il protocollo di comunicazione e i ritardi di lettura, la libreria gestisce i dettagli tecnici dietro le quinte.
+
+**Installazione sull'Arduino IDE:**
+1. Aprire l'**Arduino IDE**
+2. Andare su **Sketch → Include Library → Manage Libraries...**
+3. Cercare `DHT sensor library` di **Adafruit**
+4. Cliccare **Install** e accettare anche l'installazione delle eventuali dipendenze (es. *Adafruit Unified Sensor*)
+
+**Inclusione e creazione dell'oggetto in cima al file (prima di `setup()`):**
+
+```cpp
+#include "DHT.h"
+
+#define DHTPIN  6       // Pin digitale a cui è collegato il piedino SDA
+#define DHTTYPE DHT11   // Modello del sensore
+
+DHT dht(DHTPIN, DHTTYPE); // Crea l'oggetto sensore chiamato "dht"
+```
+
+#### 3. Lettura dei Dati e Controllo `isnan()`
+
+Dopo aver avviato il sensore nel `setup()` con `dht.begin()`, leggiamo temperatura e umidità tramite due metodi dell'oggetto `dht`:
+
+```cpp
+float umidita     = dht.readHumidity();    // Umidità relativa in %
+float temperatura = dht.readTemperature(); // Temperatura in °C
+```
+
+Entrambe le funzioni restituiscono un `float`. Se però la comunicazione fallisce (cavo scollegato, sensore montato al contrario o interrogato troppo velocemente), restituiscono il valore speciale **`NaN`** (*Not a Number*). Per questo motivo è fondamentale controllare sempre la validità dei dati con **`isnan()`** prima di usarli:
+
+```cpp
+if (isnan(umidita) || isnan(temperatura)) {
+  Serial.println("Errore: impossibile leggere dal sensore!");
+  return; // Interrompe subito questa lettura e riprova al ciclo successivo
+}
+```
+
+#### 4. Il Timing Obbligatorio da 2 Secondi con `millis()`
+
+Il DHT11 ha una limitazione fisica molto importante: **non può essere interrogato più velocemente di una volta ogni 2 secondi (2000 ms)**. Leggerlo più spesso causa errori o valori `NaN`.
+
+Usare `delay(2000)` dentro `loop()` congelerebbe l'intero Arduino per due secondi. La soluzione pulita e professionale è usare **`millis()`**:
+
+```cpp
+unsigned long previousMillis = 0;
+const unsigned long interval = 2000; // Lettura ogni 2 secondi
+
+void loop() {
+  unsigned long currentMillis = millis();
+  if (currentMillis - previousMillis >= interval) {
+    previousMillis = currentMillis;
+    // Qui leggiamo il DHT11
+  }
+}
+```
+
+:::danger[Intervallo minimo di 2 secondi]
+Non abbassare mai `interval` sotto i **2000 ms** con il DHT11. Il sensore ha bisogno di tempo per stabilizzare e preparare una nuova misura: interrogarlo troppo spesso produce errori senza migliorare in alcun modo la precisione.
+:::
+
+#### 5. Simulatore Interattivo DHT11
+
+Varia temperatura e umidità, osserva la barra del timer `millis()` da 2000 ms che campiona i dati sul Monitor Seriale e prova il pulsante **"Simula cavo scollegato (`NaN`)"** per vedere entrare in azione il controllo `if (isnan(h) || isnan(t))`!
+
+<Dht11Sim />
+
+#### 6. Esempio Completo
+
+```cpp
+#include "DHT.h"
+
+#define DHTPIN  6
+#define DHTTYPE DHT11
+
+DHT dht(DHTPIN, DHTTYPE);
+
+unsigned long previousMillis = 0;
+const unsigned long interval = 2000;
+
+void setup() {
+  Serial.begin(9600);
+  dht.begin();
+  Serial.println("Sensore DHT11 pronto.");
+}
+
+void loop() {
+  unsigned long currentMillis = millis();
+
+  if (currentMillis - previousMillis >= interval) {
+    previousMillis = currentMillis;
+
+    float h = dht.readHumidity();
+    float t = dht.readTemperature();
+
+    if (isnan(h) || isnan(t)) {
+      Serial.println("Errore di lettura!");
+      return;
+    }
+
+    Serial.print("Umidità: ");
+    Serial.print(h);
+    Serial.print(" %\t");
+    Serial.print("Temperatura: ");
+    Serial.print(t);
+    Serial.println(" °C");
+  }
+}
+```
+
+:::tip[Idea chiave]
+Il DHT11 è un sensore **digitale** che si legge tramite libreria (`dht.begin()`, `dht.readTemperature()`, `dht.readHumidity()`), rispettando sempre due regole d'oro: campionare al massimo ogni **2000 ms** con `millis()` e verificare l'assenza di errori con **`isnan()`**.
+:::
+
+:::caution[Errore tipico in verifica]
+Collegare il DHT11 a un pin analogico credendo che serva `analogRead()`, oppure dimenticare `dht.begin();` nel `setup()` e il controllo `isnan()`. Il DHT11 comunica con un protocollo **digitale**, quindi va collegato a un pin digitale e gestito esclusivamente tramite i metodi della libreria `DHT`.
+:::
+
+:::tip[Collegamento con il Laboratorio]
+Applica subito DHT11, buzzer passivo e `millis()` nel progetto [Sistema di Monitoraggio Ambientale](/info_reti_seconda/progetti/arduino/01-dht11-buzzer/).
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Cosa indica il valore <code>NaN</code> restituito da <code>dht.readTemperature()</code> e con quale funzione si intercetta?</summary>
+  <p><code>NaN</code> significa <em>Not a Number</em> e segnala una lettura fallita (es. cavo scollegato o disturbo). Si controlla con la funzione <code>isnan(variabile)</code> prima di stampare o elaborare il dato.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Per ottenere misure più reattive dal DHT11 conviene impostare l'intervallo di <code>millis()</code> a <code>200 ms</code>.</summary>
+  <p><strong>Falso.</strong> Il DHT11 richiede un intervallo minimo di circa <strong>2000 ms</strong> tra una lettura e la successiva; interrogarlo più velocemente causa errori di lettura o valori <code>NaN</code>.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Uno studente include <code>#include "DHT.h"</code>, crea l'oggetto <code>DHT dht(6, DHT11);</code> e nel <code>loop()</code> legge temperatura e umidità, ma ottiene sempre <code>NaN</code> anche se i fili sono collegati bene. Cosa potrebbe aver dimenticato nel <code>setup()</code>?</summary>
+  <p>Ha dimenticato di inizializzare il sensore chiamando <code>dht.begin();</code> dentro la funzione <code>setup()</code>!</p>
+</details>
+
+---
+
+### Sintesi
+
+* **DHT11:** Sensore digitale a 4 pin (`VCC`, `SDA`, `NC`, `GND`) che misura temperatura (°C) e umidità relativa (%).
+* **Libreria `DHT`:** Fornisce l'oggetto `DHT` e i metodi pronti all'uso `begin()`, `readTemperature()` e `readHumidity()`.
+* **Controllo errori (`isnan()`):** Protegge il programma da valori `NaN` in caso di cavo scollegato o lettura disturbata.
+* **Timing da 2 secondi:** Il sensore non va letto più di una volta ogni `2000 ms`, gestendo l'attesa in modo non bloccante tramite `millis()`.
+
+---
+
+### Glossario
+
+* **DHT11:** Sensore digitale integrato per la misura combinata di temperatura ambientale e umidità relativa.
+* **Libreria:** Raccolta riutilizzabile di funzioni e classi già testate che estende le capacità di Arduino tramite `#include`.
+* **`NaN` (Not a Number):** Valore speciale dei numeri `float` che rappresenta un risultato numerico non valido o una lettura fallita.
+* **NC (Not Connected):** Piedino di un componente elettronico privo di collegamento interno, da lasciare scollegato.
+* **Umidità relativa (%):** Rapporto percentuale tra la quantità di vapore acqueo presente nell'aria e la quantità massima che l'aria può contenere a quella temperatura.

@@ -1,0 +1,771 @@
+/* =========================================
+   PALETTE "MATRIX TERMINALE CURATO" — TEMA SCURO (Default)
+   (Testo chiaro riposante su nero-grafite + accenti verde Matrix)
+   ========================================= */
+:root,
+:root[data-theme='dark'] {
+  /* Verde Matrix nitido per titoli, link, badge, codice e accenti */
+  --sl-color-accent: #00e676 !important;
+  --sl-color-accent-high: #7dffb3 !important;
+  --sl-color-accent-low: #073b21 !important;
+
+  /* Sfondi nero-carbonio con leggero sottotono verde terminale */
+  --sl-color-bg: #060b08 !important;
+  --sl-color-bg-nav: #030705 !important;
+  --sl-color-bg-sidebar: #040906 !important;
+  --sl-color-text: #e6f4ea !important;
+  --sl-color-white: #f2fbf5 !important;
+  --sl-color-hairline-light: rgba(0, 230, 118, 0.14);
+  --sl-color-hairline: rgba(0, 230, 118, 0.24);
+
+  /* Superfici e dettagli didattici */
+  --paper-card: #0a130e;
+  --paper-card-hover: #0e1c14;
+  --paper-border: rgba(0, 230, 118, 0.28);
+  --paper-code-bg: #0a1a11;
+  --paper-code-text: #5effa8;
+  --paper-card-glow: 0 6px 20px rgba(0, 230, 118, 0.14);
+  --paper-table-head: #0c1b13;
+  --paper-table-stripe: rgba(0, 230, 118, 0.045);
+  --paper-accent-warm: #fbbf24;
+  --paper-accent-warm-soft: rgba(251, 191, 36, 0.10);
+}
+
+/* =========================================
+   PALETTE "MATRIX TERMINALE CURATO" — TEMA CHIARO (Salva-LIM)
+   ========================================= */
+:root[data-theme='light'] {
+  /* Verde smeraldo/terminale scuro ad altissimo contrasto su carta */
+  --sl-color-accent: #0a6c3c !important;
+  --sl-color-accent-high: #063d22 !important;
+  --sl-color-accent-low: #d1fae5 !important;
+
+  /* Carta chiara anti-abbagliamento per LIM in aula luminosa */
+  --sl-color-bg: #f6faf7 !important;
+  --sl-color-bg-nav: #eaf3ed !important;
+  --sl-color-bg-sidebar: #edf5ef !important;
+  --sl-color-text: #102018 !important;
+  --sl-color-hairline-light: rgba(10, 108, 60, 0.12);
+  --sl-color-hairline: rgba(10, 108, 60, 0.20);
+
+  /* Superfici e dettagli didattici */
+  --paper-card: #ffffff;
+  --paper-card-hover: #eff8f2;
+  --paper-border: rgba(10, 108, 60, 0.24);
+  --paper-code-bg: #e6f4ec;
+  --paper-code-text: #075930;
+  --paper-card-glow: 0 6px 18px rgba(10, 108, 60, 0.12);
+  --paper-table-head: #e2f1e8;
+  --paper-table-stripe: rgba(10, 108, 60, 0.035);
+  --paper-accent-warm: #b45309;
+  --paper-accent-warm-soft: rgba(180, 83, 9, 0.08);
+}
+
+/* =========================================
+   TIPOGRAFIA INCLUSIVA DA MANUALE
+   (Atkinson Hyperlegible distingue 0/O e 1/l/I)
+   ========================================= */
+:root {
+  --sl-font: 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sl-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sl-line-height: 1.72;
+  --sl-line-height-headings: 1.25;
+}
+
+/* =========================================
+   SCROLLBAR LATERALE PERSONALIZZATA
+   ========================================= */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sl-color-accent) var(--sl-color-bg-nav);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--sl-color-bg-nav);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--paper-border);
+  border-radius: 999px;
+  border: 2px solid var(--sl-color-bg-nav);
+  transition: background-color 0.15s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--sl-color-accent);
+}
+
+/* =========================================
+   FORZATURA STRUTTURALE (Compatibilità temi)
+   ========================================= */
+#starlight__sidebar,
+#starlight__sidebar .sidebar-content,
+#starlight__sidebar .nova-scroll-container {
+  background-color: var(--sl-color-bg-sidebar) !important;
+}
+
+header.header,
+.header.nova-header {
+  background-color: var(--sl-color-bg-nav) !important;
+}
+
+/* =========================================
+   LAYOUT DESKTOP, CORPO CENTRALE E INDICE A SCOMPARSA
+   ========================================= */
+:root {
+  --sl-content-width: 100% !important;
+  --sl-sidebar-width: 17rem;
+  --toc-drawer-width: 20rem;
+}
+
+main {
+  zoom: var(--lim-zoom, 1);
+}
+
+.main-pane .content-panel {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.main-pane .sl-container {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-inline: 0 !important;
+}
+
+/* =========================================
+   ERGONOMIA DI LETTURA: TESTO COMODO (78ch),
+   TABELLE, CODICE, SCHEMI E WIDGET AL 100%
+   ========================================= */
+.sl-markdown-content > p,
+.sl-markdown-content > ul,
+.sl-markdown-content > ol,
+.sl-markdown-content > blockquote,
+.sl-markdown-content > h2,
+.sl-markdown-content > h3,
+.sl-markdown-content > h4,
+.sl-markdown-content > aside.starlight-aside {
+  max-width: 78ch;
+}
+
+.sl-markdown-content h2 {
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--sl-color-hairline);
+}
+
+.sl-markdown-content h3 {
+  color: var(--sl-color-accent-high);
+}
+
+/* Codice inline stile terminale ben leggibile */
+.sl-markdown-content :not(pre) > code {
+  font-size: 0.88em;
+  padding: 0.14rem 0.4rem;
+  border-radius: 5px;
+  border: 1px solid var(--paper-border);
+  background-color: var(--paper-code-bg);
+  color: var(--paper-code-text);
+}
+
+/* Tabelle da manuale: intestazione tinta, righe alternate e numeri allineati */
+.sl-markdown-content table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--paper-border);
+  border-radius: 10px;
+  background-color: var(--paper-card);
+  font-variant-numeric: tabular-nums;
+}
+
+.sl-markdown-content thead th {
+  background-color: var(--paper-table-head);
+  color: var(--sl-color-accent-high);
+  font-weight: 700;
+  text-align: left;
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--paper-border);
+}
+
+.sl-markdown-content tbody td {
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--sl-color-hairline-light);
+  vertical-align: top;
+}
+
+.sl-markdown-content tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.sl-markdown-content tbody tr:nth-child(even) {
+  background-color: var(--paper-table-stripe);
+}
+
+/* Callout Starlight più morbidi e leggibili */
+.sl-markdown-content aside.starlight-aside {
+  border-radius: 10px;
+}
+
+@media (min-width: 72rem) {
+  :root {
+    --sl-content-pad-x: 2.4rem;
+  }
+
+  html[data-has-toc] .main-pane,
+  html:not([data-has-toc]) .main-pane,
+  .main-pane {
+    order: 1;
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    --sl-content-margin-inline: 0;
+  }
+
+  .right-sidebar-container {
+    order: 2;
+    flex: 0 0 0 !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  .right-sidebar {
+    position: fixed !important;
+    top: var(--sl-nav-height) !important;
+    inset-inline-end: 0 !important;
+    padding-top: 0 !important;
+    width: var(--toc-drawer-width) !important;
+    max-width: 85vw !important;
+    height: calc(100vh - var(--sl-nav-height)) !important;
+    z-index: calc(var(--sl-z-index-navbar) - 1) !important;
+    background-color: var(--sl-color-bg-sidebar) !important;
+    border-inline-start: 1px solid var(--sl-color-hairline) !important;
+    box-shadow: -8px 0 28px rgba(0, 0, 0, 0.24);
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    scrollbar-width: thin !important;
+    transform: translateX(100%);
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.22s ease, visibility 0.22s ease;
+  }
+
+  body.toc-aperto .right-sidebar {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .right-sidebar-panel {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 1.15rem 1rem 2rem !important;
+    box-sizing: border-box !important;
+  }
+
+  .right-sidebar-panel .sl-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+
+  .right-sidebar-panel h2 {
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.6rem !important;
+    border-bottom: 1px solid var(--sl-color-hairline);
+  }
+
+  .right-sidebar-panel ul,
+  .right-sidebar-panel li {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .right-sidebar-panel a {
+    box-sizing: border-box;
+    max-width: 100%;
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+    word-break: normal !important;
+    font-size: 0.84rem !important;
+    line-height: 1.38 !important;
+    padding-block: 0.3rem !important;
+    padding-inline: calc(0.85rem * var(--depth, 0) + 0.45rem) 0.45rem !important;
+  }
+
+  .right-sidebar-panel a[aria-current='true'] {
+    background: var(--diag-accent-soft);
+    font-weight: 600;
+  }
+}
+
+/* --- MODALITÀ SCHERMO INTERO (LIM) --- */
+body.schermo-intero .sidebar-pane {
+  display: none !important;
+}
+
+@media (max-width: 71.999rem) {
+  body.schermo-intero .right-sidebar-container {
+    display: none !important;
+  }
+}
+
+body.schermo-intero {
+  --sl-sidebar-width: 0px !important;
+  --sl-content-inline-start: 0px !important;
+  --sl-content-width: 100% !important;
+}
+
+body.schermo-intero .main-frame {
+  padding-inline-start: 0 !important;
+  margin-left: 0 !important;
+}
+
+html[data-has-toc] body.schermo-intero .main-pane,
+html:not([data-has-toc]) body.schermo-intero .main-pane,
+body.schermo-intero .main-pane {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+body.schermo-intero .main-pane .sl-container {
+  max-width: 96% !important;
+  margin-inline: auto !important;
+}
+
+/* =========================================
+   HOME PAGE DASHBOARD (Card dei Moduli)
+   ========================================= */
+.home-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  margin-top: 0.5rem;
+}
+
+.home-hero-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem 2rem;
+  padding: 1.5rem 1.75rem;
+  border-radius: 14px;
+  background-color: var(--paper-card);
+  border: 1px solid var(--paper-border);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.home-hero-logo {
+  width: 112px;
+  height: auto;
+  border-radius: 16px;
+  flex-shrink: 0;
+}
+
+.home-hero-body {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+.home-hero-kicker {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: var(--diag-accent-soft);
+  color: var(--sl-color-accent);
+  border: 1px solid var(--paper-border);
+  margin-bottom: 0.6rem;
+}
+
+.home-hero-lead {
+  margin: 0 0 0.6rem;
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.home-hero-list {
+  margin: 0 0 0.85rem;
+  padding-left: 1.25rem;
+  line-height: 1.65;
+}
+
+.home-hero-author {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--diag-muted);
+  font-style: italic;
+}
+
+.home-section-title {
+  margin: 0 0 0.9rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--sl-color-accent-high);
+}
+
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.module-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1.15rem 1.25rem;
+  border-radius: 12px;
+  background-color: var(--paper-card);
+  border: 1px solid var(--paper-border);
+  text-decoration: none !important;
+  color: inherit !important;
+  transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.module-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--sl-color-accent);
+  background-color: var(--paper-card-hover);
+  box-shadow: var(--paper-card-glow);
+}
+
+.module-card--highlight {
+  border-color: var(--paper-accent-warm);
+  background-color: var(--paper-accent-warm-soft);
+}
+
+.module-card--highlight:hover {
+  border-color: var(--paper-accent-warm);
+}
+
+.module-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.module-badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: var(--diag-accent-soft);
+  color: var(--sl-color-accent);
+}
+
+.module-card--highlight .module-badge {
+  background: var(--paper-accent-warm);
+  color: #111827;
+}
+
+.module-count {
+  font-size: 0.78rem;
+  color: var(--diag-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.module-title {
+  margin: 0.15rem 0 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--sl-color-accent-high);
+}
+
+.module-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.48;
+  color: var(--diag-muted);
+}
+
+/* =========================================
+   VARIABILI E STILI PER DIAGRAMMI SVG E WIDGET LIM
+   ========================================= */
+:root,
+:root[data-theme='dark'] {
+  --diag-bg: #08110c;
+  --diag-surface: #0c1912;
+  --diag-surface-2: #12241a;
+  --diag-border: #1b4d33;
+  --diag-text: #e6f4ea;
+  --diag-muted: #8bb89b;
+  --diag-accent: #00e676;
+  --diag-accent-soft: rgba(0, 230, 118, 0.14);
+  --diag-green: #22ff88;
+  --diag-green-soft: rgba(34, 255, 136, 0.16);
+  --diag-amber: #fbbf24;
+  --diag-amber-soft: rgba(251, 191, 36, 0.18);
+  --diag-rose: #fb7185;
+  --diag-rose-soft: rgba(251, 113, 133, 0.18);
+  --diag-purple: #c4b5fd;
+  --diag-purple-soft: rgba(196, 181, 253, 0.18);
+}
+
+:root[data-theme='light'] {
+  --diag-bg: #ffffff;
+  --diag-surface: #eef7f1;
+  --diag-surface-2: #e0f0e6;
+  --diag-border: #a8d2b9;
+  --diag-text: #102018;
+  --diag-muted: #456855;
+  --diag-accent: #0a6c3c;
+  --diag-accent-soft: rgba(10, 108, 60, 0.11);
+  --diag-green: #0a6c3c;
+  --diag-green-soft: rgba(10, 108, 60, 0.12);
+  --diag-amber: #b45309;
+  --diag-amber-soft: rgba(180, 83, 9, 0.12);
+  --diag-rose: #be123c;
+  --diag-rose-soft: rgba(190, 18, 60, 0.12);
+  --diag-purple: #6d28d9;
+  --diag-purple-soft: rgba(109, 40, 217, 0.12);
+}
+
+/* --- SCHEMI SVG DIDATTICI (matrice didattica-starlight) --- */
+.schema-svg {
+  margin: 1.5rem auto;
+  padding: 1rem;
+  background: var(--paper-card);
+  border: 1px solid var(--paper-border);
+  border-radius: 12px;
+  text-align: center;
+  overflow-x: auto;
+}
+
+.schema-svg svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.schema-svg figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--diag-muted);
+  font-style: italic;
+}
+
+.formula-box {
+  margin: 1.25rem 0;
+  padding: 0.9rem 1.2rem;
+  border-radius: 8px;
+  background-color: var(--diag-surface);
+  border: 1px solid var(--diag-border);
+  border-inline-start: 4px solid var(--sl-color-accent);
+  text-align: center;
+  font-family: var(--sl-font-mono);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--sl-color-accent-high);
+  line-height: 1.6;
+}
+
+.diagramma-box,
+.widget-lim {
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  border-radius: 14px;
+  background: var(--diag-bg);
+  border: 1px solid var(--diag-border);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+  color: var(--diag-text);
+  line-height: 1.45;
+}
+
+.widget-lim *,
+.diagramma-box * {
+  box-sizing: border-box;
+}
+
+.widget-lim button,
+.widget-lim select {
+  min-height: 40px;
+}
+
+.widget-lim code {
+  font-family: var(--sl-font-mono);
+  font-size: 0.9em;
+  padding: 0.1rem 0.35rem;
+  border-radius: 5px;
+  background: var(--diag-surface-2);
+  color: var(--diag-accent);
+  border: 1px solid var(--diag-border);
+}
+
+.diagramma-box svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 460px;
+  margin: 0 auto;
+}
+
+.diagramma-didascalia {
+  margin-top: 0.75rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--diag-muted);
+  font-style: italic;
+}
+
+.widget-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--diag-border);
+}
+
+.widget-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--diag-accent);
+  margin: 0 !important;
+}
+
+.widget-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--diag-accent-soft);
+  color: var(--diag-accent);
+  border: 1px solid var(--diag-border);
+}
+
+.widget-btn {
+  appearance: none;
+  cursor: pointer;
+  border: 1px solid var(--diag-border);
+  background: var(--diag-surface);
+  color: var(--diag-text);
+  font-weight: 600;
+  font-size: 0.92rem;
+  min-height: 40px;
+  padding: 0.5rem 0.95rem;
+  border-radius: 8px;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.widget-btn:hover {
+  background: var(--diag-surface-2);
+  border-color: var(--diag-accent);
+}
+
+.widget-btn.active,
+.widget-btn.primary {
+  background: var(--diag-accent);
+  color: var(--diag-bg);
+  border-color: var(--diag-accent);
+}
+
+.widget-input {
+  background: var(--diag-surface);
+  color: var(--diag-text);
+  border: 1px solid var(--diag-border);
+  border-radius: 8px;
+  padding: 0.45rem 0.7rem;
+  font-size: 0.95rem;
+  font-family: var(--sl-font-mono);
+}
+
+.widget-input:focus {
+  outline: 2px solid var(--diag-accent);
+  outline-offset: 1px;
+}
+
+/* Stile pulito per le Domande Flash e Ripasso (<details>) */
+.sl-markdown-content details {
+  margin: 0.85rem 0;
+  padding: 0.8rem 1.05rem;
+  border-radius: 10px;
+  background-color: var(--paper-card);
+  border: 1px solid var(--paper-border);
+}
+
+.sl-markdown-content details summary {
+  cursor: pointer;
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+.sl-markdown-content details[open] summary {
+  margin-bottom: 0.65rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--paper-border);
+}
+
+/* --- STAMPA / SALVA IN PDF PULITA --- */
+@media print {
+  .no-print,
+  header,
+  header.header,
+  .sidebar-pane,
+  .right-sidebar-container,
+  .right-sidebar,
+  aside.right-sidebar,
+  #progress-container,
+  #scroll-progress,
+  #packet-progress,
+  #reading-dock,
+  #back-to-top-btn,
+  .pagination-links,
+  mobile-starlight-toc,
+  button[onclick="window.print()"] {
+    display: none !important;
+  }
+
+  .main-frame {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  main {
+    zoom: 1 !important;
+  }
+
+  html[data-has-toc] .main-pane,
+  .main-pane,
+  .main-pane .sl-container,
+  .sl-markdown-content > * {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  .diagramma-box,
+  .widget-lim,
+  .schema-svg {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+}

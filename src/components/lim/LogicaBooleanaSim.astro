@@ -1,0 +1,350 @@
+---
+const id = 'lim-bool-' + Math.random().toString(36).slice(2, 8);
+---
+
+<div class="widget-lim not-content no-print lim-bool" id={id}>
+  <div class="lim-bool-header">
+    <div>
+      <div class="lim-bool-badge">Simulatore LIM · Logica Booleana</div>
+      <h4 class="lim-bool-title">Banco Operatori (<code>&amp;&amp;</code>, <code>||</code>, <code>!</code>) &amp; Toggle</h4>
+    </div>
+    <div class="lim-bool-ops" role="group" aria-label="Seleziona espressione">
+      <button type="button" class="lim-bool-op active" data-op="AND"><code>A &amp;&amp; B</code></button>
+      <button type="button" class="lim-bool-op" data-op="OR"><code>A || B</code></button>
+      <button type="button" class="lim-bool-op" data-op="NOT"><code>!A</code></button>
+      <button type="button" class="lim-bool-op" data-op="ANDNOT"><code>A &amp;&amp; !B</code></button>
+    </div>
+  </div>
+
+  <div class="lim-bool-grid">
+    <div class="lim-bool-card">
+      <div class="lim-bool-card-title">Ingressi &amp; Uscita</div>
+      <div class="lim-bool-switches">
+        <button type="button" class="lim-bool-sw on" data-role="sw-a">
+          <span>Interruttore A</span>
+          <strong data-role="val-a">true (1)</strong>
+        </button>
+        <button type="button" class="lim-bool-sw" data-role="sw-b">
+          <span>Interruttore B</span>
+          <strong data-role="val-b">false (0)</strong>
+        </button>
+      </div>
+
+      <div class="lim-bool-outbox">
+        <div class="lim-bool-led" data-role="out-led"></div>
+        <div>
+          <div class="lim-bool-expr"><code data-role="expr-txt">true &amp;&amp; false</code></div>
+          <div class="lim-bool-res">Risultato: <strong data-role="res-txt">false (LED SPENTO)</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lim-bool-card">
+      <div class="lim-bool-card-title">Tabella di Verità (<code data-role="tbl-title">A &amp;&amp; B</code>)</div>
+      <table class="lim-bool-tbl">
+        <thead>
+          <tr><th>A</th><th>B</th><th data-role="col-res">A &amp;&amp; B</th></tr>
+        </thead>
+        <tbody data-role="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="lim-bool-toggle-sec">
+    <div class="lim-bool-toggle-info">
+      <div class="lim-bool-card-title">Sezione Toggle: <code>stato = !stato;</code></div>
+      <div class="lim-bool-toggle-trace" data-role="tog-trace">
+        Valore attuale: <code>stato = false</code> (premute: 0)
+      </div>
+    </div>
+    <div class="lim-bool-toggle-act">
+      <div class="lim-bool-led small" data-role="tog-led"></div>
+      <button type="button" class="lim-bool-btn-pri" data-role="tog-btn">Esegui stato = !stato</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .lim-bool {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .lim-bool-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .lim-bool-badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--sl-color-accent);
+  }
+  .lim-bool-title {
+    margin: 0.15rem 0 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-bool-ops {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .lim-bool-op,
+  .lim-bool-btn-pri {
+    min-height: 40px;
+    padding: 0.4rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: transparent;
+    color: var(--sl-color-text);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .lim-bool-op:not(.active):hover {
+    background: var(--diag-accent-soft);
+  }
+  .lim-bool-op.active,
+  .lim-bool-btn-pri {
+    background: var(--sl-color-accent-low);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+  .lim-bool-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 0.9rem;
+  }
+  .lim-bool-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+  }
+  .lim-bool-card-title {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-bool-switches {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+    gap: 0.6rem;
+  }
+  .lim-bool-sw {
+    min-height: 62px;
+    padding: 0.55rem 0.7rem;
+    border-radius: 10px;
+    border: 2px solid var(--diag-border);
+    background: var(--diag-surface);
+    color: var(--sl-color-text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    cursor: pointer;
+    font-size: 0.86rem;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .lim-bool-sw:not(:disabled):not(.on):hover {
+    background: var(--diag-accent-soft);
+  }
+  .lim-bool-sw.on {
+    border-color: #22c55e;
+    background: rgba(34, 197, 94, 0.16);
+  }
+  .lim-bool-sw:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .lim-bool-outbox {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.75rem;
+    border-radius: 10px;
+    background: var(--diag-accent-soft);
+    border: 1px solid var(--diag-border);
+  }
+  .lim-bool-led {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #334155;
+    border: 3px solid var(--diag-border);
+    transition: all 0.2s;
+  }
+  .lim-bool-led.small {
+    width: 36px;
+    height: 36px;
+  }
+  .lim-bool-led.on {
+    background: #22c55e;
+    border-color: #86efac;
+    box-shadow: 0 0 20px #22c55e;
+  }
+  .lim-bool-expr {
+    font-size: 0.96rem;
+    font-weight: 700;
+  }
+  .lim-bool-res {
+    font-size: 0.9rem;
+    margin-top: 0.2rem;
+  }
+  .lim-bool-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    text-align: center;
+  }
+  .lim-bool-tbl th,
+  .lim-bool-tbl td {
+    padding: 0.45rem 0.5rem;
+    border: 1px solid var(--diag-border);
+  }
+  .lim-bool :global(.lim-bool-active-row) {
+    background: var(--diag-accent-soft);
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: -2px;
+    font-weight: 800;
+  }
+  .lim-bool-toggle-sec {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.85rem 1rem;
+    border-radius: 10px;
+    border: 1px dashed var(--sl-color-accent);
+    background: var(--sl-color-bg);
+  }
+  .lim-bool-toggle-info {
+    min-width: 0;
+  }
+  .lim-bool-toggle-trace {
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
+    color: var(--sl-color-gray-2);
+    overflow-wrap: break-word;
+  }
+  .lim-bool-toggle-act {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+  (() => {
+    const root = document.getElementById(id);
+    if (!root) return;
+
+    let a = true;
+    let b = false;
+    let op = 'AND';
+    let togState = false;
+    let togClicks = 0;
+
+    const swA = root.querySelector('[data-role="sw-a"]');
+    const swB = root.querySelector('[data-role="sw-b"]');
+    const valA = root.querySelector('[data-role="val-a"]');
+    const valB = root.querySelector('[data-role="val-b"]');
+    const outLed = root.querySelector('[data-role="out-led"]');
+    const exprTxt = root.querySelector('[data-role="expr-txt"]');
+    const resTxt = root.querySelector('[data-role="res-txt"]');
+    const tblTitle = root.querySelector('[data-role="tbl-title"]');
+    const colRes = root.querySelector('[data-role="col-res"]');
+    const tbody = root.querySelector('[data-role="tbody"]');
+    const opBtns = Array.from(root.querySelectorAll('.lim-bool-op'));
+
+    const togLed = root.querySelector('[data-role="tog-led"]');
+    const togTrace = root.querySelector('[data-role="tog-trace"]');
+
+    function evalOp(va, vb, kind) {
+      if (kind === 'AND') return va && vb;
+      if (kind === 'OR') return va || vb;
+      if (kind === 'NOT') return !va;
+      return va && !vb;
+    }
+
+    function opLabel(kind) {
+      if (kind === 'AND') return 'A && B';
+      if (kind === 'OR') return 'A || B';
+      if (kind === 'NOT') return '!A';
+      return 'A && !B';
+    }
+
+    function render() {
+      swA.classList.toggle('on', a);
+      swB.classList.toggle('on', b);
+      swB.disabled = op === 'NOT';
+      valA.textContent = a ? 'true (1)' : 'false (0)';
+      valB.textContent = op === 'NOT' ? 'non usato' : (b ? 'true (1)' : 'false (0)');
+
+      const res = evalOp(a, b, op);
+      outLed.classList.toggle('on', res);
+
+      if (op === 'AND') exprTxt.textContent = `${a} && ${b}`;
+      else if (op === 'OR') exprTxt.textContent = `${a} || ${b}`;
+      else if (op === 'NOT') exprTxt.textContent = `!${a}`;
+      else exprTxt.textContent = `${a} && !${b}`;
+
+      resTxt.textContent = res ? 'true (LED ACCESO)' : 'false (LED SPENTO)';
+      const lbl = opLabel(op);
+      tblTitle.textContent = lbl;
+      colRes.textContent = lbl;
+
+      const combos = op === 'NOT'
+        ? [[true, null], [false, null]]
+        : [[true, true], [true, false], [false, true], [false, false]];
+
+      tbody.innerHTML = '';
+      combos.forEach(([ca, cb]) => {
+        const cr = evalOp(ca, cb, op);
+        const isCurrent = op === 'NOT' ? ca === a : (ca === a && cb === b);
+        const tr = document.createElement('tr');
+        if (isCurrent) tr.className = 'lim-bool-active-row';
+        tr.innerHTML = `<td><code>${ca}</code></td><td><code>${cb === null ? '—' : cb}</code></td><td><strong>${cr ? 'true ✓' : 'false ✗'}</strong></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    opBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        op = btn.dataset.op;
+        opBtns.forEach((x) => x.classList.toggle('active', x.dataset.op === op));
+        render();
+      });
+    });
+
+    swA.addEventListener('click', () => { a = !a; render(); });
+    swB.addEventListener('click', () => { b = !b; render(); });
+
+    root.querySelector('[data-role="tog-btn"]').addEventListener('click', () => {
+      const prev = togState;
+      togState = !togState;
+      togClicks += 1;
+      togLed.classList.toggle('on', togState);
+      togTrace.innerHTML = `Prima: <code>${prev}</code> → <code>stato = !${prev}</code> → Ora: <strong><code>${togState}</code></strong> (click #${togClicks})`;
+    });
+
+    render();
+  })();
+</script>

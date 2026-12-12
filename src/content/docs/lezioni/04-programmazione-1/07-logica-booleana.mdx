@@ -1,0 +1,193 @@
+---
+title: "3.7 Logica Booleana"
+description: "Come combinare più condizioni in C++ con gli operatori booleani AND (&&), OR (||) e NOT (!), le tabelle di verità e il pattern toggle per invertire stati."
+---
+
+import LogicaBooleanaSim from '/src/components/lim/LogicaBooleanaSim.astro';
+
+### Introduzione
+
+Nella lezione precedente abbiamo costruito decisioni basate su una sola condizione alla volta. Nel mondo reale, però, le scelte dipendono quasi sempre da **più fattori contemporaneamente**:
+
+* *"Accendi il riscaldamento se la temperatura è bassa **E** la finestra è chiusa."*
+* *"Suona l'allarme se rilevo movimento **O** se la porta viene aperta."*
+
+Per tradurre queste frasi in codice C++ pulito — evitando catene complicate di `if` annidati — esistono gli **operatori booleani**: `&&` (**AND**), `||` (**OR**) e `!` (**NOT**). In questa lezione impareremo a usarli, a leggere le loro tabelle di verità e a sfruttare il potentissimo trucco del **toggle**.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Panoramica degli Operatori Booleani
+
+| Operatore | Simbolo C++ | Significato |
+| :--- | :---: | :--- |
+| **AND** | `&&` | Vero solo se **tutte** le condizioni sono vere |
+| **OR** | `\|\|` | Vero se **almeno una** condizione è vera |
+| **NOT** | `!` | **Inverte** il valore (`true` diventa `false` e viceversa) |
+
+#### 2. Operatore AND (`&&`)
+
+La condizione composta è vera **solo se tutte le condizioni** sono vere nello stesso momento. Basta che una sola sia falsa perché l'intero risultato diventi falso.
+
+**Analogia: la cassaforte a due chiavi.** Una cassaforte con due serrature si apre solo se si inserisce **sia** la chiave A **sia** la chiave B. Con una sola chiave resta chiusa.
+
+```cpp
+bool running = true;
+int contatore = 75;
+
+// AND: sto correndo E il contatore è maggiore di 50
+if (running && contatore > 50) {
+  Serial.println("Sto correndo e contatore > 50");
+}
+```
+
+**Tabella della verità AND (`&&`):**
+
+| Condizione A | Condizione B | Risultato (`A && B`) |
+| :---: | :---: | :---: |
+| `true` | `true` | `true` |
+| `true` | `false` | `false` |
+| `false` | `true` | `false` |
+| `false` | `false` | `false` |
+
+#### 3. Operatore OR (`||`)
+
+La condizione composta è vera se **almeno una** delle condizioni è vera (o anche entrambe). Diventa falsa solo quando tutte le condizioni sono false.
+
+```cpp
+bool running = false;
+int contatore = 75;
+
+// OR: sto correndo OPPURE il contatore è maggiore di 50
+if (running || contatore > 50) {
+  Serial.println("Sto correndo, oppure contatore > 50");
+}
+```
+
+**Tabella della verità OR (`||`):**
+
+| Condizione A | Condizione B | Risultato (`A \|\| B`) |
+| :---: | :---: | :---: |
+| `true` | `true` | `true` |
+| `true` | `false` | `true` |
+| `false` | `true` | `true` |
+| `false` | `false` | `false` |
+
+#### 4. Operatore NOT (`!`) e Pattern Toggle
+
+L'operatore **`!`** inverte una condizione booleana: trasforma `true` in `false` e `false` in `true`.
+
+```cpp
+bool running = true;
+
+// NOT: se NON sto correndo
+if (!running) {
+  Serial.println("NON sto correndo");
+}
+// running è true -> !running è false -> il messaggio NON viene stampato
+```
+
+Con le variabili di tipo `bool` possiamo usare forme abbreviate molto eleganti:
+
+```cpp
+// Queste coppie di istruzioni sono identiche:
+if (running) {}    // Equivale a: if (running == true) {}
+if (!running) {}   // Equivale a: if (running == false) {}
+```
+
+Uno degli usi più utili di `!` è il **Toggle** (inversione di stato).
+
+**Analogia: l'interruttore della luce.** Ogni volta che premi l'interruttore, la luce cambia stato: se era accesa si spegne, se era spenta si accende. Il risultato è sempre l'opposto dello stato attuale.
+
+```cpp
+bool running = true;
+
+running = !running; // running era true  -> ora è false
+running = !running; // running era false -> ora è true
+```
+
+In italiano: se *sto correndo* → `!running` → *non sto correndo*; se *non sto correndo* → `!running` → *sto correndo*. Questo pattern è utilissimo per far lampeggiare un LED o commutare uno stato a ogni pressione di un pulsante:
+
+```cpp
+#define LED_PIN 5
+
+bool ledAcceso = false;
+
+void loop() {
+  // Ad ogni giro del loop, il LED inverte il proprio stato
+  ledAcceso = !ledAcceso;
+  digitalWrite(LED_PIN, ledAcceso);
+  delay(500);
+}
+```
+
+#### 5. Combinare più Operatori con le Parentesi Tonde
+
+Possiamo combinare `&&`, `||` e `!` nella stessa espressione. Come in matematica, usare le **parentesi tonde** rende esplicito e chiaro l'ordine di valutazione:
+
+```cpp
+bool sistemaAttivo = true;
+bool allarmeManuale = false;
+int temperatura = 85;
+
+// Suona l'allarme se:
+// - il sistema è attivo E la temperatura è critica
+// - OPPURE se è stato attivato l'allarme manuale
+if ((sistemaAttivo && temperatura > 80) || allarmeManuale) {
+  Serial.println("ALLARME!");
+}
+```
+
+:::note[Usa sempre le parentesi tonde]
+Quando mescoli `&&` e `||` nella stessa condizione, racchiudi sempre i sotto-gruppi tra parentesi tonde: elimini ogni ambiguità di precedenza e rendi il codice subito leggibile.
+:::
+
+#### 6. Sperimenta il Banco Logico e il Toggle (Simulatore LIM)
+
+Attiva o disattiva gli interruttori `A` e `B`, cambia operatore per osservare la riga attiva nella tabella di verità e prova il pulsante **Toggle (`stato = !stato`)** in basso!
+
+<LogicaBooleanaSim />
+
+:::tip[Idea chiave]
+`&&` pretende che **tutte** le condizioni siano vere, `||` si accontenta che ne sia vera **almeno una**, e `!` ribalta il risultato; `stato = !stato;` è il modo più pulito per invertire un booleano a ogni evento.
+:::
+
+:::caution[Errore tipico in verifica]
+Scrivere un solo `&` oppure un solo `|` al posto dei doppi simboli `&&` e `||`! I simboli singoli (`&`, `|`) sono operatori *bitwise* sui singoli bit e possono produrre risultati inattesi nelle condizioni logiche. Ricorda sempre i simboli doppi: `&&` (AND) e `||` (OR).
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Se <code>A = true</code> e <code>B = false</code>, quanto valgono <code>A &amp;&amp; B</code> e <code>A || B</code>?</summary>
+  <p><code>A &amp;&amp; B</code> vale <strong><code>false</code></strong> (non sono entrambe vere); <code>A || B</code> vale <strong><code>true</code></strong> (almeno una è vera).</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> L'istruzione <code>if (!pulsantePremuto)</code> equivale a <code>if (pulsantePremuto == false)</code>.</summary>
+  <p><strong>Vero.</strong> L'operatore <code>!</code> inverte il booleano, quindi <code>!pulsantePremuto</code> risulta vero esattamente quando <code>pulsantePremuto</code> è <code>false</code>.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore / Applicazione:</strong> Se <code>bool led = false;</code> ed eseguiamo <code>led = !led;</code> tre volte di seguito, qual sarà il valore finale di <code>led</code>?</summary>
+  <p><strong><code>true</code></strong>: 1ª volta → <code>true</code>, 2ª volta → <code>false</code>, 3ª volta → <code>true</code>.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **AND (`&&`):** vero solo se tutte le condizioni collegate sono contemporaneamente vere.
+* **OR (`||`):** vero se almeno una delle condizioni collegate è vera.
+* **NOT (`!`):** nega un booleano, invertendo `true` in `false` e viceversa.
+* **Toggle (`stato = !stato;`):** inverte istantaneamente uno stato binario a ogni esecuzione (ideale per LED e interruttori).
+* **Parentesi tonde:** fondamentali quando si combinano `&&` e `||` per rendere inequivocabile l'ordine di valutazione.
+
+---
+
+### Glossario
+
+* **Operatore Booleano:** Operatore logico (`&&`, `||`, `!`) che combina o trasforma valori di verità (`true` / `false`).
+* **Tabella di Verità:** Tabella che elenca tutte le possibili combinazioni degli ingressi booleani e il corrispondente risultato logico dell'espressione.
+* **Toggle:** Operazione di commutazione (`x = !x`) che alterna una variabile booleana tra i suoi due stati opposti a ogni attivazione.

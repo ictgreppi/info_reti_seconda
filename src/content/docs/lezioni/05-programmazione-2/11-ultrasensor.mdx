@@ -1,0 +1,184 @@
+---
+title: "4.11 Sensore a Ultrasuoni HC-SR04"
+description: "Come funziona il sensore a ultrasuoni HC-SR04, come collegare i pin TRIG ed ECHO ad Arduino, misurare il tempo di volo con pulseIn() e calcolare la distanza in centimetri."
+---
+
+import UltrasuoniSim from '/src/components/lim/UltrasuoniSim.astro';
+
+### Introduzione
+
+Come fanno i pipistrelli a volare al buio senza sbattere contro gli ostacoli, o i sensori di parcheggio di un'auto a capire esattamente quanti centimetri mancano al muro? Sfruttano il principio dell'**ecolocalizzazione**: emettono un impulso sonoro ad altissima frequenza (non udibile dall'orecchio umano) e misurano quanto tempo impiega l'**eco** a tornare indietro.
+
+In questa lezione conclusiva del Modulo 4 studiamo il sensore a ultrasuoni **HC-SR04**, imparando a generare l'impulso di avvio da `10 µs` sul pin `TRIG`, a misurare il tempo di ritorno in microsecondi con `pulseIn()` sul pin `ECHO` e a convertire il tempo di volo in centimetri.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Cos'è il Sensore a Ultrasuoni HC-SR04?
+
+![Sensore a Ultrasuoni HC-SR04](../../../../assets/HC-SR04.jpg "HC-SR04")
+
+L'**HC-SR04** è un sensore che misura la **distanza** tra sé stesso e un ostacolo posto di fronte a lui (portata operativa affidabile: da **2 cm** a **400 cm**). Si riconosce subito dai due cilindri metallici frontali simili a due "occhi":
+* uno è il **trasmettitore**, che emette un breve treno di ultrasuoni (a `40 kHz`, ben oltre i `20 kHz` udibili dall'uomo);
+* l'altro è il **ricevitore**, che ascolta l'onda riflessa dall'ostacolo.
+
+Conoscendo la **velocità del suono nell'aria** (circa `343 m/s`, ovvero `0.0343 cm/µs`) e misurando il tempo impiegato dall'onda per andare e tornare, Arduino calcola la distanza con precisione centimetrica.
+
+#### 2. Collegamento Hardware (4 Pin)
+
+Il sensore ha **4 pin**, chiaramente etichettati sul circuito stampato:
+
+| Pin | Tipo | Collegamento |
+| :---: | :--- | :--- |
+| **VCC** | Alimentazione | `5V` di Arduino |
+| **TRIG** (*Trigger*) | Uscita da Arduino (`OUTPUT`) | Pin digitale (es. pin `8`) |
+| **ECHO** | Ingresso per Arduino (`INPUT`) | Pin digitale (es. pin `12`) |
+| **GND** | Massa | `GND` di Arduino |
+
+```cpp
+#define TRIG_PIN 8
+#define ECHO_PIN 12
+
+void setup() {
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+}
+```
+
+#### 3. Le Tre Fasi della Misura (`TRIG`, `delayMicroseconds()`, `pulseIn()`)
+
+Ogni volta che vogliamo una lettura di distanza, Arduino deve eseguire in sequenza tre passaggi precisi:
+
+**1. Pulizia del trigger:** si porta `TRIG` a `LOW` (spesso per 2 µs) per assicurarsi che parta da un fronte pulito:
+
+```cpp
+digitalWrite(TRIG_PIN, LOW);
+delayMicroseconds(2);
+```
+
+**2. Invio dell'impulso da 10 µs:** si porta `TRIG` a `HIGH` per esattamente **10 microsecondi**, poi si riporta a `LOW`. Questo comando fa partire gli impulsi a ultrasuoni dal sensore:
+
+```cpp
+digitalWrite(TRIG_PIN, HIGH);
+delayMicroseconds(10);
+digitalWrite(TRIG_PIN, LOW);
+```
+
+**3. Misura del tempo di ritorno con `pulseIn()`:** la funzione **`pulseIn(ECHO_PIN, HIGH)`** attende che il pin `ECHO` salga a `HIGH` e misura per quanti **microsecondi** rimane alto — cioè il tempo totale di volo dell'onda (andata + ritorno):
+
+```cpp
+long durata = pulseIn(ECHO_PIN, HIGH);
+```
+
+:::note[`delayMicroseconds()` vs `delay()`]
+`delayMicroseconds()` funziona come `delay()`, ma conta in **microsecondi** (milionesimi di secondo) invece che in millisecondi. Qui è indispensabile perché l'impulso di trigger deve durare esattamente **10 µs** (`0.01 ms`), troppo breve per `delay()`.
+:::
+
+#### 4. Calcolare la Distanza in Centimetri
+
+Il numero restituito da `pulseIn()` è un tempo in microsecondi (`µs`). Poiché la velocità del suono in aria a temperatura ambiente è circa `343 m/s = 0.0343 cm/µs` (spesso approssimato a `0.034 cm/µs`), lo spazio percorso dall'onda è `velocità × durata`. Dobbiamo però **dividere per 2**, perché l'ultrasuono copre la distanza due volte (andata verso l'ostacolo + ritorno verso il sensore):
+
+<div class="formula-box">Distanza (cm) = ( durata × 0.0343 ) / 2</div>
+
+In codice Arduino:
+
+```cpp
+long durata = pulseIn(ECHO_PIN, HIGH);
+long distanza = 0.034 * durata / 2; // oppure: float distanza = (durata * 0.0343) / 2.0;
+```
+
+:::note[Perché `long` (o `unsigned long`) e non `int`?]
+I valori restituiti da `pulseIn()` possono diventare molto grandi: il timeout predefinito è di 1 secondo (`1.000.000 µs`), e già oltre `32.767 µs` un `int` andrebbe in overflow! Per contenere la durata in sicurezza è quindi obbligatorio usare `long` (o `unsigned long`).
+:::
+
+#### 5. Radar HC-SR04 Interattivo
+
+Sposta l'ostacolo tra `1 cm` e `420 cm` e premi **"Invia impulso TRIG (10 µs)"** per osservare l'onda in andata (blu) e l'eco di ritorno (verde), il calcolo live di `durata (µs)` e `distanza (cm)`, e cosa succede quando l'ostacolo è fuori portata (`< 2 cm` o `> 400 cm`)!
+
+<UltrasuoniSim />
+
+#### 6. Esempio Completo con Funzione `leggiDistanza()`
+
+Raccogliendo la sequenza di misura dentro una funzione dedicata `leggiDistanza()`, il `loop()` rimane pulito e leggibile:
+
+```cpp
+#define TRIG_PIN 8
+#define ECHO_PIN 12
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(TRIG_PIN, OUTPUT);
+  pinMode(ECHO_PIN, INPUT);
+}
+
+void loop() {
+  long distanza = leggiDistanza();
+
+  Serial.print("Distanza: ");
+  Serial.print(distanza);
+  Serial.println(" cm");
+
+  delay(500);
+}
+
+long leggiDistanza() {
+  digitalWrite(TRIG_PIN, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG_PIN, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG_PIN, LOW);
+
+  long durata = pulseIn(ECHO_PIN, HIGH);
+  return 0.034 * durata / 2;
+}
+```
+
+:::tip[Idea chiave]
+L'HC-SR04 non misura direttamente i centimetri: misura il **tempo di volo andata + ritorno** dell'ultrasuono in microsecondi tramite `pulseIn(ECHO_PIN, HIGH)`. Moltiplicando per `0.0343 cm/µs` e **dividendo per 2** si ottiene la distanza dall'ostacolo.
+:::
+
+:::caution[Errore tipico in verifica]
+Dimenticare di **dividere per 2** nella formula della distanza (ottenendo esattamente il doppio della distanza reale!), oppure invertire `pinMode` mettendo `TRIG` come `INPUT` ed `ECHO` come `OUTPUT`. Ricorda: Arduino *invia* il comando su `TRIG` (`OUTPUT`) e *ascolta* la risposta su `ECHO` (`INPUT`).
+:::
+
+:::tip[Collegamento con il Laboratorio]
+Integra il sensore a ultrasuoni HC-SR04 con display LCD, buzzer e altri sensori nel progetto finale [Smart Desk Station](/info_reti_seconda/progetti/arduino/06-smart-desk-station/)!
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Perché nella formula <code>distanza = (durata × 0.0343) / 2</code> è obbligatorio dividere per <code>2</code>?</summary>
+  <p>Perché la <code>durata</code> misurata da <code>pulseIn()</code> include sia il viaggio di <strong>andata</strong> (sensore → ostacolo) sia il viaggio di <strong>ritorno</strong> (ostacolo → sensore), cioè il doppio della distanza reale.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Per inviare l'impulso di avvio sul pin <code>TRIG</code> va bene usare <code>delay(10);</code> al posto di <code>delayMicroseconds(10);</code>.</summary>
+  <p><strong>Falso.</strong> <code>delay(10)</code> dura 10 <em>millisecondi</em> (10.000 µs), cioè mille volte più lungo dell'impulso richiesto di <strong>10 microsecondi</strong>, e bloccherebbe inutilmente il microcontrollore.</p>
+</details>
+
+<details>
+  <summary><strong>3. Calcolo rapido:</strong> Se <code>pulseIn(ECHO_PIN, HIGH)</code> restituisce <code>1000 µs</code>, a quanti centimetri circa si trova l'ostacolo?</summary>
+  <p>Applicando <code>(1000 × 0.034) / 2 = 34 / 2 = 17 cm</code> (con <code>0.0343</code> risulta <code>17.15 cm</code>).</p>
+</details>
+
+---
+
+### Sintesi
+
+* **HC-SR04:** Sensore a ultrasuoni con 4 pin (`VCC`, `TRIG`, `ECHO`, `GND`) e portata operativa da `2 cm` a `400 cm`.
+* **Direzione dei pin:** `TRIG` è sempre `OUTPUT` (avvia la misura con impulso di `10 µs`), `ECHO` è sempre `INPUT` (restituisce il tempo di volo).
+* **`pulseIn(ECHO_PIN, HIGH)`:** Misura in microsecondi la durata dell'impulso alto sul pin `ECHO`; richiede una variabile `long`.
+* **Formula della distanza:** `distanza = (durata × 0.0343) / 2` (velocità del suono in `cm/µs` divisa per due per compensare andata e ritorno).
+* **Funzione `leggiDistanza()`:** Incapsula la sequenza di trigger, lettura e calcolo rendendo il `loop()` chiaro e riutilizzabile.
+
+---
+
+### Glossario
+
+* **Ecolocalizzazione:** Tecnica di stima della distanza basata sull'emissione di un'onda sonora e sulla misura del tempo di ritorno della sua eco.
+* **`ECHO`:** Pin di uscita del sensore HC-SR04 (collegato come `INPUT` su Arduino) che rimane `HIGH` per un tempo proporzionale alla distanza dell'ostacolo.
+* **`pulseIn()`:** Funzione Arduino che misura in microsecondi la durata di un impulso `HIGH` o `LOW` su un pin digitale.
+* **`TRIG` (Trigger):** Pin di ingresso del sensore HC-SR04 (collegato come `OUTPUT` su Arduino) che fa partire gli ultrasuoni quando riceve un impulso `HIGH` di `10 µs`.
+* **Ultrasuoni:** Onde sonore con frequenza superiore ai `20.000 Hz` (l'HC-SR04 lavora a `40.000 Hz`), non udibili dall'orecchio umano.

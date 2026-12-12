@@ -22,7 +22,7 @@ Per realizzare questo circuito, avremo bisogno dei seguenti componenti:
 *   1 LED standard e 1 resistenza di limitazione (es. 220 &Omega; per un'alimentazione a 5V).
 *   Cavi jumper di diverse lunghezze.
 
-![Pulsante a 4 pin](/appunti_sta/immagini/pulsante_4pin.jpg)
+![Pulsante a 4 pin](/info_reti_seconda/immagini/pulsante_4pin.jpg)
 *Figura 1: Esempio del pulsante a 4 pin momentaneo utilizzato nell'esercitazione.*
 
 **Avvertenze di Sicurezza:**
@@ -48,7 +48,7 @@ Il circuito si compone di due parti separate, che devono essere cablate sulla br
 4.  Collega il catodo del LED (piedino corto) al rail negativo.
 *(Nota: per una dimostrazione alternativa, è possibile collegare resistenza e LED al pin NC invece che al pin NO, osservando il comportamento invertito).*
 
-![Schema Breadboard Fase 1](/appunti_sta/immagini/rele_breadboard_fase1.png)
+![Schema Breadboard Fase 1](/info_reti_seconda/immagini/rele_breadboard_fase1.png)
 *Figura 2: Cablaggio su breadboard per il controllo di un singolo LED.*
 
 **Funzionamento Atteso:**
@@ -59,17 +59,17 @@ Il circuito si compone di due parti separate, che devono essere cablate sulla br
 Come attività aggiuntiva, proviamo a sfruttare appieno i contatti del relè.
 Provare a collegare un secondo LED e una seconda resistenza al pin NC del relè. In questa configurazione, quando si preme il pulsante, il primo LED si accenderà e il secondo si spegnerà, dimostrando la capacità di un singolo relè di commutare tra due percorsi di circuito distinti.
 
-![Schema Breadboard Fase 2](/appunti_sta/immagini/rele_breadboard_fase2.png)
+![Schema Breadboard Fase 2](/info_reti_seconda/immagini/rele_breadboard_fase2.png)
 *Figura 3: Cablaggio su breadboard per la commutazione di due LED.*
 
-![Schema Elettrico Fase 2](/appunti_sta/immagini/rele_schema_fase2.png)
+![Schema Elettrico Fase 2](/info_reti_seconda/immagini/rele_schema_fase2.png)
 *Figura 4: Schema elettrico della commutazione di due LED.*
 
 ### 4. FASE 3: Esame e Risoluzione dei Problemi
 Come test finale per valutare le competenze acquisite:
 Provare a collegare il circuito seguendo lo specifico schema elettrico riportato qui sotto. Dopodiché, osservare attentamente il sistema, esaminare il suo comportamento, redigere una relazione su quanto accade e spiegarne i motivi tecnici.
 
-![Schema Elettrico Fase 3](/appunti_sta/immagini/rele_schema_fase3.png)
+![Schema Elettrico Fase 3](/info_reti_seconda/immagini/rele_schema_fase3.png)
 *Figura 5: Schema elettrico per l'attività di analisi e troubleshooting della FASE 3.*
 
 ---
@@ -87,7 +87,3 @@ Provare a collegare il circuito seguendo lo specifico schema elettrico riportato
 *   **Circuito di Controllo:** La sezione a bassa potenza del sistema (pulsante e bobina) incaricata di inviare il segnale di comando.
 *   **Pulsante Momentaneo:** Un interruttore che chiude il circuito (permette il passaggio di corrente) solo finché viene mantenuta la pressione fisica su di esso.
 *   **Rail:** Le lunghe strisce di fori orizzontali sulla breadboard (solitamente contrassegnate con righe rosse e blu/nere) utilizzate per distribuire agevolmente l'alimentazione positiva e negativa a tutti i componenti.
-
-<button onclick="window.print()" style="padding: 10px 15px; background-color: #dbae1a; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">
-  🖨️ Stampa / Salva in PDF
-</button>

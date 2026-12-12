@@ -1,0 +1,142 @@
+---
+title: "2.3 L'Input Digitale e la Gestione dei Pulsanti"
+description: "Lettura di segnali digitali con digitalRead(), problema dell'ingresso flottante, circuiti con resistenze di pull-down e pull-up e uso della pull-up interna INPUT_PULLUP."
+---
+
+import PullUpDownSim from '/src/components/lim/PullUpDownSim.astro';
+
+### Introduzione
+
+Nelle lezioni precedenti abbiamo visto come Arduino possa controllare il mondo esterno emettendo segnali (**Output**). Tuttavia, un sistema realmente interattivo deve essere capace anche di "ascoltare" l'ambiente per reagire di conseguenza.
+
+In questa lezione introdurremo il concetto di **Input Digitale** utilizzando il sensore meccanico più semplice in assoluto: il **pulsante**. Analizzeremo un problema fisico molto comune nei circuiti reali — il cosiddetto **ingresso indeterminato** (o stato *floating*) — e scopriremo come risolverlo sia a livello hardware, con le resistenze di **pull-down** e **pull-up**, sia a livello software tramite `INPUT_PULLUP`.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Il Pulsante e l'Input Digitale
+
+Un segnale digitale in ingresso può assumere solamente due valori distinti: **ON** (`HIGH` / 5 V) oppure **OFF** (`LOW` / 0 V). Il dispositivo meccanico più immediato per generare questo segnale è un comune pulsante (*push-button*).
+
+Quando premiamo il pulsante, chiudiamo fisicamente i suoi contatti permettendo alla tensione di raggiungere il pin di Arduino, che interpreterà il segnale come **`HIGH` (5 V)**. Tuttavia, bisogna sempre fare attenzione alle correnti massime in gioco sui pin di Arduino: un pin sopporta una corrente limite assoluta di **40 mA**, ma la buona norma progettuale suggerisce di mantenersi al massimo intorno ai **20 mA**. Applicando la Legge di Ohm:
+
+<div class="formula-box">R = V / I = 5 V / 0,02 A = 250 Ω → valore commerciale sicuro: 330 Ω</div>
+
+Ma per leggere in modo affidabile e stabile lo stato di un pulsante, oltre a proteggere il circuito dai cortocircuiti, dobbiamo affrontare un fenomeno elettrico molto insidioso.
+
+#### 2. Il Problema dell'Ingresso Indeterminato (Stato *Floating*)
+
+Cosa succede quando il pulsante **non** è premuto? In teoria, il circuito è aperto e ci aspetteremmo che Arduino legga sempre `LOW` (0 V). Nella realtà, ci troviamo di fronte a un problema fisico: quando il circuito è aperto e il pin non è collegato a nessun potenziale di riferimento, non c'è nulla che "imponga" al pin di restare stabilmente a 0 V.
+
+Il pin di ingresso, avendo un'impedenza elevatissima, si comporta letteralmente come un'**antenna**: interferenze elettromagnetiche ambientali, cavi vicini o semplici cariche elettrostatiche (persino la nostra mano che si avvicina!) possono far oscillare casualmente la tensione letta, generando falsi segnali `HIGH` e `LOW`. Questo stato di incertezza elettronica prende il nome di **ingresso indeterminato** (o stato ***floating***, "flottante").
+
+#### 3. La Soluzione Hardware: Resistenze di Pull-Down e Pull-Up
+
+Per eliminare le letture casuali, dobbiamo ancorare saldamente il pin a uno stato logico definito (0 V oppure 5 V) quando il pulsante è a riposo. Lo facciamo inserendo resistenze di valore elevato — tipicamente **10 kΩ** (10.000 Ω) — che forniscono un riferimento stabile riducendo al minimo il passaggio di corrente sprecata:
+
+*   **Resistenza di Pull-down ("tira giù"):** La resistenza da 10 kΩ è collegata tra il pin di input e la massa (`GND`), mentre il pulsante collega il pin ai 5 V. Quando il pulsante **non è premuto**, il pin "vede" la massa attraverso la resistenza e legge stabilmente **`LOW` (0 V)**. Quando **premiamo il pulsante**, la corrente sceglie la via a minor resistenza verso il pin portandolo a **`HIGH` (5 V)**, mentre la resistenza da 10 kΩ impedisce un cortocircuito distruttivo tra 5 V e `GND`.
+*   **Resistenza di Pull-up ("tira su"):** La configurazione è speculare. La resistenza da 10 kΩ è collegata tra il pin e i 5 V, mentre il pulsante collega il pin a `GND`. A pulsante **non premuto**, il pin è ancorato ai 5 V e legge **`HIGH`**. Quando **premiamo il pulsante**, il pin viene collegato direttamente a massa e legge **`LOW`**.
+
+![Circuito Pull-Down e Pull-Up](/info_reti_seconda/immagini/pull_down_up.png)
+*Figura 1: Schema di collegamento di un pulsante con resistenza di pull-down e pull-up.*
+
+#### 4. La Soluzione Software: Pull-Up Interna (`INPUT_PULLUP`)
+
+I progettisti di Arduino hanno integrato direttamente all'interno del microcontrollore ATmega328P delle **resistenze di pull-up da 20 kΩ** già pronte all'uso su ciascun pin digitale. Per attivarle ed evitare completamente di montare la resistenza esterna da 10 kΩ sulla breadboard, è sufficiente usare il parametro `INPUT_PULLUP` nella funzione `setup()`:
+
+```cpp
+void setup() {
+  // Dichiara che "pushButton" è un input e attiva la resistenza interna di pull-up:
+  pinMode(pushButton, INPUT_PULLUP);
+}
+```
+
+| Configurazione | Resistenza sulla Breadboard | Stato a Riposo (Rilasciato) | Stato Premuto | Tipo di Logica |
+| :--- | :--- | :--- | :--- | :--- |
+| **Flottante (errata)** | Nessuna | Instabile (`HIGH`/`LOW` casuali) | `HIGH` | Inaffidabile |
+| **Pull-down esterna** | 10 kΩ verso `GND` | `LOW` (0 V) | `HIGH` (5 V) | Diretta |
+| **Pull-up esterna** | 10 kΩ verso `+5 V` | `HIGH` (5 V) | `LOW` (0 V) | **Invertita** |
+| **`INPUT_PULLUP`** | Nessuna (20 kΩ interna) | `HIGH` (5 V) | `LOW` (0 V) | **Invertita** |
+
+*Attenzione:* Usando `INPUT_PULLUP`, la logica di lettura si **inverte** (pulsante non premuto = `HIGH`; pulsante premuto = `LOW`). Inoltre, il pulsante va collegato direttamente tra il pin e `GND` (mai verso i 5 V) e, in caso di errore nel codice (es. impostando per sbaglio il pin come `OUTPUT` `HIGH` mentre il pulsante è premuto verso massa), non c'è una resistenza esterna di protezione.
+
+Sperimenta tutte e 4 le configurazioni elettriche direttamente nel laboratorio interattivo qui sotto:
+
+<PullUpDownSim />
+
+#### 5. Lo Sketch di Controllo ("Button Sketch")
+
+Vediamo come leggere lo stato di un pulsante (in configurazione **pull-down** con resistenza esterna) per comandare un LED, combinando il comando `digitalRead()` con la struttura condizionale `if...else` (*se... altrimenti*):
+
+```cpp
+const int buttonPin = 2;   // Pin a cui è collegato il pulsante
+const int ledPin = 13;     // Pin a cui è collegato il LED
+
+int buttonState = 0;       // Variabile per memorizzare lo stato letto
+
+void setup() {
+  pinMode(ledPin, OUTPUT);   // Imposta il LED come uscita
+  pinMode(buttonPin, INPUT); // Imposta il pulsante come ingresso standard (richiede resistenza esterna)
+}
+
+void loop() {
+  // Legge lo stato del pulsante (HIGH o LOW) e lo salva nella variabile
+  buttonState = digitalRead(buttonPin);
+
+  // SE il pulsante è premuto (livello logico ALTO)
+  if (buttonState == HIGH) {
+    digitalWrite(ledPin, HIGH); // Accendi il LED
+  } else {
+    // ALTRIMENTI (se il pulsante non è premuto)
+    digitalWrite(ledPin, LOW);  // Spegni il LED
+  }
+}
+```
+
+:::tip[Idea chiave]
+Un pin di ingresso non deve **mai** restare "appeso nel vuoto". Scegliere tra **pull-down** e **pull-up** significa decidere a quale potenziale sicuro (`0 V` oppure `5 V`) ancorare il pin quando nessuno sta toccando il pulsante.
+:::
+
+:::caution[Errore tipico in verifica]
+Attivare `pinMode(buttonPin, INPUT_PULLUP)` nel `setup()` ma poi lasciare `if (buttonState == HIGH)` nel `loop()` pensando che `HIGH` significhi "premuto": con la pull-up la logica è **invertita**, quindi il LED resterebbe acceso a riposo e si spegnerebbe premendo il pulsante! Con `INPUT_PULLUP` la condizione per rilevare la pressione è `if (buttonState == LOW)`.
+:::
+
+---
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Perché un pin di ingresso collegato solo a un pulsante aperto non legge stabilmente <code>LOW</code>?</summary>
+  <p>Perché, essendo fisicamente scollegato da qualsiasi potenziale di riferimento, si trova in stato <strong>floating</strong> (indeterminato) e si comporta come un'antenna che capta rumore elettromagnetico e cariche statiche, facendo oscillare casualmente la lettura tra <code>HIGH</code> e <code>LOW</code>.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Quando si usa <code>pinMode(2, INPUT_PULLUP)</code> è comunque obbligatorio collegare una resistenza esterna da 10 kΩ sulla breadboard.</summary>
+  <p><strong>Falso.</strong> L'istruzione attiva la resistenza interna da <strong>20 kΩ</strong> già presente nel microcontrollore verso i 5 V, quindi sulla breadboard basta collegare il pulsante direttamente tra il pin 2 e <code>GND</code>.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> In un circuito con resistenza di pull-down, uno studente sostituisce la resistenza da 10 kΩ con un semplice filo diretto verso <code>GND</code>. Cosa accade quando preme il pulsante verso i 5 V?</summary>
+  <p>Si crea un <strong>cortocircuito diretto tra 5 V e GND</strong>! Senza la resistenza da 10 kΩ a limitare il percorso verso massa, la corrente cresce pericolosamente facendo riavviare o danneggiare l'alimentazione di Arduino.</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **Input Digitale:** Segnali discreti interpretati da Arduino unicamente come `HIGH` (5 V / ON) oppure `LOW` (0 V / OFF) tramite la funzione `digitalRead()`.
+*   **Ingresso Indeterminato (*Floating*):** Un pin di input lasciato scollegato a circuito aperto cattura interferenze elettromagnetiche e produce false attivazioni.
+*   **Pull-down e Pull-up:** Resistenze (tipicamente da **10 kΩ**) collegate rispettivamente verso `GND` o verso `+5 V` per forzare uno stato logico stabile a riposo ed evitare cortocircuiti alla pressione.
+*   **Pull-up Interna (`INPUT_PULLUP`):** Resistenza integrata nel microcontrollore (20 kΩ) attivabile via software per semplificare il cablaggio, ricordando che inverte la logica di lettura (premuto = `LOW`).
+*   **Controllo Condizionale:** Combinando `digitalRead()` e `if...else` lo sketch decide quale azione compiere sugli attuatori in base allo stato del pulsante.
+
+---
+
+### Glossario
+
+*   **`digitalRead()`:** Funzione nativa di Arduino che interroga uno specifico pin digitale configurato come ingresso e restituisce `HIGH` o `LOW`.
+*   **Floating (Ingresso Indeterminato):** Condizione elettrica instabile di un pin di ingresso non ancorato a una tensione di riferimento, vulnerabile al rumore elettromagnetico ambientale.
+*   **`INPUT_PULLUP`:** Modalità del comando `pinMode()` che configura il pin come ingresso e attiva contemporaneamente la resistenza interna di pull-up (20 kΩ) del microcontrollore.
+*   **Pull-down:** Configurazione circuitale in cui una resistenza ancora il pin di input alla massa (`GND`), garantendo lo stato `LOW` a pulsante rilasciato.
+*   **Pull-up:** Configurazione circuitale in cui una resistenza ancora il pin di input ai `+5 V`, garantendo lo stato `HIGH` a pulsante rilasciato (logica invertita).

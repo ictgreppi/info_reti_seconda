@@ -1,0 +1,416 @@
+---
+const id = 'lim-led-' + Math.random().toString(36).slice(2, 8);
+---
+
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="led-header">
+    <div class="led-title-group">
+      <span class="led-badge">Simulatore LIM</span>
+      <h4>Polarizzazione del Diodo LED &amp; Calcolo Resistore di Limitazione</h4>
+    </div>
+    <button type="button" class="led-btn active" data-act="pol">🔄 Polarità: DIRETTA (A+ / K−)</button>
+  </div>
+
+  <div class="led-colors" role="group" aria-label="Colore del LED">
+    <button type="button" class="led-cbtn active" data-col="red"><span class="dot" style="background:#ef4444"></span>Rosso (2.0 V)</button>
+    <button type="button" class="led-cbtn" data-col="orange"><span class="dot" style="background:#f97316"></span>Arancione (2.1 V)</button>
+    <button type="button" class="led-cbtn" data-col="yellow"><span class="dot" style="background:#eab308"></span>Giallo (2.1 V)</button>
+    <button type="button" class="led-cbtn" data-col="green"><span class="dot" style="background:#22c55e"></span>Verde (2.2 V)</button>
+    <button type="button" class="led-cbtn" data-col="blue"><span class="dot" style="background:#3b82f6"></span>Blu (3.2 V)</button>
+    <button type="button" class="led-cbtn" data-col="white"><span class="dot" style="background:#e2e8f0"></span>Bianco (3.5 V)</button>
+  </div>
+
+  <div class="led-controls">
+    <label class="led-slider">
+      <div class="led-s-head"><span>Alimentazione V<sub>cc</sub></span><strong data-lbl="vcc">9.0 V</strong></div>
+      <input type="range" min="1" max="12" step="0.5" value="9" data-in="vcc" />
+    </label>
+    <label class="led-slider">
+      <div class="led-s-head"><span>Resistenza in serie R</span><strong data-lbl="r">350 Ω</strong></div>
+      <input type="range" min="0" max="1000" step="10" value="350" data-in="r" />
+    </label>
+  </div>
+
+  <div class="led-stage">
+    <svg viewBox="0 0 680 236" class="led-svg" role="img" aria-label="Circuito animato batteria, resistore e diodo LED">
+      <!-- Filo circuito -->
+      <path d="M 66 76 L 66 52 L 574 52 L 574 186 L 66 186 L 66 160" fill="none" stroke="var(--sl-color-accent)" stroke-width="3" />
+
+      <!-- Batteria -->
+      <rect x="36" y="76" width="60" height="84" rx="8" fill="var(--sl-color-accent-low)" stroke="var(--sl-color-accent)" stroke-width="2.2" />
+      <text data-el="bat-top" x="66" y="98" text-anchor="middle" font-size="16" font-weight="800" fill="var(--led-red)">+</text>
+      <text data-el="bat-v" x="66" y="123" text-anchor="middle" font-size="13" font-weight="800" fill="var(--sl-color-accent-high)">9.0 V</text>
+      <text data-el="bat-bot" x="66" y="150" text-anchor="middle" font-size="18" font-weight="800" fill="var(--led-cyan)">−</text>
+
+      <!-- Resistore in serie -->
+      <rect x="210" y="38" width="120" height="28" rx="6" fill="#e6cfa3" stroke="#9c7b43" stroke-width="2" />
+      <text data-el="res-txt" x="270" y="57" text-anchor="middle" font-size="12" font-weight="800" fill="#1e293b">350 Ω</text>
+      <text x="270" y="26" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--sl-color-gray-2)">Resistore limitatore (R)</text>
+
+      <!-- Diodo LED a destra (Anodo in alto, Catodo in basso) -->
+      <g data-el="led-glow-g"></g>
+      <text x="540" y="86" text-anchor="end" font-size="11" font-weight="800" fill="var(--led-red)">Anodo (+)</text>
+      <text x="540" y="156" text-anchor="end" font-size="11" font-weight="800" fill="var(--led-cyan)">Catodo (−)</text>
+      <!-- Simbolo diodo + cupola LED -->
+      <circle data-el="led-body" cx="574" cy="118" r="24" fill="#ef4444" fill-opacity="0.25" stroke="var(--sl-color-accent)" stroke-width="2.2" />
+      <polygon points="562,106 586,106 574,126" fill="var(--sl-color-accent-high)" />
+      <line x1="561" y1="128" x2="587" y2="128" stroke="var(--sl-color-accent-high)" stroke-width="3" />
+      <!-- Raggi di luce -->
+      <g data-el="rays" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round">
+        <line x1="604" y1="104" x2="624" y2="90" />
+        <line x1="608" y1="118" x2="632" y2="118" />
+        <line x1="604" y1="132" x2="624" y2="146" />
+      </g>
+      <!-- Segno bruciato (pill opaca sotto il filo inferiore, nessun filo attraversa il testo) -->
+      <g data-el="burn" opacity="0">
+        <text x="574" y="126" text-anchor="middle" font-size="28">💥</text>
+        <rect x="510" y="198" width="128" height="22" rx="6" fill="var(--sl-color-bg)" stroke="#ef4444" stroke-width="1.6" />
+        <text x="574" y="213" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--led-red)">LED BRUCIATO!</text>
+      </g>
+
+      <!-- Stato testuale al centro (ampio box senza overflow in alcuno stato) -->
+      <rect x="114" y="86" width="338" height="66" rx="10" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.5" />
+      <text data-el="status-title" x="283" y="112" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--led-green)">LED ACCESO (20.0 mA)</text>
+      <text data-el="status-sub" x="283" y="135" text-anchor="middle" font-size="11" fill="var(--sl-color-gray-2)">Luminosità ottimale</text>
+    </svg>
+  </div>
+
+  <div class="led-stats">
+    <div class="led-stat">
+      <span>Corrente nel LED (I)</span>
+      <strong data-out="i">20.0 mA</strong>
+    </div>
+    <div class="led-stat">
+      <span>Formula R<sub>lim</sub></span>
+      <strong data-out="form">(9.0 − 2.0) / I</strong>
+    </div>
+    <div class="led-stat accent">
+      <span>R<sub>lim</sub> consigliata (15 mA)</span>
+      <strong data-out="r15">467 Ω (std: 470 Ω)</strong>
+    </div>
+    <div class="led-stat accent">
+      <span>R<sub>lim</sub> consigliata (20 mA)</span>
+      <strong data-out="r20">350 Ω (std: 390 Ω)</strong>
+    </div>
+  </div>
+</div>
+
+<style>
+  .widget-lim {
+    --led-cyan: #38bdf8;
+    --led-green: #10b981;
+    --led-amber: #f59e0b;
+    --led-red: #f87171;
+    --led-muted: #94a3b8;
+  }
+  :global([data-theme='light']) .widget-lim {
+    --led-cyan: #0369a1;
+    --led-green: #047857;
+    --led-amber: #b45309;
+    --led-red: #dc2626;
+    --led-muted: #475569;
+  }
+  .led-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+  .led-title-group h4 {
+    margin: 0.25rem 0 0;
+    font-size: 1.05rem;
+    color: var(--sl-color-accent-high);
+  }
+  .led-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--diag-accent-soft);
+    color: var(--sl-color-accent);
+  }
+  .led-btn {
+    padding: 0.5rem 0.95rem;
+    border-radius: 8px;
+    border: 1px solid var(--sl-color-accent);
+    background: var(--sl-color-accent);
+    color: var(--sl-color-bg);
+    font-weight: 700;
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+  .led-btn.inv {
+    background: #ef4444;
+    border-color: #ef4444;
+    color: #ffffff;
+  }
+  .led-colors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.85rem;
+  }
+  .led-cbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    font-weight: 600;
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+  .led-cbtn.active {
+    background: var(--diag-accent-soft);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.35);
+    display: inline-block;
+  }
+  .led-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 0.85rem;
+  }
+  .led-slider {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: 8px;
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+  }
+  .led-s-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.86rem;
+  }
+  .led-s-head strong {
+    font-family: ui-monospace, monospace;
+    color: var(--sl-color-accent);
+  }
+  .led-slider input[type='range'] {
+    width: 100%;
+    height: 30px;
+    accent-color: var(--sl-color-accent);
+  }
+  .led-stage {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.65rem;
+    margin-bottom: 0.85rem;
+  }
+  .led-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .led-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.65rem;
+  }
+  .led-stat {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .led-stat.accent {
+    background: var(--diag-accent-soft);
+    border-color: var(--sl-color-accent);
+  }
+  .led-stat span {
+    font-size: 0.76rem;
+    color: var(--sl-color-gray-2);
+  }
+  .led-stat strong {
+    font-family: ui-monospace, monospace;
+    font-size: 0.95rem;
+    color: var(--sl-color-accent-high);
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+(() => {
+  const root = document.getElementById(id);
+  if (!root) return;
+
+  const leds = {
+    red: { name: 'Rosso', vf: 2.0, hex: '#ef4444' },
+    orange: { name: 'Arancione', vf: 2.1, hex: '#f97316' },
+    yellow: { name: 'Giallo', vf: 2.1, hex: '#eab308' },
+    green: { name: 'Verde', vf: 2.2, hex: '#22c55e' },
+    blue: { name: 'Blu', vf: 3.2, hex: '#3b82f6' },
+    white: { name: 'Bianco', vf: 3.5, hex: '#f8fafc' },
+  };
+  const e12 = [10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82, 100, 120, 150, 180, 220, 270, 330, 390, 470, 560, 680, 820, 1000, 1200];
+
+  function nextStd(val) {
+    for (const s of e12) {
+      if (s >= val) return `${s} Ω`;
+    }
+    return `${Math.ceil(val)} Ω`;
+  }
+
+  const st = { direct: true, col: 'red', vcc: 9, r: 350 };
+
+  const btnPol = root.querySelector('[data-act="pol"]');
+  const inVcc = root.querySelector('[data-in="vcc"]');
+  const inR = root.querySelector('[data-in="r"]');
+  const lblVcc = root.querySelector('[data-lbl="vcc"]');
+  const lblR = root.querySelector('[data-lbl="r"]');
+  const batTop = root.querySelector('[data-el="bat-top"]');
+  const batBot = root.querySelector('[data-el="bat-bot"]');
+  const batV = root.querySelector('[data-el="bat-v"]');
+  const resTxt = root.querySelector('[data-el="res-txt"]');
+  const ledBody = root.querySelector('[data-el="led-body"]');
+  const ledGlowG = root.querySelector('[data-el="led-glow-g"]');
+  const rays = root.querySelector('[data-el="rays"]');
+  const burn = root.querySelector('[data-el="burn"]');
+  const stTitle = root.querySelector('[data-el="status-title"]');
+  const stSub = root.querySelector('[data-el="status-sub"]');
+  const outI = root.querySelector('[data-out="i"]');
+  const outForm = root.querySelector('[data-out="form"]');
+  const outR15 = root.querySelector('[data-out="r15"]');
+  const outR20 = root.querySelector('[data-out="r20"]');
+
+  function update() {
+    const led = leds[st.col];
+    lblVcc.textContent = `${st.vcc.toFixed(1)} V`;
+    lblR.textContent = `${st.r} Ω`;
+    batV.textContent = `${st.vcc.toFixed(1)} V`;
+    resTxt.textContent = st.r === 0 ? '0 Ω (CORTO!)' : `${st.r} Ω`;
+
+    if (st.direct) {
+      btnPol.textContent = '🔄 Polarità: DIRETTA (A+ / K−)';
+      btnPol.classList.remove('inv');
+      batTop.textContent = '+';
+      batTop.setAttribute('fill', 'var(--led-red)');
+      batBot.textContent = '−';
+      batBot.setAttribute('fill', 'var(--led-cyan)');
+    } else {
+      btnPol.textContent = '🔄 Polarità: INVERSA (A− / K+)';
+      btnPol.classList.add('inv');
+      batTop.textContent = '−';
+      batTop.setAttribute('fill', 'var(--led-cyan)');
+      batBot.textContent = '+';
+      batBot.setAttribute('fill', 'var(--led-red)');
+    }
+
+    let iMa = 0;
+    let stateKind = 'off'; // off | on | burn
+    if (!st.direct) {
+      iMa = 0;
+      stateKind = 'off';
+      stTitle.textContent = 'LED SPENTO (Polarità Inversa)';
+      stTitle.setAttribute('fill', 'var(--led-muted)');
+      stSub.textContent = 'La "valvola" del diodo blocca la corrente';
+    } else if (st.vcc <= led.vf) {
+      iMa = 0;
+      stateKind = 'off';
+      stTitle.textContent = 'LED SPENTO (Vcc ≤ Vf)';
+      stTitle.setAttribute('fill', 'var(--led-amber)');
+      stSub.textContent = `Servono almeno ${led.vf.toFixed(1)} V per il LED ${led.name}`;
+    } else if (st.r === 0) {
+      iMa = Infinity;
+      stateKind = 'burn';
+      stTitle.textContent = '⚠️ LED BRUCIATO! (R = 0 Ω)';
+      stTitle.setAttribute('fill', 'var(--led-red)');
+      stSub.textContent = 'Mai collegare un LED senza resistore!';
+    } else {
+      iMa = ((st.vcc - led.vf) / st.r) * 1000;
+      if (iMa > 25) {
+        stateKind = 'burn';
+        const iTxt = iMa >= 100 ? iMa.toFixed(0) : iMa.toFixed(1);
+        stTitle.textContent = `⚠️ LED BRUCIATO! (${iTxt} mA > 25 mA)`;
+        stTitle.setAttribute('fill', 'var(--led-red)');
+        stSub.textContent = 'Corrente eccessiva: aumenta il resistore R!';
+      } else {
+        stateKind = 'on';
+        stTitle.textContent = `LED ACCESO (${iMa.toFixed(1)} mA)`;
+        stTitle.setAttribute('fill', 'var(--led-green)');
+        stSub.textContent = iMa < 5 ? 'Luce fioca (corrente bassa)' : 'Luminosità ottimale e sicura';
+      }
+    }
+
+    outI.textContent = !isFinite(iMa) ? '∞ (Distruzione!)' : `${iMa.toFixed(1)} mA`;
+    outForm.textContent = `(${st.vcc.toFixed(1)} − ${led.vf.toFixed(1)}) / I`;
+
+    if (st.vcc > led.vf) {
+      const r15 = (st.vcc - led.vf) / 0.015;
+      const r20 = (st.vcc - led.vf) / 0.02;
+      outR15.textContent = `${Math.round(r15)} Ω (std: ${nextStd(r15)})`;
+      outR20.textContent = `${Math.round(r20)} Ω (std: ${nextStd(r20)})`;
+    } else {
+      outR15.textContent = 'Vcc insufficiente';
+      outR20.textContent = 'Vcc insufficiente';
+    }
+
+    // Visualizzazione LED
+    if (stateKind === 'on') {
+      const bright = Math.min(1, Math.max(0.15, iMa / 20));
+      const isWhite = st.col === 'white';
+      ledBody.setAttribute('fill', isWhite ? '#e2e8f0' : led.hex);
+      ledBody.setAttribute('fill-opacity', (0.25 + bright * 0.7).toFixed(2));
+      ledGlowG.innerHTML = `<circle cx="574" cy="118" r="${(28 + bright * 16).toFixed(1)}" fill="${isWhite ? '#38bdf8' : led.hex}" fill-opacity="${(bright * 0.36).toFixed(2)}" />`;
+      rays.setAttribute('stroke', isWhite ? 'var(--led-cyan)' : led.hex);
+      rays.setAttribute('opacity', bright.toFixed(2));
+      burn.setAttribute('opacity', '0');
+    } else if (stateKind === 'burn') {
+      ledBody.setAttribute('fill', '#1f2937');
+      ledBody.setAttribute('fill-opacity', '0.9');
+      ledGlowG.innerHTML = '';
+      rays.setAttribute('opacity', '0');
+      burn.setAttribute('opacity', '1');
+    } else {
+      ledBody.setAttribute('fill', st.col === 'white' ? '#cbd5e1' : led.hex);
+      ledBody.setAttribute('fill-opacity', '0.14');
+      ledGlowG.innerHTML = '';
+      rays.setAttribute('opacity', '0');
+      burn.setAttribute('opacity', '0');
+    }
+  }
+
+  btnPol.addEventListener('click', () => {
+    st.direct = !st.direct;
+    update();
+  });
+  root.querySelectorAll('[data-col]').forEach((b) => {
+    b.addEventListener('click', () => {
+      st.col = b.dataset.col;
+      root.querySelectorAll('[data-col]').forEach((x) => x.classList.toggle('active', x === b));
+      update();
+    });
+  });
+  inVcc.addEventListener('input', () => {
+    st.vcc = Number(inVcc.value);
+    update();
+  });
+  inR.addEventListener('input', () => {
+    st.r = Number(inR.value);
+    update();
+  });
+
+  update();
+})();
+</script>

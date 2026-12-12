@@ -1,0 +1,543 @@
+---
+const id = 'lim-ciclo-' + Math.random().toString(36).slice(2, 8);
+---
+
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="ciclo-header">
+    <span class="ciclo-badge">Costruttore Interattivo LIM</span>
+    <h4 class="ciclo-title">Ciclo dell'Interazione: Input (Sensore) → Elaborazione → Output (Attuatore)</h4>
+    <p class="ciclo-sub">Combina un sensore, una soglia di attivazione e un attuatore, poi simula il cambiamento dell'ambiente con lo slider.</p>
+  </div>
+
+  <!-- Selettori Sensore e Attuatore -->
+  <div class="ciclo-selectors">
+    <div class="ciclo-sel-group">
+      <label class="ciclo-label" for={`${id}-sensor`}>1. Sensore (Sense / Perceive)</label>
+      <select id={`${id}-sensor`} class="ciclo-select" data-input="sensor">
+        <option value="ldr">Fotoresistenza (LDR) — Luce ambientale</option>
+        <option value="temp">Sensore Temperatura (TMP36)</option>
+        <option value="sonar">Ultrasuoni (HC-SR04) — Distanza</option>
+        <option value="pir">Sensore Movimento (PIR) — Infrarossi</option>
+      </select>
+    </div>
+
+    <div class="ciclo-sel-group">
+      <label class="ciclo-label" for={`${id}-actuator`}>3. Attuatore (Act / React)</label>
+      <select id={`${id}-actuator`} class="ciclo-select" data-input="actuator">
+        <option value="led">LED di segnalazione (5 V)</option>
+        <option value="buzzer">Buzzer (Allarme acustico)</option>
+        <option value="relay">Relè + Ventola 220 V</option>
+        <option value="servo">Servomotore (0° → 90°)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Slider Valore Ambientale + Soglia -->
+  <div class="ciclo-sliders">
+    <label class="ciclo-slider-box">
+      <div class="ciclo-slider-top">
+        <span data-out="env-label">Valore ambientale (Luce)</span>
+        <strong data-out="env-val">320</strong>
+      </div>
+      <input type="range" min="0" max="1023" step="1" value="320" data-input="env" />
+    </label>
+
+    <label class="ciclo-slider-box" data-el="thresh-wrap">
+      <div class="ciclo-slider-top">
+        <span data-out="thresh-label">Soglia di attivazione</span>
+        <strong data-out="thresh-val">400</strong>
+      </div>
+      <input type="range" min="50" max="950" step="10" value="400" data-input="thresh" />
+    </label>
+  </div>
+
+  <!-- Diagramma animato SVG -->
+  <div class="ciclo-diagram-card">
+    <svg viewBox="0 0 740 206" class="ciclo-svg" role="img" aria-label="Flusso dati da Sensore ad Arduino fino ad Attuatore">
+      <defs>
+        <marker id={`${id}-arrow-in`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ciclo-in)" />
+        </marker>
+        <marker id={`${id}-arrow-out-on`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ciclo-on)" />
+        </marker>
+        <marker id={`${id}-arrow-out-off`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ciclo-off)" />
+        </marker>
+      </defs>
+
+      <!-- BLOCCO 1: SENSORE -->
+      <rect x="16" y="24" width="200" height="158" rx="12" fill="var(--ciclo-in-bg)" stroke="var(--ciclo-in)" stroke-width="2.5" />
+      <text x="116" y="45" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="var(--ciclo-in)">1. SENSE (INPUT)</text>
+      <text data-svg="sensor-name" x="116" y="72" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13.5" font-weight="800" fill="currentColor">Fotoresistenza</text>
+      <rect x="32" y="88" width="168" height="46" rx="8" fill="#08141f" stroke="#38bdf8" stroke-width="1.5" />
+      <text data-svg="sensor-val" x="116" y="117" text-anchor="middle" font-family="monospace" font-size="15.5" font-weight="800" fill="#7dd3fc">320</text>
+      <text data-svg="sensor-pin" x="116" y="162" text-anchor="middle" font-family="monospace" font-size="10.5" fill="currentColor" opacity="0.82">Pin A0 (analogico)</text>
+
+      <!-- FRECCIA INPUT -> ARDUINO -->
+      <line x1="216" y1="103" x2="264" y2="103" stroke="var(--ciclo-in)" stroke-width="4" class="flow-line-in" marker-end={`url(#${id}-arrow-in)`} />
+      <text x="243" y="88" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="var(--ciclo-in)">Dati</text>
+
+      <!-- BLOCCO 2: ARDUINO (ELABORAZIONE) -->
+      <rect x="270" y="24" width="200" height="158" rx="12" fill="#0d6e7d" stroke="#084c57" stroke-width="2.5" />
+      <text x="370" y="45" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#bae6fd">2. BEHAVIOR (CPU)</text>
+      <text x="370" y="72" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="800" fill="#ffffff">Arduino UNO</text>
+      <rect x="286" y="86" width="168" height="42" rx="8" fill="#08141f" stroke="#38bdf8" stroke-width="1.5" />
+      <text data-svg="cond-expr" x="370" y="112" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="700" fill="#e0f2fe">luce &lt; 400</text>
+      <rect data-svg="cond-badge" x="292" y="144" width="156" height="24" rx="12" fill="#16a34a" />
+      <text data-svg="cond-state" x="370" y="160" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#ffffff">VERA → ATTIVA</text>
+
+      <!-- FRECCIA ARDUINO -> ATTUATORE -->
+      <line data-svg="out-line" x1="470" y1="103" x2="518" y2="103" stroke="var(--ciclo-on)" stroke-width="4" class="flow-line-out is-on" marker-end={`url(#${id}-arrow-out-on)`} />
+      <text data-svg="out-label" x="497" y="88" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="var(--ciclo-on)">ON</text>
+
+      <!-- BLOCCO 3: ATTUATORE -->
+      <rect data-svg="act-box" x="524" y="24" width="200" height="158" rx="12" fill="var(--ciclo-on-bg)" stroke="var(--ciclo-on)" stroke-width="2.5" />
+      <text data-svg="act-tag" x="624" y="45" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="var(--ciclo-on)">3. ACT (OUTPUT)</text>
+      <text data-svg="act-name" x="624" y="72" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13.5" font-weight="800" fill="currentColor">LED</text>
+
+      <!-- Icone dinamiche attuatori (centrate a 624, 114) -->
+      <g data-act-icon="led">
+        <circle data-svg="led-aura" cx="624" cy="110" r="26" fill="rgba(250, 204, 21, 0.45)" />
+        <path data-svg="led-cap" d="M 611 122 V 106 A 13 13 0 0 1 637 106 V 122 Z" fill="#facc15" stroke="#b45309" stroke-width="2" />
+        <line x1="618" y1="122" x2="618" y2="136" stroke="#94a3b8" stroke-width="3" />
+        <line x1="630" y1="122" x2="630" y2="136" stroke="#94a3b8" stroke-width="3" />
+      </g>
+
+      <g data-act-icon="buzzer" style="display:none;">
+        <circle cx="624" cy="114" r="18" fill="#1e293b" stroke="#94a3b8" stroke-width="2.5" />
+        <circle cx="624" cy="114" r="6" fill="#e2e8f0" />
+        <g data-svg="buzzer-waves" stroke="#f59e0b" stroke-width="2.5" fill="none" stroke-linecap="round">
+          <path d="M 648 102 A 18 18 0 0 1 648 126" />
+          <path d="M 656 96 A 26 26 0 0 1 656 132" />
+          <path d="M 600 102 A 18 18 0 0 0 600 126" />
+          <path d="M 592 96 A 26 26 0 0 0 592 132" />
+        </g>
+      </g>
+
+      <g data-act-icon="relay" style="display:none;">
+        <rect x="574" y="97" width="40" height="34" rx="4" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2" />
+        <text x="594" y="118" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#ffffff">RELÈ</text>
+        <g class="fan-rotor" data-svg="fan-rotor" transform="translate(652 114)">
+          <circle cx="0" cy="0" r="21" fill="none" stroke="#94a3b8" stroke-width="2" />
+          <g class="fan-blades">
+            <ellipse cx="0" cy="-10" rx="4.5" ry="8.5" fill="#38bdf8" />
+            <ellipse cx="0" cy="10" rx="4.5" ry="8.5" fill="#38bdf8" />
+            <ellipse cx="-10" cy="0" rx="8.5" ry="4.5" fill="#38bdf8" />
+            <ellipse cx="10" cy="0" rx="8.5" ry="4.5" fill="#38bdf8" />
+          </g>
+          <circle cx="0" cy="0" r="4" fill="#0f172a" />
+        </g>
+      </g>
+
+      <g data-act-icon="servo" style="display:none;">
+        <rect x="596" y="104" width="56" height="30" rx="5" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+        <g data-svg="servo-arm" transform="translate(624 118) rotate(0)">
+          <rect x="-5" y="-26" width="10" height="30" rx="5" fill="#f8fafc" stroke="#0284c7" stroke-width="2" />
+          <circle cx="0" cy="0" r="5" fill="#0284c7" />
+        </g>
+      </g>
+
+      <text data-svg="act-state" x="624" y="164" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="currentColor">Stato: ACCESO</text>
+    </svg>
+  </div>
+
+  <!-- Pseudocodice live -->
+  <div class="ciclo-code-card">
+    <div class="ciclo-code-title">Logica software in diretta (<code>loop()</code>)</div>
+    <pre class="ciclo-code"><code data-out="code"></code></pre>
+  </div>
+</div>
+
+<style>
+  .ciclo-header {
+    margin-bottom: 0.9rem;
+  }
+  .ciclo-badge {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: var(--diag-accent-soft);
+    color: var(--sl-color-accent);
+    margin-bottom: 0.3rem;
+  }
+  .ciclo-title {
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--sl-color-accent-high);
+  }
+  .ciclo-sub {
+    margin: 0.25rem 0 0;
+    font-size: 0.9rem;
+    color: var(--sl-color-gray-2);
+  }
+  .ciclo-selectors,
+  .ciclo-sliders {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+  @media (max-width: 720px) {
+    .ciclo-selectors,
+    .ciclo-sliders {
+      grid-template-columns: 1fr;
+    }
+  }
+  .ciclo-sel-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .ciclo-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--sl-color-gray-2);
+  }
+  .ciclo-select {
+    min-height: 42px;
+    padding: 0.45rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    color: var(--sl-color-text);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .ciclo-slider-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.65rem 0.8rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-accent-soft);
+    font-size: 0.86rem;
+  }
+  .ciclo-slider-box.is-disabled {
+    opacity: 0.55;
+  }
+  .ciclo-slider-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .ciclo-slider-box input[type='range'] {
+    width: 100%;
+    min-height: 28px;
+    accent-color: var(--sl-color-accent);
+    cursor: pointer;
+  }
+  .ciclo-diagram-card {
+    padding: 0.75rem;
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    margin-bottom: 0.85rem;
+  }
+  .ciclo-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    color: var(--sl-color-text);
+    --ciclo-in: #38bdf8;
+    --ciclo-in-bg: rgba(56, 189, 248, 0.12);
+    --ciclo-on: #4ade80;
+    --ciclo-on-bg: rgba(34, 197, 94, 0.14);
+    --ciclo-off: #94a3b8;
+    --ciclo-off-bg: rgba(148, 163, 184, 0.1);
+  }
+  :global(:root[data-theme='light']) .ciclo-svg {
+    --ciclo-in: #0369a1;
+    --ciclo-in-bg: rgba(3, 105, 161, 0.08);
+    --ciclo-on: #15803d;
+    --ciclo-on-bg: rgba(21, 128, 61, 0.09);
+    --ciclo-off: #475569;
+    --ciclo-off-bg: rgba(71, 85, 105, 0.08);
+  }
+  .flow-line-in {
+    stroke-dasharray: 8 6;
+    animation: cicloFlow 0.9s linear infinite;
+  }
+  .flow-line-out.is-on {
+    stroke-dasharray: 8 6;
+    animation: cicloFlow 0.75s linear infinite;
+  }
+  .fan-blades {
+    transform-origin: 0 0;
+  }
+  .fan-rotor.is-spinning .fan-blades {
+    animation: cicloSpin 0.8s linear infinite;
+  }
+  @keyframes cicloFlow {
+    from {
+      stroke-dashoffset: 14;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes cicloSpin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .ciclo-code-card {
+    padding: 0.75rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+  }
+  .ciclo-code-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--sl-color-accent);
+    margin-bottom: 0.45rem;
+  }
+  .ciclo-code {
+    margin: 0;
+    padding: 0.7rem 0.85rem;
+    border-radius: 8px;
+    background: #08141f;
+    color: #e2e8f0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    overflow-x: auto;
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+  (() => {
+    const root = document.getElementById(id);
+    if (!root) return;
+
+    const selSensor = root.querySelector('[data-input="sensor"]');
+    const selAct = root.querySelector('[data-input="actuator"]');
+    const inputEnv = root.querySelector('[data-input="env"]');
+    const inputThresh = root.querySelector('[data-input="thresh"]');
+    const threshWrap = root.querySelector('[data-el="thresh-wrap"]');
+
+    const outEnvLabel = root.querySelector('[data-out="env-label"]');
+    const outEnvVal = root.querySelector('[data-out="env-val"]');
+    const outThreshLabel = root.querySelector('[data-out="thresh-label"]');
+    const outThreshVal = root.querySelector('[data-out="thresh-val"]');
+    const outCode = root.querySelector('[data-out="code"]');
+
+    const svgSensorName = root.querySelector('[data-svg="sensor-name"]');
+    const svgSensorVal = root.querySelector('[data-svg="sensor-val"]');
+    const svgSensorPin = root.querySelector('[data-svg="sensor-pin"]');
+    const svgCondExpr = root.querySelector('[data-svg="cond-expr"]');
+    const svgCondBadge = root.querySelector('[data-svg="cond-badge"]');
+    const svgCondState = root.querySelector('[data-svg="cond-state"]');
+    const svgOutLine = root.querySelector('[data-svg="out-line"]');
+    const svgOutLabel = root.querySelector('[data-svg="out-label"]');
+    const svgActBox = root.querySelector('[data-svg="act-box"]');
+    const svgActTag = root.querySelector('[data-svg="act-tag"]');
+    const svgActName = root.querySelector('[data-svg="act-name"]');
+    const svgActState = root.querySelector('[data-svg="act-state"]');
+    const svgLedAura = root.querySelector('[data-svg="led-aura"]');
+    const svgLedCap = root.querySelector('[data-svg="led-cap"]');
+    const svgBuzzerWaves = root.querySelector('[data-svg="buzzer-waves"]');
+    const svgFanRotor = root.querySelector('[data-svg="fan-rotor"]');
+    const svgServoArm = root.querySelector('[data-svg="servo-arm"]');
+
+    const actIcons = Array.from(root.querySelectorAll('[data-act-icon]'));
+
+    const SENSORS = {
+      ldr: {
+        name: 'Fotoresistenza',
+        pin: 'Pin A0 (analogico)',
+        varName: 'luce',
+        readCode: 'int luce = analogRead(A0);',
+        envLabel: 'Luminosità ambientale (0 = buio, 1023 = sole)',
+        threshLabel: 'Soglia buio (attiva se luce < soglia)',
+        min: 0, max: 1023, step: 1, defVal: 320,
+        tMin: 50, tMax: 950, tStep: 10, defThresh: 400,
+        unit: '',
+        op: '<',
+        isDigital: false
+      },
+      temp: {
+        name: 'Sensore TMP36',
+        pin: 'Pin A1 (analogico)',
+        varName: 'temp',
+        readCode: 'int temp = leggiTemperatura(A1);',
+        envLabel: 'Temperatura stanza (10 °C – 45 °C)',
+        threshLabel: 'Soglia caldo (attiva se temp > soglia)',
+        min: 10, max: 45, step: 1, defVal: 30,
+        tMin: 15, tMax: 40, tStep: 1, defThresh: 26,
+        unit: ' °C',
+        op: '>',
+        isDigital: false
+      },
+      sonar: {
+        name: 'Ultrasuoni HC-SR04',
+        pin: 'Pin Trig/Echo',
+        varName: 'distanza',
+        readCode: 'int distanza = misuraDistanzaCm();',
+        envLabel: 'Distanza ostacolo (5 cm – 200 cm)',
+        threshLabel: 'Soglia ostacolo (attiva se distanza < soglia)',
+        min: 5, max: 200, step: 5, defVal: 35,
+        tMin: 10, tMax: 150, tStep: 5, defThresh: 50,
+        unit: ' cm',
+        op: '<',
+        isDigital: false
+      },
+      pir: {
+        name: 'Sensore PIR',
+        pin: 'Pin D2 (digitale)',
+        varName: 'movimento',
+        readCode: 'int movimento = digitalRead(2);',
+        envLabel: 'Presenza nel campo IR (0 = fermo, 1 = movimento)',
+        threshLabel: 'Soglia fissa digitale (HIGH = 1)',
+        min: 0, max: 1, step: 1, defVal: 1,
+        tMin: 1, tMax: 1, tStep: 1, defThresh: 1,
+        unit: '',
+        op: '==',
+        isDigital: true
+      }
+    };
+
+    const ACTUATORS = {
+      led: {
+        name: 'LED (Pin 13)',
+        onText: 'Stato: ACCESO (HIGH)',
+        offText: 'Stato: SPENTO (LOW)',
+        onCode: 'digitalWrite(ledPin, HIGH); // Accende il LED',
+        offCode: 'digitalWrite(ledPin, LOW);  // Spegne il LED'
+      },
+      buzzer: {
+        name: 'Buzzer (Pin 8)',
+        onText: 'Stato: SUONA (1000 Hz)',
+        offText: 'Stato: SILENZIOSO',
+        onCode: 'tone(buzzerPin, 1000);      // Attiva allarme',
+        offCode: 'noTone(buzzerPin);          // Disattiva suono'
+      },
+      relay: {
+        name: 'Relè + Ventola',
+        onText: 'Stato: RELÈ CHIUSO (ON)',
+        offText: 'Stato: RELÈ APERTO (OFF)',
+        onCode: 'digitalWrite(relePin, HIGH); // Chiude circuito 220V',
+        offCode: 'digitalWrite(relePin, LOW);  // Apre circuito 220V'
+      },
+      servo: {
+        name: 'Servomotore (~9)',
+        onText: 'Angolo: 90° (ATTIVO)',
+        offText: 'Angolo: 0° (RIPOSO)',
+        onCode: 'mioServo.write(90);         // Ruota a 90 gradi',
+        offCode: 'mioServo.write(0);          // Torna a 0 gradi'
+      }
+    };
+
+    function configureSensor() {
+      const s = SENSORS[selSensor.value];
+      if (!s) return;
+      inputEnv.min = String(s.min);
+      inputEnv.max = String(s.max);
+      inputEnv.step = String(s.step);
+      inputEnv.value = String(s.defVal);
+
+      inputThresh.min = String(s.tMin);
+      inputThresh.max = String(s.tMax);
+      inputThresh.step = String(s.tStep);
+      inputThresh.value = String(s.defThresh);
+      inputThresh.disabled = s.isDigital;
+      if (threshWrap) threshWrap.classList.toggle('is-disabled', s.isDigital);
+
+      if (outEnvLabel) outEnvLabel.textContent = s.envLabel;
+      if (outThreshLabel) outThreshLabel.textContent = s.threshLabel;
+    }
+
+    function render() {
+      const s = SENSORS[selSensor.value];
+      const a = ACTUATORS[selAct.value];
+      if (!s || !a) return;
+
+      const val = Number(inputEnv.value);
+      const thr = Number(inputThresh.value);
+
+      const displayVal = s.isDigital ? (val === 1 ? 'HIGH (Mov.)' : 'LOW (Fermo)') : `${val}${s.unit}`;
+      const displayThr = s.isDigital ? 'HIGH' : `${thr}${s.unit}`;
+
+      if (outEnvVal) outEnvVal.textContent = displayVal;
+      if (outThreshVal) outThreshVal.textContent = displayThr;
+
+      let active = false;
+      if (s.op === '<') active = val < thr;
+      else if (s.op === '>') active = val > thr;
+      else active = val === 1;
+
+      const condText = s.isDigital ? `${s.varName} == HIGH` : `${s.varName} ${s.op} ${thr}`;
+
+      if (svgSensorName) svgSensorName.textContent = s.name;
+      if (svgSensorVal) svgSensorVal.textContent = displayVal;
+      if (svgSensorPin) svgSensorPin.textContent = s.pin;
+      if (svgCondExpr) svgCondExpr.textContent = condText;
+      if (svgCondBadge) svgCondBadge.setAttribute('fill', active ? '#16a34a' : '#475569');
+      if (svgCondState) svgCondState.textContent = active ? 'VERA → ATTIVA' : 'FALSA → RIPOSO';
+
+      if (svgOutLine) {
+        svgOutLine.setAttribute('stroke', active ? 'var(--ciclo-on)' : 'var(--ciclo-off)');
+        svgOutLine.setAttribute('marker-end', active ? `url(#${id}-arrow-out-on)` : `url(#${id}-arrow-out-off)`);
+        svgOutLine.classList.toggle('is-on', active);
+      }
+      if (svgOutLabel) {
+        svgOutLabel.textContent = active ? 'ATTIVA' : 'OFF';
+        svgOutLabel.setAttribute('fill', active ? 'var(--ciclo-on)' : 'var(--ciclo-off)');
+      }
+      if (svgActBox) {
+        svgActBox.setAttribute('stroke', active ? 'var(--ciclo-on)' : 'var(--ciclo-off)');
+        svgActBox.setAttribute('fill', active ? 'var(--ciclo-on-bg)' : 'var(--ciclo-off-bg)');
+      }
+      if (svgActTag) {
+        svgActTag.setAttribute('fill', active ? 'var(--ciclo-on)' : 'var(--ciclo-off)');
+      }
+      if (svgActName) svgActName.textContent = a.name;
+      if (svgActState) svgActState.textContent = active ? a.onText : a.offText;
+
+      // Icone attuatore
+      actIcons.forEach((g) => {
+        g.style.display = g.dataset.actIcon === selAct.value ? '' : 'none';
+      });
+      if (svgLedAura) svgLedAura.style.opacity = active ? '1' : '0';
+      if (svgLedCap) svgLedCap.setAttribute('fill', active ? '#fde047' : '#713f12');
+      if (svgBuzzerWaves) svgBuzzerWaves.style.opacity = active ? '1' : '0.12';
+      if (svgFanRotor) svgFanRotor.classList.toggle('is-spinning', active);
+      if (svgServoArm) svgServoArm.setAttribute('transform', `translate(624 118) rotate(${active ? 90 : 0})`);
+
+      // Pseudocodice live
+      const markIf = active ? '  ◀ ESEGUITO ORA' : '';
+      const markElse = !active ? '  ◀ ESEGUITO ORA' : '';
+      const codeText = [
+        `${s.readCode}  // lettura attuale: ${displayVal}`,
+        `if (${condText}) {`,
+        `  ${a.onCode}${markIf}`,
+        `} else {`,
+        `  ${a.offCode}${markElse}`,
+        `}`
+      ].join('\n');
+      if (outCode) outCode.textContent = codeText;
+    }
+
+    selSensor.addEventListener('change', () => {
+      configureSensor();
+      render();
+    });
+    selAct.addEventListener('change', render);
+    inputEnv.addEventListener('input', render);
+    inputThresh.addEventListener('input', render);
+
+    configureSensor();
+    render();
+  })();
+</script>

@@ -1,70 +1,50 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
-import starlightThemeNova from 'starlight-theme-nova';
 
 export default defineConfig({
 	site: 'https://ProfPrivi.github.io',
-	base: '/appunti_sta',
+	base: '/info_reti_seconda',
 
 	integrations: [
 		starlight({
-			components: {
-    					ThemeSelect: './src/components/MenuToggle.astro',
-  		},
-			title: 'appunti_sta',
-			logo: {
-				src: './public/favicon.svg',
-			},
-			favicon: './public/favicon.svg',
-			customCss: [
-				'./src/custom.css',
+			title: 'Scienze e Tecnologie Applicate',
+			description: 'Appunti e materiale didattico per la classe seconda — Informatica e Reti (IISS Alessandro Greppi).',
+			head: [
+				{
+					tag: 'link',
+					attrs: { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+				},
+				{
+					tag: 'link',
+					attrs: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: true },
+				},
+				{
+					tag: 'link',
+					attrs: {
+						rel: 'stylesheet',
+						href: 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=JetBrains+Mono:wght@400;600&display=swap',
+					},
+				},
 			],
-			description: 'Appunti e materiale per la classe seconda',
+			tableOfContents: {
+				minHeadingLevel: 2,
+				maxHeadingLevel: 4,
+			},
+			logo: {
+				src: './src/assets/greppi_net.png',
+			},
+			favicon: '/favicon.svg',
+			customCss: [
+				'./src/styles/custom.css',
+			],
+			components: {
+				ThemeSelect: './src/components/MenuToggle.astro',
+				SiteTitle: './src/components/ScrollProgress.astro',
+				Footer: './src/components/PageFooter.astro',
+			},
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/ProfPrivi' }
 			],
-
-			plugins: [
-				starlightThemeNova(),
-			],
-
-			head: [
-				{
-					tag: 'script',
-					content: `
-                        function initProgressBar() {
-                            let bar = document.getElementById('scroll-progress');
-                            if (!bar) {
-                                bar = document.createElement('div');
-                                bar.id = 'scroll-progress';
-                                bar.style.position = 'fixed';
-                                bar.style.top = '0';
-                                bar.style.left = '0';
-                                bar.style.height = '4px';
-                                bar.style.backgroundColor = 'var(--sl-color-accent)'; 
-                                bar.style.zIndex = '9999';
-                                bar.style.width = '0%';
-                                bar.style.transition = 'width 0.1s ease-out';
-                                document.body.appendChild(bar);
-                            }
-                            
-                            window.addEventListener('scroll', () => {
-                                const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
-                                const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-                                if (height > 0) {
-                                    const scrolled = (winScroll / height) * 100;
-                                    bar.style.width = scrolled + '%';
-                                } else {
-                                    bar.style.width = '0%';
-                                }
-                            });
-                        }
-                        
-                        document.addEventListener('DOMContentLoaded', initProgressBar);
-                    `
-				}
-			],
-
 			sidebar: [
 				{
 					label: '📚 Teoria',
@@ -78,11 +58,6 @@ export default defineConfig({
 							autogenerate: { directory: 'lezioni/01-elettricita-e-circuiti' },
 							collapsed: true,
 						},
-						/*{
-							label: '🔌 Circuiti Fisici',
-							autogenerate: { directory: 'lezioni/02-circuiti-fisici' },
-							collapsed: true,
-						},*/
 						{
 							label: '♾️ Arduino',
 							autogenerate: { directory: 'lezioni/03-arduino' },
@@ -92,20 +67,22 @@ export default defineConfig({
 							label: '💻 Programmazione 1',
 							collapsed: true,
 							items: [
-								{ label: 'Introduzione', slug: 'lezioni/04-programmazione-1/01-basi' },
-								{ label: 'Costanti e Variabili', slug: 'lezioni/04-programmazione-1/02-costanti-variabili' },
-								{ label: 'Blocchi di Codice e Funzioni', slug: 'lezioni/04-programmazione-1/03-funzioni' },
-								{ label: 'setup()', slug: 'lezioni/04-programmazione-1/04-setup' },
-								{ label: 'loop()', slug: 'lezioni/04-programmazione-1/05-loop' },
-								{ label: 'if, else, else if', slug: 'lezioni/04-programmazione-1/06-if' },
-								{ label: 'Logica Booleana', slug: 'lezioni/04-programmazione-1/07-logica-booleana' },
-								{ label: 'switch', slug: 'lezioni/04-programmazione-1/08-switch' },
+								{ slug: 'lezioni/04-programmazione-1/00-overview' },
+								{ slug: 'lezioni/04-programmazione-1/01-basi' },
+								{ slug: 'lezioni/04-programmazione-1/02-costanti-variabili' },
+								{ slug: 'lezioni/04-programmazione-1/03-funzioni' },
+								{ slug: 'lezioni/04-programmazione-1/04-setup' },
+								{ slug: 'lezioni/04-programmazione-1/05-loop' },
+								{ slug: 'lezioni/04-programmazione-1/06-if' },
+								{ slug: 'lezioni/04-programmazione-1/07-logica-booleana' },
+								{ slug: 'lezioni/04-programmazione-1/08-switch' },
 								{
-									label: '🔄️ Cicli',
+									label: '🔄️ 3.9 Cicli',
 									autogenerate: { directory: 'lezioni/04-programmazione-1/09-cicli' },
 									collapsed: true,
 								},
-								{ label: 'Array', slug: 'lezioni/04-programmazione-1/10-array' }
+								{ slug: 'lezioni/04-programmazione-1/10-array' },
+								{ slug: 'lezioni/04-programmazione-1/11-ripasso' }
 							]
 						},
 						{
@@ -115,11 +92,11 @@ export default defineConfig({
 						}
 					]
 				},
-				/*{
+				{
 					label: '📝 Esercizi',
 					autogenerate: { directory: 'esercizi' },
 					collapsed: true,
-				},*/
+				},
 				{
 					label: '🛠️ Attività LAB',
 					autogenerate: { directory: 'progetti' },
@@ -129,4 +106,3 @@ export default defineConfig({
 		}),
 	],
 });
-

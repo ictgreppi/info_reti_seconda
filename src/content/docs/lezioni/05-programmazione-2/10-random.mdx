@@ -1,0 +1,178 @@
+---
+title: "4.10 Numeri Casuali con random()"
+description: "Come generare numeri pseudo-casuali su Arduino con random(max) e random(min, max), il limite superiore escluso e perché serve randomSeed(analogRead(A0))."
+---
+
+import RandomSeedSim from '/src/components/lim/RandomSeedSim.astro';
+
+### Introduzione
+
+Fino a qui i nostri programmi sono stati completamente **prevedibili**: a parità di input, Arduino eseguiva sempre esattamente le stesse operazioni nello stesso ordine. In moltissimi progetti — un dado elettronico, una sequenza imprevedibile di LED, un gioco di riflessi come la partenza di Formula 1 o un quiz con domande mescolate — abbiamo però bisogno di **imprevedibilità**.
+
+In questa lezione scopriremo come generare numeri casuali con la funzione **`random()`**, impareremo la regola fondamentale dell'**estremo superiore escluso** e capiremo perché un microcontrollore ha bisogno di **`randomSeed()`** per non ripetere la stessa identica sequenza dopo ogni riavvio!
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. La Funzione `random()` e la Regola del Limite Escluso
+
+Arduino mette a disposizione la funzione **`random()`** in due forme:
+
+```cpp
+// Sintassi:
+random(max);        // Numero intero casuale tra 0 e (max - 1)
+random(min, max);   // Numero intero casuale tra min e (max - 1)
+```
+
+Ecco alcuni esempi immediati d'uso:
+
+```cpp
+int dado = random(1, 7);   // Simula un dado a 6 facce: restituisce 1, 2, 3, 4, 5 oppure 6
+int moneta = random(2);    // 0 oppure 1 (testa o croce)
+int pin = random(2, 9);    // Numero casuale tra 2 e 8 inclusi
+```
+
+:::danger[Range della funzione `random()`: il massimo è ESCLUSO!]
+Il secondo argomento (`max`) è **sempre escluso** dai possibili risultati: `random(1, 7)` genera un numero intero compreso nell'intervallo `[1, 6]` e **non restituirà mai `7`**. Per includere un valore `N`, bisogna sempre passare `N + 1`!
+:::
+
+#### 2. Numeri Pseudo-Casuali e `randomSeed()`
+
+Un computer non è capace di "inventare" davvero il caso dal nulla: `random()` usa una formula matematica che produce una lunga sequenza di numeri dall'aspetto casuale (*generatore pseudo-casuale*).
+
+Il problema è che, se non gli forniamo un punto di partenza diverso (*seme* o **seed**), a ogni accensione o reset di Arduino la formula riparte **sempre dallo stesso punto** e tira fuori ogni volta la **stessa identica sequenza di numeri**!
+
+Per rendere davvero imprevedibile ogni partita si chiama **`randomSeed()`** una sola volta dentro `setup()`, passando come seme il rumore elettrico naturale letto da un **pin analogico scollegato** (es. `A0`):
+
+```cpp
+void setup() {
+  Serial.begin(9600);
+  // Legge il rumore elettrico casuale sul pin analogico A0 lasciato scollegato
+  randomSeed(analogRead(A0));
+}
+```
+
+#### 3. Simulatore Interattivo `random()` & `randomSeed()`
+
+Imposta `min` e `max`, lancia 1 o 20 volte per osservare l'istogramma (nota che il valore `max` sbarrato in rosso non esce **mai**!), poi prova in basso l'esperimento **"Reset Arduino"** confrontando il comportamento **senza** e **con `randomSeed(analogRead(A0))`**!
+
+<RandomSeedSim />
+
+#### 4. Esempi Pratici
+
+**1. Dado Digitale con Pulsante:**
+
+```cpp
+#define BUTTON_PIN 3
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(BUTTON_PIN, INPUT);
+  randomSeed(analogRead(A0)); // Inizializza il seme casuale
+}
+
+void loop() {
+  if (digitalRead(BUTTON_PIN) == HIGH) {
+    int risultato = random(1, 7); // Estrae da 1 a 6
+    Serial.print("Hai tirato: ");
+    Serial.println(risultato);
+    delay(250);
+  }
+}
+```
+
+**2. LED Casuale tra Tre:**
+
+```cpp
+#define LED_R 5
+#define LED_G 6
+#define LED_B 7
+
+void setup() {
+  pinMode(LED_R, OUTPUT);
+  pinMode(LED_G, OUTPUT);
+  pinMode(LED_B, OUTPUT);
+  randomSeed(analogRead(A0));
+}
+
+void loop() {
+  // Spegni tutti
+  digitalWrite(LED_R, LOW);
+  digitalWrite(LED_G, LOW);
+  digitalWrite(LED_B, LOW);
+
+  // Accendi uno a caso (0, 1 oppure 2)
+  int scelta = random(3);
+  if (scelta == 0) digitalWrite(LED_R, HIGH);
+  if (scelta == 1) digitalWrite(LED_G, HIGH);
+  if (scelta == 2) digitalWrite(LED_B, HIGH);
+
+  delay(500);
+}
+```
+
+**3. Lampeggio con Intervallo Casuale (tra 100 ms e 800 ms inclusi):**
+
+```cpp
+#define LED_PIN 5
+
+void setup() {
+  pinMode(LED_PIN, OUTPUT);
+  randomSeed(analogRead(A0));
+}
+
+void loop() {
+  digitalWrite(LED_PIN, HIGH);
+  delay(random(100, 801));  // Acceso per un tempo casuale tra 100 ms e 800 ms
+  digitalWrite(LED_PIN, LOW);
+  delay(random(100, 801));  // Spento per un tempo casuale tra 100 ms e 800 ms
+}
+```
+
+:::tip[Idea chiave]
+`random(min, max)` estrae un intero compreso tra `min` **incluso** e `max` **escluso** (`[min, max - 1]`). Chiamare `randomSeed(analogRead(A0))` nel `setup()` (con `A0` scollegato) garantisce che la sequenza cambi a ogni riavvio di Arduino.
+:::
+
+:::caution[Errore tipico in verifica]
+Scrivere `random(1, 6)` per simulare un dado a 6 facce (il `6` non uscirà mai, serve `random(1, 7)`!), oppure chiamare `randomSeed()` collegando `A0` fisso a `5V` o `GND` (leggendo sempre `1023` o `0`, il seme torna fisso e perde ogni utilità!).
+:::
+
+:::tip[Collegamento con il Laboratorio]
+Usa `random()` e `randomSeed()` per rendere imprevedibile lo spegnimento dei semafori nel progetto [F1 Reaction Test](/info_reti_seconda/progetti/arduino/04-f1-reaction-test/)!
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Quali valori interi può restituire la chiamata <code>random(10, 15)</code>?</summary>
+  <p>Può restituire soltanto <strong><code>10, 11, 12, 13, 14</code></strong>: il minimo <code>10</code> è incluso, il massimo <code>15</code> è sempre escluso.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Senza chiamare <code>randomSeed()</code> nel <code>setup()</code>, Arduino genera comunque una sequenza completamente diversa a ogni accensione.</summary>
+  <p><strong>Falso.</strong> Il generatore è <em>pseudo-casuale</em>: senza un seme variabile, dopo ogni reset riparte dal seme predefinito e produce esattamente la stessa sequenza di numeri.</p>
+</details>
+
+<details>
+  <summary><strong>3. Applicazione rapida:</strong> Come scriveresti la chiamata a <code>random()</code> per ottenere un ritardo casuale compreso tra <code>1000 ms</code> e <code>3000 ms</code> <em>inclusi</em>?</summary>
+  <p>Bisogna scrivere <code>random(1000, 3001)</code>, aggiungendo <code>+1</code> all'estremo superiore affinché anche <code>3000</code> sia raggiungibile.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **`random(max)`:** Genera un intero tra `0` e `max - 1`.
+* **`random(min, max)`:** Genera un intero tra `min` incluso e `max` escluso (`[min, max - 1]`).
+* **Pseudo-casualità:** Senza inizializzazione, la sequenza si ripete identica a ogni reset di Arduino.
+* **`randomSeed(analogRead(A0))`:** Sfrutta il rumore elettrico di un pin analogico scollegato per scegliere nel `setup()` un punto di partenza imprevedibile.
+
+---
+
+### Glossario
+
+* **Estremo escluso:** Limite superiore di un intervallo che non può mai essere estratto dalla funzione (`random(1, 7)` arriva fino a `6`).
+* **Numero pseudo-casuale:** Valore generato da un algoritmo deterministico che imita la casualità ma dipende interamente dal seme iniziale.
+* **Rumore elettrico (*floating pin*):** Piccole fluttuazioni casuali di tensione presenti su un pin analogico lasciato scollegato, usate come fonte di entropia per `randomSeed()`.
+* **Seed (seme):** Numero iniziale passato a `randomSeed()` che determina la sequenza prodotta dal generatore pseudo-casuale.

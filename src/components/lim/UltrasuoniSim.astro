@@ -1,0 +1,327 @@
+---
+const id = 'lim-hcsr04-' + Math.random().toString(36).slice(2, 8);
+---
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="lim-header">
+    <div>
+      <div class="lim-title">Radar HC-SR04 Interattivo (TRIG → Onda → ECHO)</div>
+      <div class="lim-sub">Sposta l'ostacolo e invia l'impulso <code>TRIG</code> da 10 µs per osservare il volo dell'ultrasuono e il calcolo della distanza.</div>
+    </div>
+    <button type="button" class="lim-btn primary" data-ping>📡 Invia impulso TRIG (10 µs)</button>
+  </div>
+
+  <div class="us-scene-wrap">
+    <svg viewBox="0 0 640 212" class="us-svg" role="img" aria-label="Scena radar sensore ultrasuoni HC-SR04">
+      <!-- Ruler background: exact 1.1 px/cm scale from x=124 (0 cm) to x=564 (400 cm) and x=586 (420 cm) -->
+      <line x1="124" y1="174" x2="564" y2="174" stroke="var(--diag-border)" stroke-width="2" />
+      <line x1="564" y1="174" x2="594" y2="174" stroke="#ef4444" stroke-width="2" stroke-dasharray="4 3" opacity="0.7" />
+      <line x1="124" y1="169" x2="124" y2="179" stroke="var(--diag-border)" stroke-width="1.5" />
+      <line x1="234" y1="169" x2="234" y2="179" stroke="var(--diag-border)" stroke-width="1.5" />
+      <line x1="344" y1="169" x2="344" y2="179" stroke="var(--diag-border)" stroke-width="1.5" />
+      <line x1="454" y1="169" x2="454" y2="179" stroke="var(--diag-border)" stroke-width="1.5" />
+      <line x1="564" y1="169" x2="564" y2="179" stroke="var(--diag-border)" stroke-width="1.5" />
+      <text x="124" y="193" text-anchor="middle" fill="var(--sl-color-gray-2)" font-size="11" font-family="monospace">0 cm</text>
+      <text x="234" y="193" text-anchor="middle" fill="var(--sl-color-gray-2)" font-size="11" font-family="monospace">100 cm</text>
+      <text x="344" y="193" text-anchor="middle" fill="var(--sl-color-gray-2)" font-size="11" font-family="monospace">200 cm</text>
+      <text x="454" y="193" text-anchor="middle" fill="var(--sl-color-gray-2)" font-size="11" font-family="monospace">300 cm</text>
+      <text x="564" y="193" text-anchor="middle" fill="var(--sl-color-gray-2)" font-size="11" font-family="monospace">400 cm</text>
+
+      <!-- HC-SR04 Sensor -->
+      <rect x="18" y="42" width="82" height="110" rx="8" fill="#0f5682" stroke="#38bdf8" stroke-width="2" />
+      <text x="59" y="30" text-anchor="middle" fill="var(--sl-color-accent-high)" font-size="11" font-weight="800" font-family="monospace">HC-SR04</text>
+      <!-- TRIG eye -->
+      <circle cx="96" cy="72" r="15" fill="#0b1f30" stroke="#38bdf8" stroke-width="2.5" data-trig-eye />
+      <text x="49" y="76" text-anchor="middle" fill="#c2e7ff" font-size="11" font-weight="800" font-family="monospace">TRIG</text>
+      <!-- ECHO eye -->
+      <circle cx="96" cy="122" r="15" fill="#0b1f30" stroke="#22c55e" stroke-width="2.5" data-echo-eye />
+      <text x="49" y="126" text-anchor="middle" fill="#86efac" font-size="11" font-weight="800" font-family="monospace">ECHO</text>
+
+      <!-- Outgoing & Return wave guide paths -->
+      <line x1="115" y1="72" x2="256" y2="72" stroke="var(--wave-out)" stroke-width="2" stroke-dasharray="6 5" opacity="0.5" data-guide-out />
+      <line x1="115" y1="122" x2="256" y2="122" stroke="var(--wave-ret)" stroke-width="2" stroke-dasharray="6 5" opacity="0.5" data-guide-ret />
+
+      <!-- Animated Sound Pulse -->
+      <g data-wave-out opacity="0">
+        <path d="M 0 -15 Q 9 0 0 15" fill="none" stroke="var(--wave-out)" stroke-width="3.5" stroke-linecap="round" />
+        <path d="M -8 -9 Q -2 0 -8 9" fill="none" stroke="var(--wave-out-2)" stroke-width="2.5" stroke-linecap="round" />
+      </g>
+      <g data-wave-ret opacity="0">
+        <path d="M 0 -15 Q -9 0 0 15" fill="none" stroke="var(--wave-ret)" stroke-width="3.5" stroke-linecap="round" />
+        <path d="M 8 -9 Q 2 0 8 9" fill="none" stroke="var(--wave-ret-2)" stroke-width="2.5" stroke-linecap="round" />
+      </g>
+
+      <!-- Obstacle (1 cm -> x=125.1, label center 137.1 clear of HC-SR04; 420 cm -> x=586, label right ~618 clear of 640) -->
+      <g data-obstacle transform="translate(256, 38)">
+        <rect x="0" y="0" width="24" height="122" rx="5" fill="#f59e0b" stroke="var(--obs-stroke)" stroke-width="2" />
+        <text x="12" y="-8" text-anchor="middle" fill="var(--sl-color-accent-high)" font-size="11" font-weight="800" font-family="monospace" data-obs-lbl>120 cm</text>
+      </g>
+    </svg>
+  </div>
+
+  <label class="us-slider-box">
+    <div class="us-slider-top">
+      <span>Distanza reale dell'ostacolo (portata valida HC-SR04: 2 – 400 cm)</span>
+      <strong class="mono" data-dist-lbl>120 cm</strong>
+    </div>
+    <input type="range" min="1" max="420" step="1" value="120" data-dist-range />
+  </label>
+
+  <div class="us-warn" data-warn hidden></div>
+
+  <div class="us-metrics">
+    <div class="us-card">
+      <div class="us-k">1. Tempo di volo (<code>pulseIn(ECHO, HIGH)</code>)</div>
+      <div class="us-v mono" data-durata>6997 µs</div>
+      <div class="us-s">Andata + ritorno (≈ 7.00 ms)</div>
+    </div>
+    <div class="us-card highlight">
+      <div class="us-k">2. Formula <code>distanza = (durata × 0.0343) / 2</code></div>
+      <div class="us-v mono" data-calc>120.0 cm</div>
+      <div class="us-s mono" data-formula>(6997 × 0.0343) / 2 = 120.0 cm</div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .widget-lim {
+    --wave-out: #38bdf8;
+    --wave-out-2: #7dd3fc;
+    --wave-ret: #22c55e;
+    --wave-ret-2: #86efac;
+    --obs-stroke: #fde68a;
+  }
+  :global([data-theme='light']) .widget-lim {
+    --wave-out: #0284c7;
+    --wave-out-2: #0ea5e9;
+    --wave-ret: #15803d;
+    --wave-ret-2: #16a34a;
+    --obs-stroke: #b45309;
+  }
+  .lim-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+  .lim-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-sub {
+    font-size: 0.85rem;
+    color: var(--sl-color-gray-2);
+  }
+  .lim-btn {
+    padding: 0.45rem 0.95rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    font-weight: 700;
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+  .lim-btn.primary {
+    background: var(--sl-color-accent-low);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+  .us-scene-wrap {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.6rem;
+    margin-bottom: 0.8rem;
+  }
+  .us-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .us-slider-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.7rem 0.85rem;
+    margin-bottom: 0.75rem;
+  }
+  .us-slider-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.84rem;
+    gap: 0.25rem 0.5rem;
+  }
+  input[type='range'] {
+    width: 100%;
+    accent-color: var(--sl-color-accent);
+  }
+  .us-warn {
+    margin-bottom: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: 8px;
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid #ef4444;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--sl-color-text);
+  }
+  .us-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.75rem;
+  }
+  .us-card {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.8rem;
+  }
+  .us-card.highlight {
+    border-color: var(--sl-color-accent);
+    background: var(--diag-accent-soft);
+  }
+  .us-k {
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-2);
+    margin-bottom: 0.25rem;
+  }
+  .us-v {
+    font-size: 1.55rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .us-s {
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-2);
+    margin-top: 0.2rem;
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+(() => {
+  const root = document.getElementById(id);
+  if (!root) return;
+
+  const SPEED_CM_PER_US = 0.0343;
+  const START_X = 124;
+  const MAX_X = 586;
+  const WAVE_START_X = 120;
+  const TRIG_Y = 72;
+  const ECHO_Y = 122;
+
+  const distRange = root.querySelector('[data-dist-range]');
+  const distLbl = root.querySelector('[data-dist-lbl]');
+  const obstacleG = root.querySelector('[data-obstacle]');
+  const obsLbl = root.querySelector('[data-obs-lbl]');
+  const guideOut = root.querySelector('[data-guide-out]');
+  const guideRet = root.querySelector('[data-guide-ret]');
+  const waveOut = root.querySelector('[data-wave-out]');
+  const waveRet = root.querySelector('[data-wave-ret]');
+  const durataEl = root.querySelector('[data-durata]');
+  const calcEl = root.querySelector('[data-calc]');
+  const formulaEl = root.querySelector('[data-formula]');
+  const warnEl = root.querySelector('[data-warn]');
+  const trigEye = root.querySelector('[data-trig-eye]');
+  const echoEye = root.querySelector('[data-echo-eye]');
+
+  let animId = null;
+
+  function distToX(cm) {
+    const clamped = Math.max(1, Math.min(420, cm));
+    return START_X + ((clamped / 420) * (MAX_X - START_X));
+  }
+
+  function updateStatic() {
+    const cm = Number(distRange.value);
+    const x = distToX(cm);
+
+    distLbl.textContent = cm + ' cm';
+    obsLbl.textContent = cm + ' cm';
+    obstacleG.setAttribute('transform', 'translate(' + x.toFixed(1) + ', 38)');
+    guideOut.setAttribute('x2', x.toFixed(1));
+    guideRet.setAttribute('x2', x.toFixed(1));
+
+    const outOfRangeLow = cm < 2;
+    const outOfRangeHigh = cm > 400;
+
+    if (outOfRangeLow) {
+      warnEl.hidden = false;
+      warnEl.textContent = '⚠️ FUORI PORTATA (< 2 cm): l\'ostacolo è troppo vicino al sensore, l\'eco rientra prima che ECHO sia pronto!';
+      durataEl.textContent = '— (errore)';
+      calcEl.textContent = 'Non affidabile';
+      formulaEl.textContent = 'Distanza minima operativa: 2 cm';
+    } else if (outOfRangeHigh) {
+      warnEl.hidden = false;
+      warnEl.textContent = '⚠️ FUORI PORTATA (> 400 cm): l\'onda si attenua troppo e pulseIn() va in timeout (restituisce 0)!';
+      durataEl.textContent = '0 µs (timeout)';
+      calcEl.textContent = '0 cm (fuori portata)';
+      formulaEl.textContent = 'Distanza massima operativa: 400 cm';
+    } else {
+      warnEl.hidden = true;
+      const durataUs = Math.round((cm * 2) / SPEED_CM_PER_US);
+      const calcCm = (durataUs * SPEED_CM_PER_US) / 2;
+      durataEl.textContent = durataUs.toLocaleString('it-IT') + ' µs';
+      calcEl.textContent = calcCm.toFixed(1) + ' cm';
+      formulaEl.textContent = '(' + durataUs + ' × 0.0343) / 2 = ' + calcCm.toFixed(1) + ' cm';
+    }
+  }
+
+  function firePing() {
+    if (animId) cancelAnimationFrame(animId);
+    const cm = Number(distRange.value);
+    const targetX = distToX(cm);
+    const outOfRangeHigh = cm > 400;
+    // Visual duration proportional to distance (450 ms .. 1400 ms)
+    const oneWayMs = Math.max(220, Math.min(700, 180 + cm * 1.2));
+    const t0 = performance.now();
+
+    trigEye.setAttribute('fill', '#38bdf8');
+    setTimeout(() => trigEye.setAttribute('fill', '#0b1f30'), 180);
+
+    function step(now) {
+      const dt = now - t0;
+      const waveEndX = Math.max(WAVE_START_X + 2, targetX - 4);
+      if (dt <= oneWayMs) {
+        const p = dt / oneWayMs;
+        const x = WAVE_START_X + p * (waveEndX - WAVE_START_X);
+        waveOut.setAttribute('opacity', '1');
+        waveRet.setAttribute('opacity', '0');
+        waveOut.setAttribute('transform', 'translate(' + x.toFixed(1) + ', ' + TRIG_Y + ')');
+        animId = requestAnimationFrame(step);
+      } else if (!outOfRangeHigh && dt <= oneWayMs * 2) {
+        const p = (dt - oneWayMs) / oneWayMs;
+        const x = waveEndX - p * (waveEndX - WAVE_START_X);
+        waveOut.setAttribute('opacity', '0');
+        waveRet.setAttribute('opacity', '1');
+        waveRet.setAttribute('transform', 'translate(' + x.toFixed(1) + ', ' + ECHO_Y + ')');
+        animId = requestAnimationFrame(step);
+      } else {
+        waveOut.setAttribute('opacity', '0');
+        waveRet.setAttribute('opacity', '0');
+        if (!outOfRangeHigh) {
+          echoEye.setAttribute('fill', '#22c55e');
+          setTimeout(() => echoEye.setAttribute('fill', '#0b1f30'), 240);
+        }
+        animId = null;
+      }
+    }
+    animId = requestAnimationFrame(step);
+  }
+
+  distRange.addEventListener('input', updateStatic);
+  root.querySelector('[data-ping]').addEventListener('click', firePing);
+
+  updateStatic();
+})();
+</script>

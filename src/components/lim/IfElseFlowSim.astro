@@ -1,0 +1,375 @@
+---
+const id = 'lim-if-' + Math.random().toString(36).slice(2, 8);
+---
+
+<div class="widget-lim not-content no-print lim-if" id={id}>
+  <div class="lim-if-header">
+    <div>
+      <div class="lim-if-badge">Simulatore LIM · Controllo del Flusso</div>
+      <h4 class="lim-if-title">Flusso <code>if / else if / else</code> in Tempo Reale</h4>
+    </div>
+    <div class="lim-if-temp-pill">
+      <code>temp = <strong data-role="temp-val">24</strong> °C</code>
+    </div>
+  </div>
+
+  <div class="lim-if-controls">
+    <label for={`${id}-rng`} class="lim-if-lbl">Trascina la temperatura (0 – 45 °C):</label>
+    <input id={`${id}-rng`} type="range" min="0" max="45" step="1" value="24" class="lim-if-slider" data-role="slider" />
+    <div class="lim-if-presets">
+      <button type="button" class="lim-if-btn" data-val="12">12 °C (Freddo)</button>
+      <button type="button" class="lim-if-btn" data-val="20">20 °C (Soglia!)</button>
+      <button type="button" class="lim-if-btn" data-val="25">25 °C (Mite)</button>
+      <button type="button" class="lim-if-btn" data-val="30">30 °C (Soglia!)</button>
+      <button type="button" class="lim-if-btn" data-val="38">38 °C (Caldo)</button>
+    </div>
+  </div>
+
+  <div class="lim-if-grid">
+    <div class="lim-if-branches">
+      <div class="lim-if-branch" data-branch="0">
+        <div class="lim-if-bhead">
+          <code>if (temp &gt;= 30)</code>
+          <span class="lim-if-tag" data-tag="0">FALSO</span>
+        </div>
+        <div class="lim-if-bbody">
+          <code>digitalWrite(LED_ROSSO, HIGH); // "Molto caldo!"</code>
+        </div>
+      </div>
+
+      <div class="lim-if-branch" data-branch="1">
+        <div class="lim-if-bhead">
+          <code>else if (temp &gt;= 20)</code>
+          <span class="lim-if-tag" data-tag="1">VERO</span>
+        </div>
+        <div class="lim-if-bbody">
+          <code>digitalWrite(LED_VERDE, HIGH); // "Temperatura ideale"</code>
+        </div>
+      </div>
+
+      <div class="lim-if-branch" data-branch="2">
+        <div class="lim-if-bhead">
+          <code>else</code>
+          <span class="lim-if-tag" data-tag="2">SALTATO</span>
+        </div>
+        <div class="lim-if-bbody">
+          <code>digitalWrite(LED_BLU, HIGH); // "Fa freddo!"</code>
+        </div>
+      </div>
+    </div>
+
+    <div class="lim-if-leds-panel">
+      <div class="lim-if-leds-title">Uscita Circuito (3 LED)</div>
+      <div class="lim-if-leds">
+        <div class="lim-if-led-wrap">
+          <div class="lim-if-led red" data-led="0"></div>
+          <span>Rosso<br />(&ge; 30 °C)</span>
+        </div>
+        <div class="lim-if-led-wrap">
+          <div class="lim-if-led green" data-led="1"></div>
+          <span>Verde<br />(20–29 °C)</span>
+        </div>
+        <div class="lim-if-led-wrap">
+          <div class="lim-if-led blue" data-led="2"></div>
+          <span>Blu<br />(&lt; 20 °C)</span>
+        </div>
+      </div>
+      <div class="lim-if-serial">
+        Monitor Seriale: <strong data-role="serial">"Temperatura ideale"</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="lim-if-note" data-role="note" aria-live="polite"></div>
+</div>
+
+<style>
+  .lim-if {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .lim-if-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .lim-if-badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--sl-color-accent);
+  }
+  .lim-if-title {
+    margin: 0.15rem 0 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-if-temp-pill {
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    background: var(--diag-accent-soft);
+    border: 1px solid var(--sl-color-accent);
+    font-size: 1.05rem;
+  }
+  .lim-if-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 0.85rem;
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+  }
+  .lim-if-lbl {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--sl-color-gray-2);
+  }
+  .lim-if-slider {
+    width: 100%;
+    min-height: 36px;
+    accent-color: var(--sl-color-accent);
+  }
+  .lim-if-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .lim-if-btn {
+    min-height: 40px;
+    padding: 0.35rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: transparent;
+    color: var(--sl-color-text);
+    font-weight: 600;
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+  .lim-if-btn:hover {
+    background: var(--diag-accent-soft);
+  }
+  .lim-if-grid {
+    display: grid;
+    grid-template-columns: minmax(280px, 1.35fr) minmax(240px, 1fr);
+    gap: 0.9rem;
+  }
+  .lim-if-branches {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    min-width: 0;
+  }
+  .lim-if-branch {
+    min-width: 0;
+    padding: 0.7rem 0.85rem;
+    border-radius: 10px;
+    border: 2px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    transition: all 0.15s;
+  }
+  .lim-if-branch.active {
+    border-color: #22c55e;
+    background: rgba(34, 197, 94, 0.14);
+  }
+  .lim-if-branch.skipped {
+    opacity: 0.65;
+  }
+  .lim-if-bhead {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+    font-weight: 800;
+  }
+  .lim-if-bbody {
+    margin-top: 0.35rem;
+    font-size: 0.85rem;
+    color: var(--sl-color-gray-2);
+    overflow-wrap: break-word;
+  }
+  .lim-if-tag {
+    flex-shrink: 0;
+    padding: 0.18rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+  }
+  .lim-if-tag.vero {
+    background: rgba(34, 197, 94, 0.22);
+    color: #4ade80;
+    border: 1px solid #22c55e;
+  }
+  :global(:root[data-theme='light']) .lim-if-tag.vero {
+    background: rgba(22, 163, 74, 0.14);
+    color: #166534;
+    border-color: #16a34a;
+  }
+  .lim-if-tag.falso {
+    background: rgba(239, 68, 68, 0.18);
+    color: #f87171;
+    border: 1px solid #ef4444;
+  }
+  :global(:root[data-theme='light']) .lim-if-tag.falso {
+    background: rgba(220, 38, 38, 0.12);
+    color: #b91c1c;
+    border-color: #dc2626;
+  }
+  .lim-if-tag.saltato {
+    background: var(--diag-accent-soft);
+    color: var(--sl-color-gray-2);
+    border: 1px solid var(--diag-border);
+  }
+  .lim-if-leds-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 0.85rem;
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+  }
+  .lim-if-leds-title {
+    font-size: 0.9rem;
+    font-weight: 800;
+    text-align: center;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-if-leds {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .lim-if-led-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.82rem;
+    text-align: center;
+  }
+  .lim-if-led {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 3px solid var(--diag-border);
+    background: #334155;
+    transition: all 0.2s;
+  }
+  .lim-if-led.red.on {
+    background: #ef4444;
+    border-color: #fca5a5;
+    box-shadow: 0 0 22px #ef4444;
+  }
+  .lim-if-led.green.on {
+    background: #22c55e;
+    border-color: #86efac;
+    box-shadow: 0 0 22px #22c55e;
+  }
+  .lim-if-led.blue.on {
+    background: #3b82f6;
+    border-color: #93c5fd;
+    box-shadow: 0 0 22px #3b82f6;
+  }
+  .lim-if-serial {
+    padding: 0.55rem 0.75rem;
+    border-radius: 8px;
+    background: var(--diag-accent-soft);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86rem;
+    text-align: center;
+  }
+  .lim-if-note {
+    padding: 0.7rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+  @media (max-width: 780px) {
+    .lim-if-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+  (() => {
+    const root = document.getElementById(id);
+    if (!root) return;
+
+    const slider = root.querySelector('[data-role="slider"]');
+    const tempVal = root.querySelector('[data-role="temp-val"]');
+    const serialEl = root.querySelector('[data-role="serial"]');
+    const noteEl = root.querySelector('[data-role="note"]');
+    const branches = [0, 1, 2].map((i) => root.querySelector(`[data-branch="${i}"]`));
+    const tags = [0, 1, 2].map((i) => root.querySelector(`[data-tag="${i}"]`));
+    const leds = [0, 1, 2].map((i) => root.querySelector(`[data-led="${i}"]`));
+
+    function setTag(idx, kind, text) {
+      tags[idx].className = 'lim-if-tag ' + kind;
+      tags[idx].textContent = text;
+    }
+
+    function update() {
+      const t = Number(slider.value);
+      tempVal.textContent = String(t);
+
+      branches.forEach((b) => b.classList.remove('active', 'skipped'));
+      leds.forEach((l) => l.classList.remove('on'));
+
+      if (t >= 30) {
+        branches[0].classList.add('active');
+        branches[1].classList.add('skipped');
+        branches[2].classList.add('skipped');
+        setTag(0, 'vero', 'VERO ✓');
+        setTag(1, 'saltato', 'SALTATO');
+        setTag(2, 'saltato', 'SALTATO');
+        leds[0].classList.add('on');
+        serialEl.textContent = '"Molto caldo!"';
+        noteEl.textContent = `Con temp = ${t} °C la prima condizione (temp >= 30) è VERA: Arduino esegue il ramo if e SALTA gli altri rami senza nemmeno controllarli (anche se ${t} >= 20 sarebbe vero!).`;
+      } else if (t >= 20) {
+        branches[1].classList.add('active');
+        branches[2].classList.add('skipped');
+        setTag(0, 'falso', 'FALSO ✗');
+        setTag(1, 'vero', 'VERO ✓');
+        setTag(2, 'saltato', 'SALTATO');
+        leds[1].classList.add('on');
+        serialEl.textContent = '"Temperatura ideale"';
+        noteEl.textContent = `Con temp = ${t} °C la prima condizione è FALSA, quindi Arduino passa all'else if (temp >= 20), che è VERO: accende il LED Verde e salta l'else.`;
+      } else {
+        branches[2].classList.add('active');
+        setTag(0, 'falso', 'FALSO ✗');
+        setTag(1, 'falso', 'FALSO ✗');
+        setTag(2, 'vero', 'ESEGUITO ✓');
+        leds[2].classList.add('on');
+        serialEl.textContent = '"Fa freddo!"';
+        noteEl.textContent = `Con temp = ${t} °C sia il primo if che l'else if sono FALSI: Arduino entra automaticamente nel ramo else finale e accende il LED Blu.`;
+      }
+    }
+
+    slider.addEventListener('input', update);
+    root.querySelectorAll('.lim-if-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        slider.value = btn.dataset.val;
+        update();
+      });
+    });
+
+    update();
+  })();
+</script>

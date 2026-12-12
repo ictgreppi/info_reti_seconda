@@ -1,0 +1,148 @@
+---
+title: "1.1 Fondamenti di Elettricità"
+description: "Introduzione alle grandezze elettriche fondamentali: carica elettrica, tensione, corrente, analogia idraulica e differenza tra corrente continua (DC) e alternata (AC)."
+---
+
+import FlussoCaricheSim from '/src/components/lim/FlussoCaricheSim.astro';
+
+### Introduzione
+
+Ogni dispositivo elettronico che utilizziamo quotidianamente — dallo smartphone alle lampade di casa, fino alle schede a microcontrollore come Arduino — si basa sullo stesso fenomeno fisico: il movimento controllato di cariche elettriche all'interno di materiali conduttori.
+
+Questa prima lezione introduce i mattoni fondamentali di ogni fenomeno elettrico: **carica**, **tensione** e **corrente**. Per rendere intuitivi fenomeni che avvengono su scala atomica, utilizzeremo efficaci analogie pratiche — in particolare l'**analogia idraulica** — e concluderemo distinguendo i due grandi regimi di funzionamento dell'elettricità: la **Corrente Continua (CC/DC)** e la **Corrente Alternata (CA/AC)**.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. La Carica Elettrica: il Movimento degli Elettroni
+
+L'elettricità, nel senso più elementare del termine, è il movimento di cariche elettriche. In un conduttore metallico, come un comune filo di rame, il flusso elettrico è costituito da un movimento ordinato di **elettroni liberi**.
+
+A livello microscopico, ogni atomo è composto da un nucleo centrale contenente protoni (che hanno carica positiva) e neutroni (neutri), circondato da elettroni (che hanno carica negativa). Nei metalli, alcuni degli elettroni più esterni sono definiti "liberi" poiché possono staccarsi facilmente dal proprio atomo e muoversi casualmente in tutte le direzioni. Quando viene applicato un campo elettrico, questi elettroni iniziano a muoversi in modo ordinato, generando di fatto una corrente elettrica.
+
+![Rappresentazione di un elettrone libero e di un atomo in un conduttore](/info_reti_seconda/immagini/Immagine1.jpg)
+*Figura 1: Flusso di elettroni all'interno di un conduttore.*
+
+![Struttura dell'atomo di rame](/info_reti_seconda/immagini/Immagine2.jpg)
+*Figura 2: Atomo di rame con nucleo ed elettrone libero.*
+
+L'unità di misura della carica elettrica è il **Coulomb (C)**. Per comprenderne la grandezza, si consideri che la carica di un singolo elettrone (carica elementare) è piccolissima:
+
+<div class="formula-box">
+  Carica elementare (e) = 1,60 × 10<sup>−19</sup> C
+</div>
+
+Questo significa che per ottenere una carica totale di `1 C` sono necessari circa **6,25 × 10¹⁸ elettroni**.
+
+**Esempio pratico:** La carica può essere paragonata all'acqua contenuta all'interno di un serbatoio, dove la quantità totale di acqua rappresenta esattamente la carica elettrica accumulata.
+
+#### 2. La Tensione (o Differenza di Potenziale): L'Energia che Spinge
+
+La **tensione** è la grandezza che determina e forza il movimento delle cariche elettriche. Viene definita rigorosamente come la quantità di energia potenziale presente tra due punti di un circuito. Una differenza di carica tra due punti genera la "pressione" necessaria per spingere gli elettroni a muoversi.
+
+La tensione si misura in **Volt (V)**, in onore del fisico italiano Alessandro Volta (inventore della prima batteria chimica). Il Volt è definito come la differenza di potenziale tra due punti che impartisce un Joule (`J`) di energia per ogni Coulomb (`C`) di carica che li attraversa:
+
+<div class="formula-box">
+  1 V = 1 J / 1 C
+</div>
+
+![Analogia Idraulica: Tensione come pressione dell'acqua](/info_reti_seconda/immagini/Immagine3.jpg)
+*Figura 3: L'altezza dell'acqua genera la pressione (Tensione).*
+
+**Esempio pratico:** Utilizzando l'analogia idraulica, la tensione è paragonabile alla pressione dell'acqua alla base di un serbatoio o al dislivello tra due serbatoi. Più alta è la pressione, maggiore è l'energia potenziale disponibile, e maggiore sarà il flusso d'acqua una volta aperto il tubo. Senza questa differenza (o "dislivello"), non c'è movimento: l'acqua non scorre se i punti sono allo stesso livello. I generatori (come le pile o gli alimentatori) mantengono questo dislivello fornendo energia al circuito.
+
+#### 3. La Corrente Elettrica: Flusso e Intensità
+
+La **corrente elettrica** è il flusso effettivo di cariche che si muove in un circuito chiuso. Se la tensione è la causa, la corrente è l'effetto. L'intensità di corrente (`I`) misura quantitativamente questo flusso ed è il rapporto tra la quantità di carica (`Q`) e l'intervallo di tempo (`Δt`) in cui fluisce:
+
+<div class="formula-box">
+  I = Q / Δt
+</div>
+
+L'unità di misura della corrente è l'**Ampere (A)**, dove un Ampere equivale al passaggio di un Coulomb al secondo:
+
+<div class="formula-box">
+  1 A = 1 C / 1 s
+</div>
+
+![Analogia Idraulica: Corrente come flusso d'acqua](/info_reti_seconda/immagini/Immagine4.jpg)
+*Figura 4: L'Ampere rappresenta il volume d'acqua in transito nel tubo.*
+
+![Analogia Idraulica: Corrente come flusso d'acqua](/info_reti_seconda/immagini/Immagine5.jpg)
+*Figura 5: Confronto tra diverse intensità di flusso nel conduttore.*
+
+Esiste una distinzione storica importante tra il **moto reale degli elettroni** (che, essendo negativi, scorrono dal polo negativo al polo positivo) e la **corrente convenzionale**, che per ragioni storiche (precedenti alla scoperta dell'elettrone) è stabilita scorrere dal polo positivo al polo negativo. I risultati dell'analisi dei circuiti rimangono identici a prescindere dalla convenzione adottata.
+
+![Flusso convenzionale vs reale](/info_reti_seconda/immagini/Immagine6.jpg)
+*Figura 6: Flusso convenzionale della corrente rispetto al moto reale degli elettroni.*
+
+#### 4. Corrente Continua vs. Alternata: Due Modalità di Flusso
+
+Il flusso di elettroni può comportarsi in due modi differenti nel tempo:
+
+| Caratteristica | Corrente Continua (CC / DC) | Corrente Alternata (CA / AC) |
+| :--- | :--- | :--- |
+| **Andamento nel tempo** | Intensità e polarità costanti nel tempo | Intensità e verso variano sinusoidalmente nel tempo |
+| **Moto degli elettroni** | Unidirezionale (flusso continuo nello stesso verso) | Oscillante avanti e indietro (50 volte al secondo in Europa: 50 Hz) |
+| **Applicazioni tipiche** | Pile, batterie, smartphone, computer, Arduino | Rete elettrica domestica (230 V), elettrodomestici, trasporto su lunga distanza |
+
+1. **Corrente Continua (CC / DC):** L'intensità rimane costante nel tempo. È tipica di pile, batterie, smartphone e computer.
+2. **Corrente Alternata (CA / AC):** L'intensità varia in modo sinusoidale nel tempo, cambiando direzione di moto decine di volte al secondo. Viene usata nella rete domestica e per gli elettrodomestici.
+
+![Grafico CC vs CA](/info_reti_seconda/immagini/Immagine7.jpg)
+*Figura 7: Grafico di tensione nel tempo per la Corrente Continua (CC).*
+
+![Grafico CC vs CA](/info_reti_seconda/immagini/Immagine8.jpg)
+*Figura 8: Grafico di tensione nel tempo per la Corrente Alternata (CA).*
+
+**Esempio storico (La battaglia delle correnti):** Alla fine dell'Ottocento, la corrente alternata sostenuta da **Nikola Tesla** ha prevalso per la distribuzione su larga scala contro la corrente continua di **Thomas Edison**. Il motivo risiede nell'efficienza: la CA può essere facilmente elevata o abbassata di tensione tramite **trasformatori**, permettendo il trasporto dell'energia a lunghe distanze con perdite minime.
+
+<FlussoCaricheSim />
+
+:::tip[Idea chiave]
+La **tensione (V)** è la causa (la "pressione" che spinge), mentre la **corrente (A)** è l'effetto (il flusso effettivo di cariche). Può esistere una tensione senza corrente (come in una pila appoggiata sul tavolo), ma non può esistere corrente senza una tensione che la generi in un percorso chiuso.
+:::
+
+:::caution[Errore tipico in verifica]
+Non confondere mai le unità di misura e i simboli delle grandezze: la **carica** si misura in Coulomb (`C`), la **tensione** in Volt (`V`) e la **corrente** in Ampere (`A`). Un altro errore frequente è pensare che in Corrente Alternata gli elettroni percorrano chilometri lungo i cavi di casa: in realtà oscillano avanti e indietro sul posto!
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Qual è la differenza tra tensione elettrica e intensità di corrente usando l'analogia idraulica?</summary>
+  <p>La <strong>tensione (Volt)</strong> corrisponde alla pressione o al dislivello dell'acqua nel serbatoio (la spinta), mentre la <strong>corrente (Ampere)</strong> corrisponde alla portata, cioè alla quantità d'acqua che scorre nel tubo ogni secondo.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> In un circuito alimentato a pila, gli elettroni fisici si muovono dal polo positivo (+) verso il polo negativo (−).</summary>
+  <p><strong>Falso.</strong> Gli elettroni hanno carica negativa, quindi vengono respinti dal polo negativo (−) e attratti verso il polo positivo (+). Il verso dal positivo al negativo è quello della <strong>corrente convenzionale</strong>.</p>
+</details>
+
+<details>
+  <summary><strong>3. Applicazione:</strong> Un caricabatterie trasferisce una carica totale di 12 C in 4 secondi. Qual è l'intensità media della corrente?</summary>
+  <p>Applicando <code>I = Q / Δt</code> si ottiene <code>I = 12 C / 4 s = 3 A</code>.</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **Carica Elettrica:** È alla base dell'elettricità, si misura in Coulomb (`C`) e rappresenta la quantità di elettroni accumulati (il serbatoio dell'energia).
+*   **Tensione:** Misurata in Volt (`V`), è la "pressione" o il dislivello di potenziale (`1 V = 1 J / 1 C`) che costringe gli elettroni a muoversi nel circuito.
+*   **Corrente Elettrica:** Misurata in Ampere (`A`), è la quantità di carica che attraversa un conduttore nell'unità di tempo (`I = Q / Δt`).
+*   **Verso convenzionale vs reale:** Gli elettroni si muovono da `−` a `+`, mentre per convenzione storica la corrente si disegna da `+` a `−`.
+*   **DC vs AC:** La Corrente Continua (DC) mantiene verso e ampiezza costanti (batterie, elettronica); la Corrente Alternata (AC) varia sinusoidalmente ed è ideale per la distribuzione su lunga distanza tramite trasformatori.
+
+---
+
+### Glossario
+
+*   **Ampere (A):** Unità di misura della corrente elettrica nel Sistema Internazionale. Corrisponde a un flusso di 1 Coulomb al secondo (`1 C/s`).
+*   **Corrente Alternata (CA / AC):** Tipo di corrente la cui intensità e direzione variano in modo sinusoidale e periodico nel tempo.
+*   **Corrente Continua (CC / DC):** Tipo di corrente la cui intensità e direzione rimangono costanti nel tempo.
+*   **Coulomb (C):** Unità di misura della carica elettrica, equivalente alla carica di circa `6,25 × 10¹⁸` elettroni.
+*   **Elettrone libero:** Elettrone situato negli strati più esterni dell'atomo di un metallo, in grado di staccarsi e muoversi generando corrente elettrica.
+*   **Generatore di tensione:** Dispositivo (come una pila o un alimentatore) che mantiene una differenza di potenziale costante tra due poli, fornendo l'energia per muovere le cariche.
+*   **Volt (V):** Unità di misura della tensione (o differenza di potenziale). Un Volt equivale a un Joule di energia per ogni Coulomb di carica (`1 J/C`).

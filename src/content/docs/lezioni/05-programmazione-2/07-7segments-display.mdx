@@ -1,0 +1,212 @@
+---
+title: "4.7 Display a 7 Segmenti"
+description: "Come funziona un display a 7 segmenti, la differenza tra catodo comune e anodo comune, i collegamenti e la programmazione modulare per cifre con Arduino."
+---
+
+import SevenSegmentSim from '/src/components/lim/SevenSegmentSim.astro';
+
+### Introduzione
+
+Quando un progetto non ha bisogno di mostrare frasi complete come su un LCD 16×2, ma deve rendere ben visibile anche a distanza **una singola cifra o un conteggio** — come i numeri eliminacode al supermercato, i tabelloni sportivi, i timer da cucina o i semafori di partenza della Formula 1 — entra in scena il **display a 7 segmenti**.
+
+In questa lezione scopriremo che dietro questo componente si nascondono semplicemente **8 LED ordinati**, analizzeremo la differenza decisiva tra **Catodo Comune** e **Anodo Comune** e impareremo a strutturare il codice in funzioni pulite per ogni cifra.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Cos'è un Display a 7 Segmenti?
+
+Un display a 7 segmenti è un insieme di **8 LED normali** (7 segmenti luminosi + 1 punto decimale) racchiusi in un unico involucro di plastica e disposti a forma di "8" per comporre qualsiasi cifra da `0` a `9`.
+
+Ogni segmento ha una lettera standard universale, dalla **`A`** alla **`G`** in senso orario a partire dall'alto (con `G` al centro), più **`DP`** (*Decimal Point*) per il punto decimale:
+
+```text
+     A
+   -----
+F |     | B
+   --G--
+E |     | C
+   -----
+     D    · DP
+```
+
+Per disegnare una cifra accendiamo solo i segmenti necessari:
+* Per **"1"** → accendiamo `B` e `C`.
+* Per **"3"** → accendiamo `A`, `B`, `G`, `C` e `D`.
+* Per **"8"** → accendiamo tutti i 7 segmenti `A–G`.
+
+#### 2. Catodo Comune vs Anodo Comune
+
+Prima di collegare i fili o scrivere una sola riga di codice, bisogna verificare quale delle **due varianti elettriche** del display stiamo usando. Confonderle significa ottenere un display spento oppure cifre completamente "al contrario"!
+
+La differenza sta nel piedino centrale **`COM`** (Comune), che unisce un terminale di tutti gli 8 LED interni:
+
+| Caratteristica | Catodo Comune (*Common Cathode*) | Anodo Comune (*Common Anode*) |
+| :--- | :--- | :--- |
+| **Collegamento pin `COM`** | A **`GND`** (negativo) con resistenza da `220 Ω` | A **`5V`** (positivo) con resistenza da `220 Ω` |
+| **Accendere un segmento** | `digitalWrite(pinA, HIGH);` (`5V`) | `digitalWrite(pinA, LOW);` (`0V`) |
+| **Spegnere un segmento** | `digitalWrite(pinA, LOW);` (`0V`) | `digitalWrite(pinA, HIGH);` (`5V`) |
+| **Logica di controllo** | Diretta (intuitiva) | **Invertita** (*active-low*) |
+
+```cpp
+// Esempio Catodo Comune (COM -> GND):
+digitalWrite(pinA, HIGH); // Segmento A ACCESO ✅
+digitalWrite(pinA, LOW);  // Segmento A SPENTO
+
+// Esempio Anodo Comune (COM -> 5V):
+digitalWrite(pinA, LOW);  // Segmento A ACCESO ✅
+digitalWrite(pinA, HIGH); // Segmento A SPENTO
+```
+
+:::danger[Prima di scrivere il codice]
+Verifica sempre sul datasheet (o nelle proprietà del componente su Tinkercad) se il display è a **Catodo Comune** o ad **Anodo Comune**. Nelle nostre esercitazioni useremo per comodità e chiarezza il **Catodo Comune**.
+:::
+
+#### 3. Collegamento Hardware (10 Piedini)
+
+Il display standard a 1 cifra ha **10 piedini**: 5 nella fila superiore e 5 in quella inferiore.
+* **Il Comune (`COM`):** è il piedino centrale di entrambe le file (sono collegati internamente, quindi basta usarne uno). Nel Catodo Comune va collegato al **`GND`** tramite una resistenza da `220 Ω` *(oppure, per una luminosità perfettamente uniforme tra la cifra `1` e la cifra `8`, si mette una resistenza da `220 Ω` in serie a ciascun segmento)*.
+* **I Segmenti (`A–G` e `DP`):** gli altri 8 piedini vanno collegati a 7 (o 8, se si usa il punto decimale) **pin digitali** di Arduino, ad esempio i pin dal `2` all'`8`.
+
+#### 4. Simulatore Interattivo Display a 7 Segmenti
+
+Seleziona una cifra da `0` a `9`, clicca direttamente sui singoli segmenti **`A`–`G`** del display e attiva il selettore **Catodo Comune / Anodo Comune** per vedere come si inverte immediatamente ogni singola istruzione `digitalWrite()`!
+
+<SevenSegmentSim />
+
+#### 5. Programmazione Modulare con Funzioni per Cifra
+
+Definiamo i 7 pin con `#define` e li impostiamo come `OUTPUT` nel `setup()`:
+
+```cpp
+#define PIN_A  2
+#define PIN_B  3
+#define PIN_C  4
+#define PIN_D  5
+#define PIN_E  6
+#define PIN_F  7
+#define PIN_G  8
+
+void setup() {
+  pinMode(PIN_A, OUTPUT);
+  pinMode(PIN_B, OUTPUT);
+  pinMode(PIN_C, OUTPUT);
+  pinMode(PIN_D, OUTPUT);
+  pinMode(PIN_E, OUTPUT);
+  pinMode(PIN_F, OUTPUT);
+  pinMode(PIN_G, OUTPUT);
+}
+```
+
+Scrivere sette `digitalWrite()` ogni volta che vogliamo mostrare un numero rende subito il `loop()` illeggibile. La soluzione elegante è creare una funzione `spegniTutto()` e **una funzione dedicata per ogni cifra**:
+
+```cpp
+void spegniTutto() {
+  digitalWrite(PIN_A, LOW);
+  digitalWrite(PIN_B, LOW);
+  digitalWrite(PIN_C, LOW);
+  digitalWrite(PIN_D, LOW);
+  digitalWrite(PIN_E, LOW);
+  digitalWrite(PIN_F, LOW);
+  digitalWrite(PIN_G, LOW);
+}
+
+void scriviZero() {
+  spegniTutto();
+  digitalWrite(PIN_A, HIGH);
+  digitalWrite(PIN_B, HIGH);
+  digitalWrite(PIN_C, HIGH);
+  digitalWrite(PIN_D, HIGH);
+  digitalWrite(PIN_E, HIGH);
+  digitalWrite(PIN_F, HIGH);
+}
+
+void scriviUno() {
+  spegniTutto();
+  digitalWrite(PIN_B, HIGH);
+  digitalWrite(PIN_C, HIGH);
+}
+
+void scriviDue() {
+  spegniTutto();
+  digitalWrite(PIN_A, HIGH);
+  digitalWrite(PIN_B, HIGH);
+  digitalWrite(PIN_G, HIGH);
+  digitalWrite(PIN_E, HIGH);
+  digitalWrite(PIN_D, HIGH);
+}
+
+void scriviTre() {
+  spegniTutto();
+  digitalWrite(PIN_A, HIGH);
+  digitalWrite(PIN_B, HIGH);
+  digitalWrite(PIN_G, HIGH);
+  digitalWrite(PIN_C, HIGH);
+  digitalWrite(PIN_D, HIGH);
+}
+```
+
+Chiamare `spegniTutto()` all'inizio di ogni funzione garantisce che nessun segmento della cifra precedente rimanga erroneamente acceso. Il `loop()` risultante diventa così pulitissimo:
+
+```cpp
+void loop() {
+  scriviZero();
+  delay(1000);
+  scriviUno();
+  delay(1000);
+  scriviDue();
+  delay(1000);
+  scriviTre();
+  delay(1000);
+}
+```
+
+:::tip[Idea chiave]
+Un display a 7 segmenti non è un componente "magico": sono semplicemente 7 LED controllati come normali uscite digitali, la cui logica (`HIGH` o `LOW` per accendere) dipende solo dal tipo di collegamento comune (Catodo o Anodo Comune).
+:::
+
+:::caution[Errore tipico in verifica]
+Dimenticare di spegnere i segmenti della cifra precedente (omettendo `spegniTutto()` o i relativi `LOW`): se passi dal numero `8` al numero `1` accendendo solo `B` e `C`, sullo schermo continuerà a comparire `8` perché tutti gli altri segmenti erano rimasti `HIGH`!
+:::
+
+:::tip[Collegamento con il Laboratorio]
+Usa il display a 7 segmenti e `millis()` per costruire un vero semaforo cronometrato nel progetto [F1 Reaction Test](/info_reti_seconda/progetti/arduino/04-f1-reaction-test/).
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Quali segmenti devono essere accesi per formare la cifra <code>4</code> su un display a 7 segmenti?</summary>
+  <p>I segmenti <strong>F, G, B e C</strong> (mentre A, D ed E restano spenti).</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Su un display ad <strong>Anodo Comune</strong>, scrivere <code>digitalWrite(PIN_A, HIGH);</code> accende il segmento A.</summary>
+  <p><strong>Falso.</strong> Nell'Anodo Comune il pin COM è già collegato a <code>5V</code>: portando anche <code>PIN_A</code> a <code>HIGH</code> (5V) non c'è differenza di potenziale e il LED rimane <strong>spento</strong>. Per accenderlo serve <code>LOW</code>.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Uno studente visualizza prima <code>scriviZero()</code> e subito dopo <code>scriviUno()</code>, ma dimentica di chiamare <code>spegniTutto()</code> dentro <code>scriviUno()</code>. Cosa vedrà sul display?</summary>
+  <p>Continuerà a vedere lo <strong><code>0</code></strong>! I segmenti <code>A, D, E, F</code> rimangono accesi dalla chiamata precedente, e <code>scriviUno()</code> si limita a ribadire <code>HIGH</code> su <code>B</code> e <code>C</code>.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Architettura interna:** 7 LED a forma di barretta (`A–G`) + punto decimale (`DP`) con un terminale condiviso (`COM`).
+* **Catodo Comune:** `COM` collegato a `GND`; un segmento si accende con `HIGH`.
+* **Anodo Comune:** `COM` collegato a `5V`; logica invertita, un segmento si accende con `LOW`.
+* **Protezione elettrica:** È sempre necessaria una resistenza (es. `220 Ω`) per limitare la corrente nei LED dei segmenti.
+* **Modularità:** Creare `spegniTutto()` e una funzione per cifra (o una tabella in matrice, come vedremo nella prossima lezione!) rende il codice ordinato e privo di residui visivi.
+
+---
+
+### Glossario
+
+* **Active-low (logica invertita):** Modalità di pilotaggio in cui un componente si attiva con il livello logico `LOW` (`0V`), tipica dei display ad Anodo Comune.
+* **Anodo Comune (CA):** Display a 7 segmenti in cui tutti gli anodi (`+`) dei LED sono uniti sul pin `COM`, da collegare a `5V`.
+* **Catodo Comune (CC):** Display a 7 segmenti in cui tutti i catodi (`-`) dei LED sono uniti sul pin `COM`, da collegare a `GND`.
+* **DP (Decimal Point):** L'ottavo LED del display, situato in basso a destra per visualizzare la virgola decimale.
+* **Segmento (`A–G`):** Ciascuno dei sette LED rettangolari la cui combinazione acceso/spento compone le cifre decimali.

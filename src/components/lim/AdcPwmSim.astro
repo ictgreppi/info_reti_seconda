@@ -1,0 +1,440 @@
+---
+const id = 'lim-adcpwm-' + Math.random().toString(36).slice(2, 8);
+---
+
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="adc-header">
+    <span class="adc-badge">Simulatore Interattivo LIM</span>
+    <h4 class="adc-title">Catena Completa: <code>analogRead()</code> → Monitor Seriale → <code>analogWrite()</code> (PWM)</h4>
+    <p class="adc-sub">Muovi lo slider della tensione/luce su <code>A0</code> per vedere in diretta la conversione a 10 bit, l'output seriale, la divisione per 4 e il segnale PWM sul LED.</p>
+  </div>
+
+  <!-- Controllo Tensione + Preset Duty Cycle -->
+  <div class="adc-control-bar">
+    <label class="adc-slider-wrap">
+      <div class="adc-slider-top">
+        <span>Tensione ingresso su <code>A0</code> (es. Fotoresistenza / Potenziometro)</span>
+        <strong class="adc-volt-read" data-out="volt">2.50 V</strong>
+      </div>
+      <input type="range" min="0" max="5" step="0.05" value="2.5" data-input="volt" />
+    </label>
+
+    <div class="adc-presets" role="group" aria-label="Valori rapidi Duty Cycle">
+      <button type="button" class="adc-preset-btn" data-volt="0">0% (0 V)</button>
+      <button type="button" class="adc-preset-btn" data-volt="1.25">25% (1.25 V)</button>
+      <button type="button" class="adc-preset-btn is-active" data-volt="2.5">50% (2.50 V)</button>
+      <button type="button" class="adc-preset-btn" data-volt="3.75">75% (3.75 V)</button>
+      <button type="button" class="adc-preset-btn" data-volt="5">100% (5.00 V)</button>
+    </div>
+  </div>
+
+  <!-- Catena 3 stadi numerici -->
+  <div class="adc-chain">
+    <div class="adc-stage">
+      <span class="adc-stage-tag">1. Ingresso ADC (10 bit)</span>
+      <code class="adc-stage-fn">val = analogRead(A0)</code>
+      <strong class="adc-stage-big" data-out="adc">512</strong>
+      <span class="adc-stage-note">Intervallo: 0 – 1023</span>
+    </div>
+
+    <div class="adc-stage adc-serial">
+      <span class="adc-stage-tag">2. Monitor Seriale (9600 baud)</span>
+      <div class="serial-console" data-out="serial" aria-live="polite"></div>
+    </div>
+
+    <div class="adc-stage">
+      <span class="adc-stage-tag">3. Uscita PWM (8 bit)</span>
+      <code class="adc-stage-fn">analogWrite(9, val / 4)</code>
+      <strong class="adc-stage-big" data-out="pwm">128</strong>
+      <span class="adc-stage-note">Duty Cycle: <strong data-out="duty">50%</strong> (0 – 255)</span>
+    </div>
+  </div>
+
+  <!-- Grafico Onda PWM + LED -->
+  <div class="adc-visual-grid">
+    <div class="adc-wave-card">
+      <div class="adc-wave-head">
+        <span>Segnale PWM sul Pin <code>~9</code></span>
+        <span class="adc-avg-pill">Tensione media percepita: <strong data-out="vavg">2.50 V</strong></span>
+      </div>
+      <svg viewBox="0 0 600 182" class="adc-wave-svg" role="img" aria-label="Forma d'onda PWM con duty cycle variabile">
+        <!-- Griglia di sfondo -->
+        <line x1="48" y1="34" x2="474" y2="34" stroke="currentColor" stroke-opacity="0.18" stroke-dasharray="4 4" />
+        <line x1="48" y1="134" x2="474" y2="134" stroke="currentColor" stroke-opacity="0.28" />
+        <line x1="48" y1="22" x2="48" y2="144" stroke="currentColor" stroke-opacity="0.35" />
+
+        <!-- Separatori periodi (3 cicli da 140px ciascuno) -->
+        <line x1="188" y1="24" x2="188" y2="140" stroke="currentColor" stroke-opacity="0.14" stroke-dasharray="3 3" />
+        <line x1="328" y1="24" x2="328" y2="140" stroke="currentColor" stroke-opacity="0.14" stroke-dasharray="3 3" />
+        <line x1="468" y1="24" x2="468" y2="140" stroke="currentColor" stroke-opacity="0.14" stroke-dasharray="3 3" />
+
+        <!-- Etichette assi -->
+        <text x="40" y="38" text-anchor="end" font-family="monospace" font-size="11" font-weight="800" fill="var(--pwm-5v)">5 V</text>
+        <text x="40" y="138" text-anchor="end" font-family="monospace" font-size="11" font-weight="700" fill="currentColor" opacity="0.8">0 V</text>
+        <text x="118" y="162" text-anchor="middle" font-family="monospace" font-size="10.5" fill="currentColor" opacity="0.78">Periodo 1</text>
+        <text x="258" y="162" text-anchor="middle" font-family="monospace" font-size="10.5" fill="currentColor" opacity="0.78">Periodo 2</text>
+        <text x="398" y="162" text-anchor="middle" font-family="monospace" font-size="10.5" fill="currentColor" opacity="0.78">Periodo 3</text>
+
+        <!-- Aree ombreggiate impulsi HIGH -->
+        <g data-el="pwm-fills" fill="var(--pwm-fill)"></g>
+
+        <!-- Linea tensione media simulata -->
+        <line data-el="avg-line" x1="48" y1="84" x2="476" y2="84" stroke="var(--pwm-avg)" stroke-width="2.2" stroke-dasharray="7 5" />
+
+        <!-- Traccia onda quadra PWM -->
+        <path data-el="pwm-path" d="" fill="none" stroke="var(--pwm-wave)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+
+        <!-- Pillola V media nella zona dedicata a destra (zero sovrapposizioni con onda o griglia) -->
+        <g data-el="avg-badge" transform="translate(478, 73)">
+          <rect x="0" y="0" width="106" height="22" rx="6" fill="#08141f" stroke="#f59e0b" stroke-width="1.5" />
+          <text data-el="avg-label" x="53" y="14.5" text-anchor="middle" font-family="monospace" font-size="10" font-weight="800" fill="#fde047">V med 2.50 V</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="adc-led-card">
+      <span class="adc-stage-tag">Luminosità LED</span>
+      <svg viewBox="0 0 150 150" class="adc-led-svg" role="img" aria-label="LED con luminosità controllata in PWM">
+        <defs>
+          <radialGradient id={`${id}-pwm-glow`} cx="50%" cy="46%" r="50%">
+            <stop offset="0%" stop-color="#fef08a" stop-opacity="0.98" />
+            <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.58" />
+            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <circle data-el="led-glow" cx="75" cy="72" r="58" fill={`url(#${id}-pwm-glow)`} opacity="0.5" />
+        <!-- Piedini -->
+        <line x1="62" y1="98" x2="62" y2="136" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" />
+        <line x1="88" y1="98" x2="88" y2="128" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" />
+        <!-- Cupola LED -->
+        <path data-el="led-dome" d="M 52 94 V 66 A 23 23 0 0 1 98 66 V 94 Z" fill="#f59e0b" stroke="#b45309" stroke-width="2.5" />
+        <rect x="47" y="92" width="56" height="8" rx="3" fill="#d97706" stroke="#92400e" stroke-width="1.5" />
+      </svg>
+      <strong class="adc-led-pct" data-out="led-pct">50% intensità</strong>
+    </div>
+  </div>
+</div>
+
+<style>
+  .adc-header {
+    margin-bottom: 0.9rem;
+  }
+  .adc-badge {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: var(--diag-accent-soft);
+    color: var(--sl-color-accent);
+    margin-bottom: 0.3rem;
+  }
+  .adc-title {
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--sl-color-accent-high);
+  }
+  .adc-sub {
+    margin: 0.25rem 0 0;
+    font-size: 0.9rem;
+    color: var(--sl-color-gray-2);
+  }
+  .adc-control-bar {
+    padding: 0.8rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-accent-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin-bottom: 0.9rem;
+  }
+  .adc-slider-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.88rem;
+  }
+  .adc-slider-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .adc-volt-read {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.05rem;
+    color: var(--sl-color-accent-high);
+  }
+  .adc-slider-wrap input[type='range'] {
+    width: 100%;
+    min-height: 28px;
+    accent-color: var(--sl-color-accent);
+    cursor: pointer;
+  }
+  .adc-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .adc-preset-btn {
+    min-height: 40px;
+    padding: 0.4rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    color: var(--sl-color-text);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .adc-preset-btn.is-active {
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+    border-color: var(--sl-color-accent);
+  }
+  .adc-chain {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+  .adc-stage {
+    padding: 0.8rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .adc-stage-tag {
+    font-size: 0.73rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--sl-color-accent);
+  }
+  .adc-stage-fn {
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-2);
+  }
+  .adc-stage-big {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.75rem;
+    line-height: 1.15;
+    color: var(--sl-color-accent-high);
+  }
+  .adc-stage-note {
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-2);
+  }
+  .serial-console {
+    margin-top: 0.2rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    line-height: 1.48;
+    background: #08141f;
+    color: #86efac;
+    border-radius: 7px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    padding: 0.5rem 0.65rem;
+    min-height: 74px;
+    white-space: pre-line;
+    overflow-x: auto;
+  }
+  .adc-visual-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2.2fr) minmax(170px, 0.8fr);
+    gap: 0.85rem;
+    align-items: stretch;
+  }
+  @media (max-width: 860px) {
+    .adc-visual-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .adc-wave-card,
+  .adc-led-card {
+    padding: 0.85rem;
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+  }
+  .adc-wave-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    font-size: 0.86rem;
+    font-weight: 700;
+    margin-bottom: 0.45rem;
+  }
+  .adc-avg-pill {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #fbbf24;
+  }
+  :global(:root[data-theme='light']) .adc-avg-pill {
+    color: #b45309;
+  }
+  .adc-wave-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    color: var(--sl-color-text);
+    --pwm-5v: #f87171;
+    --pwm-wave: #38bdf8;
+    --pwm-avg: #fbbf24;
+    --pwm-fill: rgba(56, 189, 248, 0.24);
+  }
+  :global(:root[data-theme='light']) .adc-wave-svg {
+    --pwm-5v: #dc2626;
+    --pwm-wave: #0284c7;
+    --pwm-avg: #b45309;
+    --pwm-fill: rgba(2, 132, 199, 0.18);
+  }
+  .adc-led-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    text-align: center;
+  }
+  .adc-led-svg {
+    width: 130px;
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+  .adc-led-pct {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9rem;
+    color: var(--sl-color-accent-high);
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+  (() => {
+    const root = document.getElementById(id);
+    if (!root) return;
+
+    const slider = root.querySelector('[data-input="volt"]');
+    const presetBtns = Array.from(root.querySelectorAll('.adc-preset-btn'));
+    const outVolt = root.querySelector('[data-out="volt"]');
+    const outAdc = root.querySelector('[data-out="adc"]');
+    const outPwm = root.querySelector('[data-out="pwm"]');
+    const outDuty = root.querySelector('[data-out="duty"]');
+    const outVavg = root.querySelector('[data-out="vavg"]');
+    const outLedPct = root.querySelector('[data-out="led-pct"]');
+    const outSerial = root.querySelector('[data-out="serial"]');
+    const pwmPath = root.querySelector('[data-el="pwm-path"]');
+    const pwmFills = root.querySelector('[data-el="pwm-fills"]');
+    const avgLine = root.querySelector('[data-el="avg-line"]');
+    const avgBadge = root.querySelector('[data-el="avg-badge"]');
+    const avgLabel = root.querySelector('[data-el="avg-label"]');
+    const ledGlow = root.querySelector('[data-el="led-glow"]');
+    const ledDome = root.querySelector('[data-el="led-dome"]');
+
+    const serialLines = ['> Serial.begin(9600) OK'];
+
+    function render(volts, logToSerial) {
+      const v = Math.max(0, Math.min(5, Number(volts)));
+      const adc = Math.round((v / 5) * 1023);
+      const pwm = Math.floor(adc / 4);
+      const dutyRatio = pwm / 255;
+      const dutyPct = Math.round(dutyRatio * 100);
+      const vAvg = (dutyRatio * 5).toFixed(2);
+
+      if (outVolt) outVolt.textContent = `${v.toFixed(2)} V`;
+      if (outAdc) outAdc.textContent = String(adc);
+      if (outPwm) outPwm.textContent = String(pwm);
+      if (outDuty) outDuty.textContent = `${dutyPct}%`;
+      if (outVavg) outVavg.textContent = `${vAvg} V`;
+      if (outLedPct) outLedPct.textContent = `${dutyPct}% intensità`;
+
+      if (logToSerial) {
+        serialLines.push(`> val = ${adc}  (PWM: ${pwm})`);
+        if (serialLines.length > 4) serialLines.shift();
+      }
+      if (outSerial) outSerial.textContent = serialLines.join('\n');
+
+      // Aggiorna preset attivi
+      presetBtns.forEach((btn) => {
+        const diff = Math.abs(Number(btn.dataset.volt) - v);
+        btn.classList.toggle('is-active', diff < 0.03);
+      });
+
+      // Disegna 3 periodi PWM: x0=48, periodo=140, yHigh=34, yLow=134
+      const x0 = 48;
+      const period = 140;
+      const yHigh = 34;
+      const yLow = 134;
+      const highW = dutyRatio * period;
+
+      let d = '';
+      let fillsHtml = '';
+
+      if (pwm === 0) {
+        d = `M ${x0} ${yLow} H ${x0 + period * 3}`;
+      } else if (pwm === 255) {
+        d = `M ${x0} ${yHigh} H ${x0 + period * 3}`;
+        fillsHtml = `<rect x="${x0}" y="${yHigh}" width="${period * 3}" height="${yLow - yHigh}" />`;
+      } else {
+        for (let i = 0; i < 3; i++) {
+          const sx = x0 + i * period;
+          const exHigh = sx + highW;
+          const exEnd = sx + period;
+          if (i === 0) d += `M ${sx} ${yLow} L ${sx} ${yHigh} H ${exHigh.toFixed(1)} V ${yLow} H ${exEnd}`;
+          else d += ` V ${yHigh} H ${exHigh.toFixed(1)} V ${yLow} H ${exEnd}`;
+          fillsHtml += `<rect x="${sx}" y="${yHigh}" width="${highW.toFixed(1)}" height="${yLow - yHigh}" />`;
+        }
+      }
+
+      if (pwmPath) pwmPath.setAttribute('d', d);
+      if (pwmFills) pwmFills.innerHTML = fillsHtml;
+
+      const avgY = yLow - dutyRatio * (yLow - yHigh);
+      if (avgLine) {
+        avgLine.setAttribute('y1', avgY.toFixed(1));
+        avgLine.setAttribute('y2', avgY.toFixed(1));
+      }
+      if (avgBadge) {
+        const badgeY = Math.max(16, Math.min(138, avgY - 11));
+        avgBadge.setAttribute('transform', `translate(478, ${badgeY.toFixed(1)})`);
+      }
+      if (avgLabel) {
+        avgLabel.textContent = `V med ${vAvg} V`;
+      }
+
+      // LED luminosità
+      if (ledGlow) ledGlow.setAttribute('opacity', (dutyRatio * 0.95).toFixed(2));
+      if (ledDome) {
+        // Interpola colore spento (#78350f) -> acceso (#fde047)
+        const r = Math.round(120 + dutyRatio * (253 - 120));
+        const g = Math.round(53 + dutyRatio * (224 - 53));
+        const b = Math.round(15 + dutyRatio * (71 - 15));
+        ledDome.setAttribute('fill', `rgb(${r}, ${g}, ${b})`);
+      }
+    }
+
+    if (slider) {
+      slider.addEventListener('input', () => render(slider.value, true));
+    }
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const v = Number(btn.dataset.volt);
+        if (slider) slider.value = String(v);
+        render(v, true);
+      });
+    });
+
+    render(2.5, true);
+  })();
+</script>

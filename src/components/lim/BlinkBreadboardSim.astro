@@ -1,0 +1,552 @@
+---
+const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
+---
+
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="blink-header">
+    <div>
+      <span class="blink-badge">Simulatore Interattivo LIM</span>
+      <h4 class="blink-title">Blink in Diretta + Breadboard a Raggi X</h4>
+    </div>
+    <div class="blink-actions">
+      <button type="button" class="blink-btn blink-btn-primary" data-action="toggle-play">Pausa</button>
+      <button type="button" class="blink-btn" data-action="step">Passo-Passo</button>
+      <button type="button" class="blink-btn" data-action="toggle-rails" aria-pressed="false">Mostra piste interne</button>
+    </div>
+  </div>
+
+  <div class="blink-sliders">
+    <label class="blink-slider-box">
+      <span class="blink-slider-top">
+        <span>Durata LED Acceso (<code>HIGH</code>)</span>
+        <strong data-out="on-ms">1000 ms</strong>
+      </span>
+      <input type="range" min="200" max="2000" step="100" value="1000" data-input="on-ms" />
+    </label>
+
+    <label class="blink-slider-box">
+      <span class="blink-slider-top">
+        <span>Durata LED Spento (<code>LOW</code>)</span>
+        <strong data-out="off-ms">1000 ms</strong>
+      </span>
+      <input type="range" min="200" max="2000" step="100" value="1000" data-input="off-ms" />
+    </label>
+  </div>
+
+  <div class="blink-grid">
+    <!-- Codice sincronizzato -->
+    <div class="blink-code-panel">
+      <div class="blink-panel-bar">
+        <span>Sketch <code>loop()</code> sincronizzato</span>
+        <span class="blink-state-pill" data-out="pin-pill">Pin 13: HIGH (5 V)</span>
+      </div>
+
+      <div class="blink-code" role="region" aria-label="Codice loop sincronizzato">
+        <div class="code-static">void loop() &#123;</div>
+        <div class="code-line is-active" data-step="0">
+          <span class="line-arrow">▶</span>
+          <code>  digitalWrite(13, HIGH);</code>
+          <span class="line-note">// 5 V sul pin</span>
+        </div>
+        <div class="code-line" data-step="1">
+          <span class="line-arrow">▶</span>
+          <code>  delay(<span data-code="on">1000</span>);</code>
+          <span class="line-note">// attende acceso</span>
+        </div>
+        <div class="code-line" data-step="2">
+          <span class="line-arrow">▶</span>
+          <code>  digitalWrite(13, LOW);</code>
+          <span class="line-note">// 0 V sul pin</span>
+        </div>
+        <div class="code-line" data-step="3">
+          <span class="line-arrow">▶</span>
+          <code>  delay(<span data-code="off">1000</span>);</code>
+          <span class="line-note">// attende spento</span>
+        </div>
+        <div class="code-static">&#125;</div>
+      </div>
+
+      <div class="blink-explain" data-out="explain">
+        Arduino porta il Pin 13 a 5 V (HIGH): la corrente attraversa il resistore da 220 Ω e accende il LED.
+      </div>
+    </div>
+
+    <!-- Breadboard + Circuito SVG -->
+    <div class="blink-board-panel">
+      <svg viewBox="0 0 560 356" class="blink-svg" role="img" aria-label="Mini breadboard con LED e resistore da 220 ohm collegati ad Arduino">
+        <defs>
+          <radialGradient id={`${id}-led-glow`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ff6b6b" stop-opacity="0.95" />
+            <stop offset="45%" stop-color="#ef4444" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#ef4444" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+
+        <!-- Blocco Arduino a sinistra -->
+        <rect x="16" y="54" width="110" height="242" rx="10" fill="#0d6e7d" stroke="#084c57" stroke-width="2.5" />
+        <text x="71" y="86" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#ffffff">ARDUINO</text>
+        <text x="71" y="104" text-anchor="middle" font-family="monospace" font-size="10" fill="#bae6fd">UNO</text>
+
+        <!-- Pin 13 e GND su Arduino -->
+        <rect x="70" y="140" width="48" height="26" rx="4" fill="#111827" stroke="#38bdf8" stroke-width="1.5" />
+        <text x="94" y="157" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#f8fafc">D13</text>
+
+        <rect x="70" y="232" width="48" height="26" rx="4" fill="#111827" stroke="#94a3b8" stroke-width="1.5" />
+        <text x="94" y="249" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#f8fafc">GND</text>
+
+        <!-- Mini Breadboard -->
+        <rect x="160" y="44" width="382" height="268" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2.5" />
+
+        <!-- Linee rosse/blu di serigrafia alimentazione -->
+        <line x1="180" y1="60" x2="522" y2="60" stroke="#ef4444" stroke-width="2" />
+        <line x1="180" y1="82" x2="522" y2="82" stroke="#3b82f6" stroke-width="2" />
+        <text x="171" y="64" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#dc2626">+</text>
+        <text x="171" y="86" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#2563eb">-</text>
+
+        <line x1="180" y1="272" x2="522" y2="272" stroke="#ef4444" stroke-width="2" />
+        <line x1="180" y1="296" x2="522" y2="296" stroke="#3b82f6" stroke-width="2" />
+        <text x="171" y="276" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#dc2626">+</text>
+        <text x="171" y="300" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#2563eb">-</text>
+
+        <!-- Canale centrale breadboard (più ampio per ospitare etichetta corrente senza sovrapposizioni) -->
+        <rect x="164" y="166" width="374" height="24" rx="4" fill="#cbd5e1" />
+
+        <!-- PISTE INTERNE (visibili con toggle) -->
+        <g class="internal-rails" data-el="rails">
+          <!-- Orizzontali alimentazione -->
+          <rect x="188" y="64" width="326" height="14" rx="5" fill="rgba(239, 68, 68, 0.28)" stroke="#dc2626" stroke-width="1.5" />
+          <rect x="188" y="277" width="326" height="14" rx="5" fill="rgba(59, 130, 246, 0.30)" stroke="#2563eb" stroke-width="1.5" />
+          <!-- Colonne verticali superiori -->
+          <g fill="rgba(16, 185, 129, 0.28)" stroke="#059669" stroke-width="1.2">
+            <rect x="196" y="98" width="14" height="62" rx="4" />
+            <rect x="230" y="98" width="14" height="62" rx="4" />
+            <rect x="264" y="98" width="14" height="62" rx="4" />
+            <rect x="298" y="98" width="14" height="62" rx="4" />
+            <rect x="332" y="98" width="14" height="62" rx="4" />
+            <rect x="366" y="98" width="14" height="62" rx="4" />
+            <rect x="400" y="98" width="14" height="62" rx="4" />
+            <rect x="434" y="98" width="14" height="62" rx="4" />
+            <rect x="468" y="98" width="14" height="62" rx="4" />
+            <rect x="502" y="98" width="14" height="62" rx="4" />
+          </g>
+          <!-- Colonne verticali inferiori -->
+          <g fill="rgba(245, 158, 11, 0.25)" stroke="#d97706" stroke-width="1.2">
+            <rect x="196" y="196" width="14" height="62" rx="4" />
+            <rect x="230" y="196" width="14" height="62" rx="4" />
+            <rect x="264" y="196" width="14" height="62" rx="4" />
+            <rect x="298" y="196" width="14" height="62" rx="4" />
+            <rect x="332" y="196" width="14" height="62" rx="4" />
+            <rect x="366" y="196" width="14" height="62" rx="4" />
+            <rect x="400" y="196" width="14" height="62" rx="4" />
+            <rect x="434" y="196" width="14" height="62" rx="4" />
+            <rect x="468" y="196" width="14" height="62" rx="4" />
+            <rect x="502" y="196" width="14" height="62" rx="4" />
+          </g>
+          <rect x="150" y="14" width="394" height="22" rx="11" fill="#08141f" stroke="#10b981" stroke-width="1.4" />
+          <text x="347" y="29" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#6ee7b7">Piste interne: orizzontali su +/- · colonne verticali al centro</text>
+        </g>
+
+        <!-- Fori della breadboard -->
+        <g fill="#475569">
+          <!-- Fila alimentazione superiore -->
+          <circle cx="203" cy="71" r="2.8" /><circle cx="237" cy="71" r="2.8" /><circle cx="271" cy="71" r="2.8" /><circle cx="305" cy="71" r="2.8" /><circle cx="339" cy="71" r="2.8" />
+          <circle cx="373" cy="71" r="2.8" /><circle cx="407" cy="71" r="2.8" /><circle cx="441" cy="71" r="2.8" /><circle cx="475" cy="71" r="2.8" /><circle cx="509" cy="71" r="2.8" />
+
+          <!-- Matrice superiore -->
+          <circle cx="203" cy="108" r="2.8" /><circle cx="203" cy="129" r="2.8" /><circle cx="203" cy="150" r="2.8" />
+          <circle cx="237" cy="108" r="2.8" /><circle cx="237" cy="129" r="2.8" /><circle cx="237" cy="150" r="2.8" />
+          <circle cx="271" cy="108" r="2.8" /><circle cx="271" cy="129" r="2.8" /><circle cx="271" cy="150" r="2.8" />
+          <circle cx="305" cy="108" r="2.8" /><circle cx="305" cy="129" r="2.8" /><circle cx="305" cy="150" r="2.8" />
+          <circle cx="339" cy="108" r="2.8" /><circle cx="339" cy="129" r="2.8" /><circle cx="339" cy="150" r="2.8" />
+          <circle cx="373" cy="108" r="2.8" /><circle cx="373" cy="129" r="2.8" /><circle cx="373" cy="150" r="2.8" />
+          <circle cx="407" cy="108" r="2.8" /><circle cx="407" cy="129" r="2.8" /><circle cx="407" cy="150" r="2.8" />
+          <circle cx="441" cy="108" r="2.8" /><circle cx="441" cy="129" r="2.8" /><circle cx="441" cy="150" r="2.8" />
+          <circle cx="475" cy="108" r="2.8" /><circle cx="475" cy="129" r="2.8" /><circle cx="475" cy="150" r="2.8" />
+          <circle cx="509" cy="108" r="2.8" /><circle cx="509" cy="129" r="2.8" /><circle cx="509" cy="150" r="2.8" />
+
+          <!-- Matrice inferiore -->
+          <circle cx="203" cy="206" r="2.8" /><circle cx="203" cy="227" r="2.8" /><circle cx="203" cy="248" r="2.8" />
+          <circle cx="237" cy="206" r="2.8" /><circle cx="237" cy="227" r="2.8" /><circle cx="237" cy="248" r="2.8" />
+          <circle cx="271" cy="206" r="2.8" /><circle cx="271" cy="227" r="2.8" /><circle cx="271" cy="248" r="2.8" />
+          <circle cx="305" cy="206" r="2.8" /><circle cx="305" cy="227" r="2.8" /><circle cx="305" cy="248" r="2.8" />
+          <circle cx="339" cy="206" r="2.8" /><circle cx="339" cy="227" r="2.8" /><circle cx="339" cy="248" r="2.8" />
+          <circle cx="373" cy="206" r="2.8" /><circle cx="373" cy="227" r="2.8" /><circle cx="373" cy="248" r="2.8" />
+          <circle cx="407" cy="206" r="2.8" /><circle cx="407" cy="227" r="2.8" /><circle cx="407" cy="248" r="2.8" />
+          <circle cx="441" cy="206" r="2.8" /><circle cx="441" cy="227" r="2.8" /><circle cx="441" cy="248" r="2.8" />
+          <circle cx="475" cy="206" r="2.8" /><circle cx="475" cy="227" r="2.8" /><circle cx="475" cy="248" r="2.8" />
+          <circle cx="509" cy="206" r="2.8" /><circle cx="509" cy="227" r="2.8" /><circle cx="509" cy="248" r="2.8" />
+
+          <!-- Fila alimentazione inferiore (-) -->
+          <circle cx="203" cy="284" r="2.8" /><circle cx="237" cy="284" r="2.8" /><circle cx="271" cy="284" r="2.8" /><circle cx="305" cy="284" r="2.8" /><circle cx="339" cy="284" r="2.8" />
+          <circle cx="373" cy="284" r="2.8" /><circle cx="407" cy="284" r="2.8" /><circle cx="441" cy="284" r="2.8" /><circle cx="475" cy="284" r="2.8" /><circle cx="509" cy="284" r="2.8" />
+        </g>
+
+        <!-- Filo D13 -> Colonna 2 (x=237, y=150) -->
+        <path d="M 118 153 H 237 V 150" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+
+        <!-- Resistore 220 Ohm tra colonna 2 (x=237, y=129) e colonna 5 (x=339, y=129) -->
+        <line x1="237" y1="129" x2="262" y2="129" stroke="#64748b" stroke-width="3" />
+        <line x1="314" y1="129" x2="339" y2="129" stroke="#64748b" stroke-width="3" />
+        <rect x="262" y="119" width="52" height="20" rx="6" fill="#fde68a" stroke="#92400e" stroke-width="1.8" />
+        <!-- Bande 220 Ohm: Rosso Rosso Marrone Oro -->
+        <rect x="270" y="120" width="5" height="18" fill="#dc2626" />
+        <rect x="280" y="120" width="5" height="18" fill="#dc2626" />
+        <rect x="290" y="120" width="5" height="18" fill="#78350f" />
+        <rect x="303" y="120" width="4" height="18" fill="#ca8a04" />
+        <rect x="265" y="96" width="46" height="17" rx="5" fill="#ffffff" stroke="#d97706" stroke-width="1.2" />
+        <text x="288" y="108" text-anchor="middle" font-family="monospace" font-size="10" font-weight="800" fill="#1e293b">220 Ω</text>
+
+        <!-- LED tra colonna 5 (Anodo +, x=339, y=150) e colonna 7 (Catodo -, x=407, y=150) -->
+        <circle class="led-aura" data-el="led-aura" cx="373" cy="110" r="46" fill={`url(#${id}-led-glow)`} />
+        <!-- Piedini LED -->
+        <path d="M 339 150 V 132 L 364 122" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round" />
+        <path d="M 407 150 V 132 L 382 122" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round" />
+        <!-- Cupola LED -->
+        <path data-el="led-body" d="M 357 122 V 102 A 16 16 0 0 1 389 102 V 122 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2" />
+        <rect x="354" y="120" width="38" height="6" rx="2" fill="#dc2626" stroke="#991b1b" stroke-width="1.5" />
+        <!-- Etichette Anodo e Catodo con sfondo opaco, zero sovrapposizioni con piedini o fili -->
+        <rect x="348" y="132" width="34" height="16" rx="4" fill="#ffffff" stroke="#dc2626" stroke-width="1.1" />
+        <text x="365" y="143.5" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#dc2626">A(+)</text>
+        <rect x="415" y="132" width="34" height="16" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
+        <text x="432" y="143.5" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#2563eb">K(-)</text>
+
+        <!-- Filo Catodo (x=407, y=150) -> Fila massa inferiore (x=407, y=284) -->
+        <path d="M 407 150 V 284" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round" />
+
+        <!-- Filo GND Arduino -> Fila massa inferiore (x=203, y=284) -->
+        <path class="gnd-wire" d="M 118 245 H 142 V 284 H 203" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+
+        <!-- Indicatori flusso corrente (visibili quando HIGH, in pill opache ad alto contrasto) -->
+        <g data-el="current-arrows">
+          <rect x="184" y="168" width="104" height="20" rx="10" fill="#08141f" stroke="#f59e0b" stroke-width="1.5" />
+          <text x="236" y="182" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#fde047">➔ I ≈ 14 mA</text>
+
+          <rect x="272" y="320" width="136" height="22" rx="11" fill="#08141f" stroke="#3b82f6" stroke-width="1.5" />
+          <text x="340" y="335" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#93c5fd">← ritorno a GND</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<style>
+  .blink-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+  .blink-badge {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: var(--diag-accent-soft);
+    color: var(--sl-color-accent);
+    margin-bottom: 0.3rem;
+  }
+  .blink-title {
+    margin: 0;
+    font-size: 1.12rem;
+    color: var(--sl-color-accent-high);
+  }
+  .blink-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .blink-btn {
+    min-height: 40px;
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: transparent;
+    color: var(--sl-color-text);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+  }
+  .blink-btn:hover {
+    background: var(--diag-accent-soft);
+    border-color: var(--sl-color-accent);
+  }
+  .blink-btn-primary,
+  .blink-btn[aria-pressed='true'] {
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+    border-color: var(--sl-color-accent);
+  }
+  .blink-sliders {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 0.95rem;
+  }
+  @media (max-width: 680px) {
+    .blink-sliders {
+      grid-template-columns: 1fr;
+    }
+  }
+  .blink-slider-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.65rem 0.8rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-accent-soft);
+    font-size: 0.86rem;
+  }
+  .blink-slider-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .blink-slider-box input[type='range'] {
+    width: 100%;
+    min-height: 28px;
+    accent-color: var(--sl-color-accent);
+    cursor: pointer;
+  }
+  .blink-grid {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 1.3fr);
+    gap: 1rem;
+    align-items: stretch;
+  }
+  @media (max-width: 860px) {
+    .blink-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .blink-code-panel,
+  .blink-board-panel {
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .blink-panel-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .blink-state-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(239, 68, 68, 0.2);
+    color: var(--sl-color-accent-high);
+    border: 1px solid rgba(239, 68, 68, 0.55);
+  }
+  .blink-state-pill.is-low {
+    background: var(--diag-accent-soft);
+    border-color: var(--diag-border);
+    color: var(--sl-color-gray-2);
+  }
+  .blink-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    background: rgba(15, 23, 42, 0.14);
+    border: 1px solid var(--diag-border);
+    border-radius: 8px;
+    padding: 0.65rem 0.7rem;
+  }
+  .code-static {
+    color: var(--sl-color-gray-2);
+    padding-left: 1.2rem;
+  }
+  .code-line {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0.25rem 0.45rem;
+    border-radius: 6px;
+    transition: background-color 0.15s ease;
+  }
+  .line-arrow {
+    opacity: 0;
+    color: var(--sl-color-accent);
+    font-size: 0.75rem;
+    width: 0.9rem;
+    display: inline-block;
+  }
+  .code-line.is-active {
+    background: var(--diag-accent-soft);
+    outline: 1px solid var(--sl-color-accent);
+    font-weight: 700;
+  }
+  .code-line.is-active .line-arrow {
+    opacity: 1;
+  }
+  .line-note {
+    font-size: 0.76rem;
+    color: var(--sl-color-gray-2);
+    margin-left: auto;
+  }
+  .blink-explain {
+    font-size: 0.87rem;
+    line-height: 1.45;
+    padding: 0.6rem 0.75rem;
+    border-radius: 8px;
+    background: var(--diag-accent-soft);
+    color: var(--sl-color-text);
+  }
+  .blink-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: auto;
+  }
+  .internal-rails {
+    opacity: 0;
+    transition: opacity 0.22s ease;
+  }
+  .internal-rails.is-visible {
+    opacity: 1;
+  }
+  .led-aura {
+    transition: opacity 0.12s ease;
+  }
+  .gnd-wire {
+    stroke: #94a3b8;
+  }
+  :global(:root[data-theme='light']) .gnd-wire {
+    stroke: #1e293b;
+  }
+  [data-el='current-arrows'] {
+    transition: opacity 0.15s ease;
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+  (() => {
+    const root = document.getElementById(id);
+    if (!root) return;
+
+    const btnPlay = root.querySelector('[data-action="toggle-play"]');
+    const btnStep = root.querySelector('[data-action="step"]');
+    const btnRails = root.querySelector('[data-action="toggle-rails"]');
+    const inputOn = root.querySelector('[data-input="on-ms"]');
+    const inputOff = root.querySelector('[data-input="off-ms"]');
+    const outOn = root.querySelector('[data-out="on-ms"]');
+    const outOff = root.querySelector('[data-out="off-ms"]');
+    const codeOn = root.querySelector('[data-code="on"]');
+    const codeOff = root.querySelector('[data-code="off"]');
+    const pill = root.querySelector('[data-out="pin-pill"]');
+    const explain = root.querySelector('[data-out="explain"]');
+    const rails = root.querySelector('[data-el="rails"]');
+    const ledAura = root.querySelector('[data-el="led-aura"]');
+    const ledBody = root.querySelector('[data-el="led-body"]');
+    const currentArrows = root.querySelector('[data-el="current-arrows"]');
+    const lines = Array.from(root.querySelectorAll('.code-line'));
+
+    let tOn = 1000;
+    let tOff = 1000;
+    let step = 0; // 0: HIGH, 1: delay(on), 2: LOW, 3: delay(off)
+    let playing = true;
+    let timerId = null;
+
+    const EXPLANATIONS = [
+      'digitalWrite(13, HIGH): il Pin 13 sale a 5 V. La corrente passa dal resistore da 220 Ω, attraversa il LED (Anodo → Catodo) e torna a GND.',
+      'delay(acceso): il microcontrollore resta in pausa mantenendo il Pin 13 fisso a 5 V (LED acceso).',
+      'digitalWrite(13, LOW): il Pin 13 scende a 0 V. Non c\'è più differenza di potenziale e il LED si spegne.',
+      'delay(spento): il microcontrollore resta in pausa con il LED spento prima di ricominciare il loop().'
+    ];
+
+    function render() {
+      const isHigh = step === 0 || step === 1;
+      lines.forEach((line, idx) => line.classList.toggle('is-active', idx === step));
+
+      if (pill) {
+        pill.textContent = isHigh ? 'Pin 13: HIGH (5 V)' : 'Pin 13: LOW (0 V)';
+        pill.classList.toggle('is-low', !isHigh);
+      }
+      if (explain) explain.textContent = EXPLANATIONS[step];
+      if (ledAura) ledAura.style.opacity = isHigh ? '1' : '0';
+      if (ledBody) ledBody.setAttribute('fill', isHigh ? '#ff4d4d' : '#7f1d1d');
+      if (currentArrows) currentArrows.style.opacity = isHigh ? '1' : '0';
+    }
+
+    function scheduleNext() {
+      if (timerId) {
+        clearTimeout(timerId);
+        timerId = null;
+      }
+      if (!playing) return;
+      const wait = step === 0 || step === 2 ? 260 : step === 1 ? tOn : tOff;
+      timerId = setTimeout(() => {
+        step = (step + 1) % 4;
+        render();
+        scheduleNext();
+      }, wait);
+    }
+
+    if (btnPlay) {
+      btnPlay.addEventListener('click', () => {
+        playing = !playing;
+        btnPlay.textContent = playing ? 'Pausa' : 'Play';
+        btnPlay.classList.toggle('blink-btn-primary', playing);
+        if (playing) scheduleNext();
+        else if (timerId) clearTimeout(timerId);
+      });
+    }
+
+    if (btnStep) {
+      btnStep.addEventListener('click', () => {
+        playing = false;
+        if (timerId) clearTimeout(timerId);
+        if (btnPlay) {
+          btnPlay.textContent = 'Play';
+          btnPlay.classList.remove('blink-btn-primary');
+        }
+        step = (step + 1) % 4;
+        render();
+      });
+    }
+
+    if (btnRails && rails) {
+      btnRails.addEventListener('click', () => {
+        const shown = rails.classList.toggle('is-visible');
+        btnRails.setAttribute('aria-pressed', shown ? 'true' : 'false');
+        btnRails.textContent = shown ? 'Nascondi piste interne' : 'Mostra piste interne';
+      });
+    }
+
+    if (inputOn) {
+      inputOn.addEventListener('input', () => {
+        tOn = Number(inputOn.value);
+        if (outOn) outOn.textContent = `${tOn} ms`;
+        if (codeOn) codeOn.textContent = String(tOn);
+      });
+    }
+
+    if (inputOff) {
+      inputOff.addEventListener('input', () => {
+        tOff = Number(inputOff.value);
+        if (outOff) outOff.textContent = `${tOff} ms`;
+        if (codeOff) codeOff.textContent = String(tOff);
+      });
+    }
+
+    render();
+    scheduleNext();
+  })();
+</script>

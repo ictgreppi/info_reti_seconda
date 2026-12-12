@@ -1,0 +1,463 @@
+---
+const id = 'lim-signed-' + Math.random().toString(36).slice(2, 8);
+---
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="lim-header">
+    <div>
+      <div class="lim-title">Contachilometri <code>int</code> vs <code>unsigned int</code> (Overflow)</div>
+      <div class="lim-sub">Scegli la dimensione in bit, confronta la stessa sequenza binaria con o senza segno e supera i limiti!</div>
+    </div>
+    <div class="lim-seg-group" role="group" aria-label="Dimensione in bit">
+      <button type="button" class="lim-btn active" data-bits="8">8 bit (byte)</button>
+      <button type="button" class="lim-btn" data-bits="16">16 bit (int Arduino)</button>
+    </div>
+  </div>
+
+  <div class="lim-bits-card">
+    <div class="lim-bits-meta">
+      <span>Rappresentazione binaria in memoria (<strong data-bits-label>8 bit</strong>)</span>
+      <span class="lim-legend"><span class="dot-msb"></span> Bit più significativo (MSB = bit di segno in <code>signed</code>)</span>
+    </div>
+    <div class="lim-bits-grid" data-bits-grid></div>
+  </div>
+
+  <div class="lim-alert" data-overflow-alert hidden></div>
+
+  <div class="lim-cards">
+    <div class="lim-card">
+      <div class="lim-card-head">
+        <span class="lim-badge signed">Con segno (<code>signed</code>)</span>
+        <span class="lim-range" data-signed-range>-128 .. +127</span>
+      </div>
+      <div class="lim-big-val" data-signed-val>0</div>
+      <div class="lim-bar-wrap">
+        <div class="lim-bar-zero"></div>
+        <div class="lim-bar-fill signed-fill" data-signed-bar></div>
+      </div>
+      <div class="lim-hint" data-signed-note>MSB = 0 → valore positivo o zero</div>
+    </div>
+
+    <div class="lim-card">
+      <div class="lim-card-head">
+        <span class="lim-badge unsigned">Senza segno (<code>unsigned</code>)</span>
+        <span class="lim-range" data-unsigned-range>0 .. 255</span>
+      </div>
+      <div class="lim-big-val" data-unsigned-val>0</div>
+      <div class="lim-bar-wrap">
+        <div class="lim-bar-fill unsigned-fill" data-unsigned-bar></div>
+      </div>
+      <div class="lim-hint">Tutti i bit rappresentano il valore positivo (nessun segno)</div>
+    </div>
+  </div>
+
+  <div class="lim-controls">
+    <button type="button" class="lim-btn" data-delta="-10">-10</button>
+    <button type="button" class="lim-btn" data-delta="-1">-1</button>
+    <button type="button" class="lim-btn primary" data-delta="1">+1</button>
+    <button type="button" class="lim-btn primary" data-delta="10">+10</button>
+    <button type="button" class="lim-btn accent" data-action="limit-signed">Vai a max signed</button>
+    <button type="button" class="lim-btn accent" data-action="limit-unsigned">Vai a max unsigned</button>
+    <button type="button" class="lim-btn" data-action="reset">Reset (0)</button>
+  </div>
+</div>
+
+<style>
+  .widget-lim {
+    --msb-fg: #fbbf24;
+    --msb-border: #f59e0b;
+    --err-fg: #f87171;
+    --unsigned-bar: #38bdf8;
+  }
+  :global([data-theme='light']) .widget-lim {
+    --msb-fg: #b45309;
+    --msb-border: #d97706;
+    --err-fg: #b91c1c;
+    --unsigned-bar: #0284c7;
+  }
+  .lim-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .lim-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-sub {
+    font-size: 0.86rem;
+    color: var(--sl-color-gray-2);
+    margin-top: 0.15rem;
+  }
+  .lim-seg-group {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .lim-bits-card {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.85rem;
+    margin-bottom: 0.9rem;
+  }
+  .lim-bits-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-2);
+    margin-bottom: 0.6rem;
+  }
+  .lim-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .dot-msb {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #f59e0b;
+    display: inline-block;
+  }
+  .lim-bits-grid {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+    column-gap: 0.7rem;
+    justify-content: center;
+  }
+  .lim-bits-grid :global(.bit-nibble) {
+    display: inline-flex;
+    gap: 0.25rem;
+    flex-shrink: 0;
+  }
+  .lim-bits-grid :global(.bit-cell) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    min-height: 42px;
+    padding: 0.22rem 0.28rem;
+    border-radius: 7px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    color: var(--sl-color-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .lim-bits-grid :global(.bit-cell.on) {
+    background: var(--sl-color-accent-low);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+    font-weight: 800;
+  }
+  .lim-bits-grid :global(.bit-cell.msb) {
+    border-color: var(--msb-border);
+    box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.45);
+  }
+  .lim-bits-grid :global(.bit-cell.msb.on) {
+    background: rgba(245, 158, 11, 0.22);
+    color: var(--msb-fg);
+  }
+  .lim-bits-grid :global(.bit-val) {
+    font-size: 1rem;
+    line-height: 1.1;
+  }
+  .lim-bits-grid :global(.bit-idx) {
+    font-size: 0.64rem;
+    opacity: 0.78;
+  }
+  .lim-alert {
+    margin-bottom: 0.9rem;
+    padding: 0.7rem 0.95rem;
+    border-radius: 8px;
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid #ef4444;
+    color: var(--sl-color-text);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .lim-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+  }
+  .lim-card {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.9rem;
+  }
+  .lim-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.45rem;
+  }
+  .lim-badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+  }
+  .lim-badge.signed {
+    background: rgba(245, 158, 11, 0.18);
+    color: var(--msb-fg);
+  }
+  .lim-badge.unsigned {
+    background: var(--diag-accent-soft);
+    color: var(--sl-color-accent);
+  }
+  .lim-range {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-2);
+  }
+  .lim-big-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+    margin: 0.2rem 0 0.5rem;
+    transition: transform 0.18s ease;
+  }
+  .lim-big-val.flash {
+    color: var(--err-fg);
+    transform: scale(1.06);
+  }
+  .lim-bar-wrap {
+    position: relative;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--diag-border);
+    overflow: hidden;
+    margin-bottom: 0.45rem;
+  }
+  .lim-bar-zero {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--sl-color-text);
+    opacity: 0.5;
+    z-index: 2;
+  }
+  .lim-bar-fill {
+    height: 100%;
+    transition: width 0.18s ease, margin-left 0.18s ease;
+  }
+  .signed-fill {
+    background: var(--msb-border);
+  }
+  .unsigned-fill {
+    background: var(--unsigned-bar);
+  }
+  .lim-hint {
+    font-size: 0.8rem;
+    color: var(--sl-color-gray-2);
+  }
+  .lim-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .lim-btn {
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .lim-btn:hover {
+    border-color: var(--sl-color-accent);
+  }
+  .lim-btn.active,
+  .lim-btn.primary {
+    background: var(--sl-color-accent-low);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+  .lim-btn.accent {
+    background: var(--diag-accent-soft);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+(() => {
+  const root = document.getElementById(id);
+  if (!root) return;
+
+  let bits = 8;
+  let raw = 0;
+
+  const bitsGrid = root.querySelector('[data-bits-grid]');
+  const bitsLabel = root.querySelector('[data-bits-label]');
+  const signedValEl = root.querySelector('[data-signed-val]');
+  const unsignedValEl = root.querySelector('[data-unsigned-val]');
+  const signedRangeEl = root.querySelector('[data-signed-range]');
+  const unsignedRangeEl = root.querySelector('[data-unsigned-range]');
+  const signedBar = root.querySelector('[data-signed-bar]');
+  const unsignedBar = root.querySelector('[data-unsigned-bar]');
+  const signedNote = root.querySelector('[data-signed-note]');
+  const alertEl = root.querySelector('[data-overflow-alert]');
+
+  function getMod() {
+    return bits === 8 ? 256 : 65536;
+  }
+
+  function toSigned(val) {
+    const mod = getMod();
+    const half = mod / 2;
+    return val >= half ? val - mod : val;
+  }
+
+  function showAlert(msg, flashSigned, flashUnsigned) {
+    if (!msg) {
+      alertEl.hidden = true;
+      alertEl.textContent = '';
+      return;
+    }
+    alertEl.hidden = false;
+    alertEl.textContent = msg;
+    if (flashSigned) {
+      signedValEl.classList.add('flash');
+      setTimeout(() => signedValEl.classList.remove('flash'), 450);
+    }
+    if (flashUnsigned) {
+      unsignedValEl.classList.add('flash');
+      setTimeout(() => unsignedValEl.classList.remove('flash'), 450);
+    }
+  }
+
+  function render() {
+    const mod = getMod();
+    const maxUnsigned = mod - 1;
+    const maxSigned = mod / 2 - 1;
+    const minSigned = -(mod / 2);
+    const sVal = toSigned(raw);
+
+    bitsLabel.textContent = bits + ' bit';
+    signedRangeEl.textContent = minSigned + ' .. +' + maxSigned;
+    unsignedRangeEl.textContent = '0 .. ' + maxUnsigned;
+    signedValEl.textContent = sVal.toLocaleString('it-IT');
+    unsignedValEl.textContent = raw.toLocaleString('it-IT');
+
+    const msbOn = (raw & (1 << (bits - 1))) !== 0;
+    signedNote.textContent = msbOn
+      ? 'MSB = 1 → interpretato come numero NEGATIVO (complemento a 2)'
+      : 'MSB = 0 → valore positivo o zero';
+
+    // Bars
+    unsignedBar.style.width = ((raw / maxUnsigned) * 100).toFixed(1) + '%';
+    if (sVal >= 0) {
+      const pct = (sVal / maxSigned) * 50;
+      signedBar.style.marginLeft = '50%';
+      signedBar.style.width = pct.toFixed(1) + '%';
+    } else {
+      const pct = (Math.abs(sVal) / Math.abs(minSigned)) * 50;
+      signedBar.style.marginLeft = (50 - pct).toFixed(1) + '%';
+      signedBar.style.width = pct.toFixed(1) + '%';
+    }
+
+    // Binary cells grouped in 4-bit nibbles so 16-bit mode wraps cleanly on byte/nibble boundaries
+    bitsGrid.innerHTML = '';
+    for (let start = bits - 1; start >= 0; start -= 4) {
+      const nibble = document.createElement('div');
+      nibble.className = 'bit-nibble';
+      for (let i = start; i >= Math.max(0, start - 3); i--) {
+        const isOn = ((raw >> i) & 1) === 1;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bit-cell' + (isOn ? ' on' : '') + (i === bits - 1 ? ' msb' : '');
+        btn.setAttribute('aria-label', 'Bit ' + i);
+        btn.innerHTML = '<span class="bit-val">' + (isOn ? '1' : '0') + '</span><span class="bit-idx">b' + i + '</span>';
+        btn.addEventListener('click', () => {
+          raw = raw ^ (1 << i);
+          showAlert('');
+          render();
+        });
+        nibble.appendChild(btn);
+      }
+      bitsGrid.appendChild(nibble);
+    }
+  }
+
+  function applyDelta(delta) {
+    const mod = getMod();
+    const prevRaw = raw;
+    const prevSigned = toSigned(prevRaw);
+    const nextUnsignedUnwrapped = prevRaw + delta;
+    const nextSignedUnwrapped = prevSigned + delta;
+    raw = ((prevRaw + delta) % mod + mod) % mod;
+    const newSigned = toSigned(raw);
+
+    const unsignedWrapped = nextUnsignedUnwrapped < 0 || nextUnsignedUnwrapped >= mod;
+    const signedWrapped = nextSignedUnwrapped < -(mod / 2) || nextSignedUnwrapped >= mod / 2;
+
+    if (unsignedWrapped && signedWrapped) {
+      showAlert('⚠️ WRAP-AROUND (Overflow/Underflow) su entrambi! unsigned: ' + prevRaw + ' → ' + raw + ' | signed: ' + prevSigned + ' → ' + newSigned, true, true);
+    } else if (unsignedWrapped) {
+      showAlert('⚠️ OVERFLOW / UNDERFLOW su unsigned! ' + prevRaw + (delta >= 0 ? ' + ' + delta : ' - ' + Math.abs(delta)) + ' ha superato il limite ed è ripartito da ' + raw + '!', false, true);
+    } else if (signedWrapped) {
+      showAlert('⚠️ OVERFLOW / UNDERFLOW su signed! ' + prevSigned + (delta >= 0 ? ' + ' + delta : ' - ' + Math.abs(delta)) + ' ha ribaltato il bit di segno: ora vale ' + newSigned + '!', true, false);
+    } else {
+      showAlert('');
+    }
+    render();
+  }
+
+  root.querySelectorAll('[data-bits]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      bits = Number(btn.getAttribute('data-bits'));
+      raw = raw % getMod();
+      root.querySelectorAll('[data-bits]').forEach((b) => b.classList.toggle('active', b === btn));
+      showAlert('');
+      render();
+    });
+  });
+
+  root.querySelectorAll('[data-delta]').forEach((btn) => {
+    btn.addEventListener('click', () => applyDelta(Number(btn.getAttribute('data-delta'))));
+  });
+
+  root.querySelector('[data-action="limit-signed"]').addEventListener('click', () => {
+    raw = getMod() / 2 - 1;
+    showAlert('Sei sul limite massimo di signed (+' + raw + '). Premi +1 per osservare l\'overflow!');
+    render();
+  });
+
+  root.querySelector('[data-action="limit-unsigned"]').addEventListener('click', () => {
+    raw = getMod() - 1;
+    showAlert('Sei sul limite massimo di unsigned (' + raw + '). Premi +1 per osservare il wrap-around a 0!');
+    render();
+  });
+
+  root.querySelector('[data-action="reset"]').addEventListener('click', () => {
+    raw = 0;
+    showAlert('');
+    render();
+  });
+
+  render();
+})();
+</script>

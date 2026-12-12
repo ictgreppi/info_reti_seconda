@@ -1,0 +1,125 @@
+---
+title: "1.5 Analogico vs. Digitale"
+description: "Confronto tra segnali analogici continui e segnali digitali discreti, conversione ADC/DAC, Teorema di Nyquist-Shannon e robustezza al rumore."
+---
+
+import CampionamentoAdcSim from '/src/components/lim/CampionamentoAdcSim.astro';
+
+### Introduzione
+
+Il mondo fisico che ci circonda — la temperatura di una stanza, il suono di una voce, l'intensità luminosa del sole — varia in modo continuo e fluido. Eppure computer, smartphone e microcontrollori come Arduino sono in grado di elaborare esclusivamente numeri finiti espressi da sequenze di `0` e `1`.
+
+Questa lezione chiarisce una distinzione centrale dell'elettronica moderna e dell'informatica: la differenza tra **segnali analogici** e **segnali digitali**. Vedremo come i convertitori **ADC** e **DAC** mettano in comunicazione i due mondi, quale regola fissa il **Teorema di Nyquist-Shannon** e perché oggi la tecnologia digitale domini grazie alla sua straordinaria robustezza al rumore.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Il Segnale: Il Vettore dell'Informazione
+
+In elettronica, un **segnale** è una grandezza fisica — solitamente una tensione o una corrente — che varia nel tempo con lo scopo di trasportare un'informazione. Questa informazione può rappresentare qualsiasi grandezza: un'onda sonora, la temperatura rilevata da un sensore, la pressione atmosferica oppure i dati trasmessi tra due computer. I segnali si dividono in due grandi famiglie: **analogici** e **digitali**.
+
+#### 2. Il Segnale Analogico
+
+Un **segnale analogico** può assumere un **numero infinito di valori** all'interno del suo intervallo di variabilità. La sua caratteristica principale è l'essere **continuo** sia in ampiezza sia nel tempo. Il termine "analogico" deriva proprio dal fatto che questo segnale varia in modo *analogo* — cioè proporzionale e fedele — alla grandezza fisica originaria che rappresenta.
+
+**Esempio pratico:** Le grandezze fisiche naturali sono analogiche. La temperatura, l'umidità e la pressione cambiano senza salti bruschi. Un'onda sonora, ad esempio, viene tradotta da un microfono in una tensione elettrica analogica la cui forma d'onda segue fedelmente le variazioni di pressione e frequenza della voce.
+
+![Grafico del Segnale Analogico](/info_reti_seconda/immagini/segnale_analogico.jpg)
+*Figura 1: Andamento continuo nel tempo di un segnale analogico.*
+
+#### 3. Il Segnale Digitale
+
+A differenza del segnale analogico, un **segnale digitale** può assumere solo un **numero limitato (finito) di valori**. È **discreto** sia in ampiezza sia nel tempo e si presenta come una sequenza di livelli ben definiti (numeri o cifre).
+
+Il caso più importante in informatica è il **segnale digitale binario**, che utilizza solamente due stati distinti, rappresentati convenzionalmente come `0` (livello logico basso) e `1` (livello logico alto).
+
+**Esempio pratico:** I computer e le schede a microcontrollore, come **Arduino**, lavorano esclusivamente con grandezze digitali e finite. Affinché un computer possa elaborare una fotografia o un brano musicale provenienti dal mondo reale, questi segnali devono prima essere tradotti in sequenze di bit (`0` e `1`).
+
+![Grafico del Segnale Digitale](/info_reti_seconda/immagini/segnale_digitale.jpg)
+*Figura 2: Andamento a "gradini" discreti di un segnale digitale binario.*
+
+| Caratteristica | Segnale Analogico | Segnale Digitale |
+| :--- | :--- | :--- |
+| **Valori assumibili** | Infiniti valori in un intervallo | Numero finito e discreto di livelli (es. `0` e `1`) |
+| **Andamento** | Continuo nel tempo e nell'ampiezza | Discreto (a gradini / campioni) |
+| **Sensibilità al rumore** | Elevata: il disturbo si mescola in modo irreversibile | Molto bassa: il segnale può essere rigenerato pulito |
+| **Esempi tipici** | Voce, temperatura, disco in vinile | File audio MP3, immagini digitali, pin logici di Arduino |
+
+#### 4. Conversione ADC/DAC, Teorema di Nyquist-Shannon e Robustezza al Rumore
+
+Poiché il mondo fisico è analogico e il "cervello" dei computer è digitale, è indispensabile tradurre continuamente i segnali da una forma all'altra:
+
+*   Il **Convertitore Analogico-Digitale (ADC)** campiona un segnale analogico a intervalli regolari, lo approssima a un numero finito di livelli (*quantizzazione*) e lo codifica in una sequenza binaria (*codifica*).
+*   Il **Convertitore Digitale-Analogico (DAC)** compie il processo inverso, ricostruendo una tensione continua (es. verso un altoparlante) a partire dai numeri digitali.
+
+**L'esempio del Modem:** Un esempio familiare è il modem, che ha storicamente il compito di modulare i dati digitali del computer in segnali analogici per farli viaggiare lungo una linea telefonica, per poi demodularli nuovamente in formato digitale all'arrivo.
+
+##### Il Teorema di Nyquist-Shannon
+
+Perché la conversione ADC sia fedele, il campionamento non può avvenire a caso. Il **Teorema di Nyquist-Shannon** stabilisce che, per ricostruire fedelmente un segnale analogico senza distorsioni (**aliasing**), la frequenza di campionamento (`f_s`) deve essere almeno il doppio della frequenza massima (`f_max`) contenuta nel segnale originale:
+
+<div class="formula-box">
+  f<sub>s</sub> ≥ 2 · f<sub>max</sub>
+</div>
+
+> **Esempio pratico:** L'orecchio umano percepisce suoni fino a circa `20.000 Hz` (`20 kHz`). Per registrare fedelmente la musica, lo standard **CD Audio** applica il teorema campionando il suono a **`44.100 Hz`** (poco più del doppio di `20.000 Hz`).
+
+![Processo di conversione AD](/info_reti_seconda/immagini/conversione_ad.jpg)
+*Figura 3: Le fasi di campionamento, quantizzazione e codifica nella conversione da analogico a digitale.*
+
+##### Perché usiamo il digitale? (La robustezza al rumore)
+
+Uno dei motivi principali per cui la tecnologia digitale ha soppiantato quella analogica è la sua straordinaria **robustezza al rumore** (le interferenze elettriche esterne):
+
+*   Se un **segnale analogico** subisce un'interferenza, il rumore si fonde indissolubilmente con l'informazione originale; provando ad amplificare il segnale, amplificheremo inevitabilmente anche il rumore.
+*   In un **segnale digitale binario**, invece, il ricevitore deve soltanto distinguere se la tensione si trova nella fascia dello `0` oppure nella fascia dell'`1`. Un disturbo moderato non altera il significato del bit e, tramite circuiti rigeneratori, il segnale può essere ricostruito completamente pulito eliminando il rumore accumulato lungo la linea.
+
+<CampionamentoAdcSim />
+
+:::tip[Idea chiave]
+La conversione ADC trasforma un segnale continuo in numeri binari in tre passi: **campionamento** (nel tempo, rispettando `f_s ≥ 2 · f_max`), **quantizzazione** (arrotondamento ai `2ⁿ` livelli disponibili con `n` bit) e **codifica** (scrittura in binario).
+:::
+
+:::caution[Errore tipico in verifica]
+Attenzione a non confondere i due parametri dell'ADC: aumentare la **frequenza di campionamento (`f_s`)** migliora la fedeltà *nel tempo* (evitando l'aliasing), mentre aumentare il **numero di bit** migliora la precisione *in ampiezza* (riducendo l'errore di quantizzazione, cioè rendendo i gradini più piccoli).
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Qual è la frequenza minima di campionamento necessaria per digitalizzare senza aliasing un segnale la cui frequenza massima è 4.000 Hz?</summary>
+  <p>Per il Teorema di Nyquist-Shannon occorre <code>f_s ≥ 2 · f_max</code>, quindi almeno <strong>8.000 Hz (8 kHz)</strong>.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Un ADC a 3 bit è in grado di rappresentare esattamente 6 livelli distinti di tensione.</summary>
+  <p><strong>Falso.</strong> Con <code>n</code> bit si rappresentano <code>2ⁿ</code> livelli: con 3 bit si ottengono <code>2³ = 8</code> livelli (da <code>000</code> a <code>111</code>).</p>
+</details>
+
+<details>
+  <summary><strong>3. Applicazione:</strong> Perché una copia di una vecchia audiocassetta analogica perde qualità a ogni duplicazione, mentre un file MP3 copiato 100 volte resta identico all'originale?</summary>
+  <p>Perché nell'analogico ogni copia accumula e amplifica nuovo rumore che non può più essere separato dal segnale; nel digitale i bit <code>0</code> e <code>1</code> vengono rigenerati esattamente uguali finché eventuali interferenze restano sotto la soglia di decisione.</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **Segnale:** Grandezza fisica variabile nel tempo che trasporta informazioni.
+*   **Segnale Analogico:** Continuo nel tempo e nell'ampiezza, può assumere infiniti valori e riproduce fedelmente i fenomeni naturali (es. suono, temperatura).
+*   **Segnale Digitale:** Discreto, assume un numero finito di valori (spesso binario: `0` e `1`); è il linguaggio di computer e microcontrollori come Arduino.
+*   **Conversione ADC e DAC:** Gli ADC traducono segnali analogici in sequenze numeriche (campionamento, quantizzazione, codifica); i DAC compiono l'operazione inversa.
+*   **Teorema di Nyquist-Shannon:** Per evitare distorsioni da *aliasing* occorre campionare a una frequenza `f_s ≥ 2 · f_max`.
+*   **Robustezza al rumore:** I segnali digitali resistono molto meglio alle interferenze e possono essere rigenerati senza degrado.
+
+---
+
+### Glossario
+
+*   **ADC (Analog-to-Digital Converter):** Dispositivo elettronico che converte un segnale analogico continuo in un segnale digitale discreto.
+*   **Aliasing:** Distorsione che si verifica quando un segnale viene campionato a una frequenza inferiore al doppio della sua frequenza massima (`f_s < 2 · f_max`), generando frequenze false nella ricostruzione.
+*   **DAC (Digital-to-Analog Converter):** Dispositivo elettronico che esegue l'operazione inversa dell'ADC, trasformando dati digitali in un segnale analogico continuo.
+*   **Quantizzazione:** Fase della conversione ADC in cui ogni valore campionato viene approssimato al livello discreto più vicino tra quelli rappresentabili con `n` bit.
+*   **Rumore:** Qualsiasi disturbo o interferenza elettrica indesiderata che si sovrappone al segnale originale degradandone la qualità.
+*   **Segnale Binario:** Particolare segnale digitale che ammette soltanto due stati logici distinti, convenzionalmente indicati con `0` e `1`.

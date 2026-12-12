@@ -1,0 +1,177 @@
+---
+title: "3.4 La Funzione setup()"
+description: "A cosa serve setup(), come si avvia la comunicazione seriale, come si configurano i pin con pinMode() e come usare digitalWrite() e digitalRead()."
+---
+
+import SetupConfigSim from '/src/components/lim/SetupConfigSim.astro';
+
+### Introduzione
+
+Nella lezione precedente abbiamo visto cosa sono le funzioni e come chiamarle dal nostro codice. Su Arduino esistono però **due funzioni speciali e obbligatorie** che non chiamiamo mai noi: le esegue automaticamente il microcontrollore non appena gli forniamo alimentazione.
+
+In questa lezione studiamo la prima di queste due colonne portanti: **`setup()`**. Scopriremo perché viene eseguita una sola volta all'avvio, come attivare il Monitor Seriale per il debug e perché configurare ogni pin con `pinMode()` (`OUTPUT`, `INPUT` o `INPUT_PULLUP`) è indispensabile per far funzionare LED e pulsanti.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. La Struttura Obbligatoria e il Ruolo di `setup()`
+
+Ogni sketch Arduino deve contenere sempre queste due funzioni:
+
+```cpp
+void setup() {
+  // Eseguita UNA SOLA VOLTA all'avvio
+}
+
+void loop() {
+  // Eseguita IN LOOP per sempre
+}
+```
+
+`setup()` è la funzione di **configurazione iniziale**: viene eseguita **una sola volta**, subito dopo l'accensione o il reset di Arduino, e prepara tutto il necessario prima che il programma entri nel vivo.
+
+**Analogia: aprire un negozio al mattino.** Prima di accogliere i clienti, il negoziante svolge una serie di operazioni preparatorie: accende le luci, sblocca la cassa, sistema la vetrina. Lo fa **una sola volta** all'apertura, poi il negozio lavora normalmente tutto il giorno. `setup()` è esattamente la routine di apertura di Arduino.
+
+#### 2. Avviare la Comunicazione Seriale (`Serial.begin`)
+
+La **Porta Seriale** è il canale di comunicazione tra Arduino e il computer attraverso il cavo USB. Consente di inviare messaggi di testo dallo sketch verso il PC e visualizzarli nel **Monitor Seriale** dell'IDE (o di Tinkercad).
+
+```cpp
+void setup() {
+  Serial.begin(9600); // Avvia la comunicazione a 9600 bit/secondo
+}
+```
+
+Il numero `9600` indica la **velocità di trasmissione** (*baud rate*). Per poter inviare messaggi verso il PC bisogna sempre scrivere `Serial.begin(9600);` dentro `setup()`. Una volta attivata, possiamo stampare testo da qualsiasi punto del programma con due comandi:
+
+```cpp
+Serial.println("Ciao mondo");   // Stampa il testo e va a capo
+Serial.print("Senza a capo ");  // Stampa il testo restando sulla stessa riga
+```
+
+:::note[A cosa serve davvero il Monitor Seriale?]
+È il nostro strumento principale per il **debug** (ricerca e correzione degli errori). Quando un circuito non si comporta come previsto, inseriamo delle `Serial.println()` nei punti chiave dello sketch per vedere cosa sta leggendo e facendo Arduino passo dopo passo.
+:::
+
+#### 3. Configurare i Pin Digitali: `pinMode()`
+
+I pin digitali di Arduino sono versatili: ciascuno può agire sia come **uscita** (`OUTPUT`, per comandare LED, buzzer, relè) sia come **ingresso** (`INPUT` o `INPUT_PULLUP`, per leggere pulsanti o sensori digitali). Poiché Arduino non può indovinare da solo cosa abbiamo collegato, dobbiamo dichiararlo esplicitamente in `setup()` con `pinMode()`:
+
+```cpp
+// Sintassi: pinMode(pin, modalità);
+pinMode(5, OUTPUT);        // Pin 5 configurato come USCITA
+pinMode(3, INPUT);         // Pin 3 configurato come INGRESSO (pull-down esterno)
+pinMode(2, INPUT_PULLUP);  // Pin 2 come INGRESSO con resistenza pull-up interna
+```
+
+| Modalità `pinMode()` | Componente tipico | Comportamento elettrico |
+| :--- | :--- | :--- |
+| `OUTPUT` | LED, buzzer, relè | Il pin eroga 5V (`HIGH`) o 0V (`LOW`) con piena corrente di uscita. |
+| `INPUT` | Pulsante con resistore pull-down esterno | Legge 5V (`HIGH`, premuto) o 0V (`LOW`, rilasciato). |
+| `INPUT_PULLUP` | Pulsante collegato verso GND | Attiva la resistenza pull-up interna: rilasciato = `HIGH`, premuto = `LOW`. |
+
+Abbinando `pinMode()` alle costanti `#define` viste nella lezione 3.2, il codice diventa pulito e facilissimo da aggiornare se spostiamo un filo:
+
+```cpp
+#define LED_PIN 5
+#define BUTTON_PIN 3
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(LED_PIN, OUTPUT);
+  pinMode(BUTTON_PIN, INPUT);
+}
+```
+
+#### 4. Comandare e Leggere i Pin: `digitalWrite()` e `digitalRead()`
+
+Una volta configurati i pin in `setup()`, possiamo interagire con l'hardware:
+
+* **Controllare un'uscita (`OUTPUT`) con `digitalWrite()`:** imposta il pin a 5V (`HIGH`, acceso) oppure a 0V (`LOW`, spento).
+  ```cpp
+  digitalWrite(LED_PIN, HIGH); // Accende il LED (5V)
+  digitalWrite(LED_PIN, LOW);  // Spegne il LED (0V)
+  ```
+* **Leggere un ingresso (`INPUT`) con `digitalRead()`:** restituisce `HIGH` o `LOW` in base alla tensione rilevata sul pin.
+  ```cpp
+  int stato = digitalRead(BUTTON_PIN);
+
+  if (stato == HIGH) {
+    Serial.println("Pulsante premuto!");
+  }
+  ```
+
+:::note[`HIGH` e `LOW`]
+In C++ su Arduino, `HIGH` e `LOW` rappresentano **presenza** e **assenza di tensione** (5V e 0V), e corrispondono anche ai valori numerici **`1`** e **`0`**.
+:::
+
+Ecco un esempio completo di configurazione iniziale ben scritta:
+
+```cpp
+#define LED_PIN    5
+#define BUTTON_PIN 3
+
+void setup() {
+  Serial.begin(9600);           // Avvia la porta seriale
+  pinMode(LED_PIN, OUTPUT);     // LED come uscita
+  pinMode(BUTTON_PIN, INPUT);   // Pulsante come ingresso
+
+  Serial.println("Arduino pronto!");
+}
+
+void loop() {
+  // Il programma operativo continuo va qui
+}
+```
+
+#### 5. Configura i Pin e Testa il Circuito (Simulatore LIM)
+
+Prova il simulatore qui sotto: cambia la modalità di `LED_PIN` (pin 9) e `BUTTON_PIN` (pin 2), scopri cosa succede nella realtà quando **dimentichi `pinMode(LED_PIN, OUTPUT)`** oppure quando imposti un pulsante come `OUTPUT`, e osserva il codice `setup()` generato!
+
+<SetupConfigSim />
+
+:::tip[Idea chiave]
+`setup()` è la lista di controllo iniziale di Arduino: gira una volta sola all'accensione per attivare la seriale (`Serial.begin(9600)`) e dichiarare il ruolo (`OUTPUT` / `INPUT` / `INPUT_PULLUP`) di ogni pin usato nello sketch.
+:::
+
+:::caution[Errore tipico in verifica]
+Dimenticare `pinMode(LED_PIN, OUTPUT);` dentro `setup()`. In quel caso il programma compila senza errori, ma il LED — invece di accendersi brillantemente — resta quasi del tutto spento (emette solo un filo di luce), perché il pin è rimasto in `INPUT` di default!
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Quante volte viene eseguita la funzione <code>setup()</code> dopo l'accensione di Arduino?</summary>
+  <p><strong>Una sola volta</strong>, immediatamente all'avvio (o dopo la pressione del pulsante Reset sulla scheda).</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Posso usare <code>Serial.println("Test");</code> dentro <code>loop()</code> anche se non ho scritto <code>Serial.begin(9600);</code> in <code>setup()</code>.</summary>
+  <p><strong>Falso.</strong> Senza inizializzare la porta seriale con <code>Serial.begin(9600);</code> in <code>setup()</code>, nessun messaggio apparirà nel Monitor Seriale.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Ho collegato un LED al pin 9 e in <code>loop()</code> scrivo <code>digitalWrite(9, HIGH);</code>, ma il LED fa una luce quasi invisibile. Cosa ho dimenticato?</summary>
+  <p>Ho dimenticato di configurare il pin 9 come uscita scrivendo <code>pinMode(9, OUTPUT);</code> all'interno di <code>setup()</code>.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Struttura obbligatoria:** ogni sketch Arduino contiene sempre `void setup()` (eseguita una volta) e `void loop()` (ripetuta all'infinito).
+* **Seriale per il debug:** `Serial.begin(9600);` apre la comunicazione col PC; `Serial.print()` e `Serial.println()` inviano messaggi al Monitor Seriale.
+* **Configurazione pin:** `pinMode(pin, modalità)` assegna a ciascun pin il ruolo di `OUTPUT`, `INPUT` o `INPUT_PULLUP`.
+* **Comandi digitali:** `digitalWrite(pin, HIGH/LOW)` comanda le uscite; `digitalRead(pin)` legge gli ingressi.
+* **Buona pratica:** associare sempre i numeri dei pin a costanti `#define` in cima allo sketch.
+
+---
+
+### Glossario
+
+* **`setup()`:** Funzione obbligatoria di Arduino eseguita una sola volta all'accensione per configurare seriale, pin e stato iniziale del sistema.
+* **Baud Rate:** Velocità di trasmissione dei dati sulla porta seriale (espressa in bit al secondo, tipicamente `9600`).
+* **Debug:** Attività di individuazione e correzione degli errori (*bug*) di un programma, spesso svolta stampando valori sul Monitor Seriale.
+* **`pinMode()`:** Funzione Arduino che configura un pin digitale come uscita (`OUTPUT`), ingresso (`INPUT`) o ingresso con resistenza interna (`INPUT_PULLUP`).
+* **`digitalWrite()` / `digitalRead()`:** Funzioni per scrivere un livello logico (`HIGH`/`LOW`) su un pin di uscita o leggerlo da un pin di ingresso.

@@ -1,0 +1,306 @@
+---
+const id = 'lim-dht11-' + Math.random().toString(36).slice(2, 8);
+---
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="lim-header">
+    <div>
+      <div class="lim-title">Simulatore DHT11: Timing 2000 ms &amp; Controllo <code>isnan()</code></div>
+      <div class="lim-sub">Regola ambiente o simula un cavo scollegato per vedere il campionamento ogni 2 secondi.</div>
+    </div>
+    <button type="button" class="lim-btn danger-toggle" data-fault>🔌 Simula cavo scollegato (NaN)</button>
+  </div>
+
+  <div class="lim-layout">
+    <div class="lim-sliders">
+      <label class="lim-field">
+        <div class="lim-field-top">
+          <span>Temperatura ambientale</span>
+          <strong class="mono" data-t-val>23.0 °C</strong>
+        </div>
+        <input type="range" min="0" max="50" step="0.5" value="23" data-t-range />
+      </label>
+
+      <label class="lim-field">
+        <div class="lim-field-top">
+          <span>Umidità relativa</span>
+          <strong class="mono" data-h-val>55 %</strong>
+        </div>
+        <input type="range" min="20" max="90" step="1" value="55" data-h-range />
+      </label>
+
+      <div class="lim-timer-box">
+        <div class="lim-field-top">
+          <span>Timer <code>millis()</code> (intervallo obbligatorio 2000 ms)</span>
+          <strong class="mono" data-timer-ms>0 / 2000 ms</strong>
+        </div>
+        <div class="lim-progress"><div class="lim-progress-fill" data-timer-bar></div></div>
+      </div>
+
+      <div class="lim-branch" data-branch>
+        Ramo eseguito: <code>isnan(h) || isnan(t)</code> → <strong>FALSE</strong> (dati validi)
+      </div>
+    </div>
+
+    <div class="lim-serial">
+      <div class="lim-serial-head">
+        <span>Monitor Seriale (9600 baud)</span>
+        <button type="button" class="lim-mini-btn" data-clear>Pulisci</button>
+      </div>
+      <div class="lim-serial-log mono" data-log>Sensore DHT11 pronto.</div>
+    </div>
+  </div>
+
+  <div class="lim-controls">
+    <button type="button" class="lim-btn primary" data-toggle>Pausa campionamento</button>
+    <button type="button" class="lim-btn" data-force>Forza lettura ora</button>
+  </div>
+</div>
+
+<style>
+  .widget-lim {
+    --bar-fill: #38bdf8;
+    --err-fg: #fca5a5;
+  }
+  :global([data-theme='light']) .widget-lim {
+    --bar-fill: #0284c7;
+    --err-fg: #b91c1c;
+  }
+  .lim-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+  .lim-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-sub {
+    font-size: 0.86rem;
+    color: var(--sl-color-gray-2);
+  }
+  .lim-layout {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 0.9rem;
+    margin-bottom: 0.9rem;
+  }
+  .lim-sliders {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .lim-field,
+  .lim-timer-box {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.7rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .lim-field-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    gap: 0.25rem 0.5rem;
+  }
+  .lim-field-top strong {
+    flex-shrink: 0;
+  }
+  input[type='range'] {
+    width: 100%;
+    accent-color: var(--sl-color-accent);
+    cursor: pointer;
+  }
+  .lim-progress {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--diag-border);
+    overflow: hidden;
+  }
+  .lim-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--bar-fill);
+  }
+  .lim-branch {
+    padding: 0.65rem 0.85rem;
+    border-radius: 9px;
+    font-size: 0.84rem;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: var(--sl-color-text);
+  }
+  .lim-branch.err {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: #ef4444;
+  }
+  .lim-serial {
+    background: #050d14;
+    color: #e2f1ff;
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 210px;
+  }
+  .lim-serial-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.45rem 0.75rem;
+    background: rgba(194, 231, 255, 0.08);
+    border-bottom: 1px solid rgba(194, 231, 255, 0.18);
+    font-size: 0.78rem;
+    color: #93c5fd;
+  }
+  .lim-mini-btn {
+    min-height: 30px !important;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    border: 1px solid rgba(194, 231, 255, 0.3);
+    background: transparent;
+    color: #e2f1ff;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+  .lim-serial-log {
+    padding: 0.7rem 0.8rem;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    overflow-y: auto;
+    max-height: 190px;
+    flex: 1;
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .lim-controls {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .lim-btn {
+    padding: 0.45rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    font-weight: 700;
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+  .lim-btn.primary {
+    background: var(--sl-color-accent-low);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+  .lim-btn.danger-toggle.active {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: #ef4444;
+    color: var(--err-fg);
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+(() => {
+  const root = document.getElementById(id);
+  if (!root) return;
+
+  let fault = false;
+  let running = true;
+  let elapsed = 0;
+  let lastTs = performance.now();
+  const lines = ['Sensore DHT11 pronto.'];
+
+  const tRange = root.querySelector('[data-t-range]');
+  const hRange = root.querySelector('[data-h-range]');
+  const tVal = root.querySelector('[data-t-val]');
+  const hVal = root.querySelector('[data-h-val]');
+  const timerMs = root.querySelector('[data-timer-ms]');
+  const timerBar = root.querySelector('[data-timer-bar]');
+  const branchEl = root.querySelector('[data-branch]');
+  const logEl = root.querySelector('[data-log]');
+  const faultBtn = root.querySelector('[data-fault]');
+  const toggleBtn = root.querySelector('[data-toggle]');
+
+  function appendLog(line) {
+    lines.push(line);
+    if (lines.length > 10) lines.shift();
+    logEl.textContent = lines.join('\n');
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function sampleNow() {
+    if (fault) {
+      branchEl.classList.add('err');
+      branchEl.innerHTML = 'Ramo eseguito: <code>if (isnan(h) || isnan(t))</code> → <strong>TRUE!</strong> Esegue <code>return;</code>';
+      appendLog('[ERRORE] isnan() == true → Impossibile leggere dal sensore!');
+    } else {
+      const t = Number(tRange.value).toFixed(1);
+      const h = Number(hRange.value).toFixed(0);
+      branchEl.classList.remove('err');
+      branchEl.innerHTML = 'Ramo eseguito: <code>isnan(h) || isnan(t)</code> → <strong>FALSE</strong> (stampa dati validi)';
+      appendLog('Umidità: ' + h + ' %    Temperatura: ' + t + ' °C');
+    }
+  }
+
+  function updateSliders() {
+    tVal.textContent = fault ? 'NaN' : Number(tRange.value).toFixed(1) + ' °C';
+    hVal.textContent = fault ? 'NaN' : Number(hRange.value).toFixed(0) + ' %';
+  }
+
+  tRange.addEventListener('input', updateSliders);
+  hRange.addEventListener('input', updateSliders);
+
+  faultBtn.addEventListener('click', () => {
+    fault = !fault;
+    faultBtn.classList.toggle('active', fault);
+    faultBtn.textContent = fault ? '✅ Ricollega cavo SDA' : '🔌 Simula cavo scollegato (NaN)';
+    updateSliders();
+  });
+
+  toggleBtn.addEventListener('click', () => {
+    running = !running;
+    toggleBtn.textContent = running ? 'Pausa campionamento' : 'Riprendi campionamento';
+  });
+
+  root.querySelector('[data-force]').addEventListener('click', () => {
+    elapsed = 0;
+    sampleNow();
+  });
+
+  root.querySelector('[data-clear]').addEventListener('click', () => {
+    lines.length = 0;
+    logEl.textContent = '';
+  });
+
+  function tick(ts) {
+    const dt = Math.min(100, ts - lastTs);
+    lastTs = ts;
+    if (running) {
+      elapsed += dt;
+      if (elapsed >= 2000) {
+        elapsed = 0;
+        sampleNow();
+      }
+      timerMs.textContent = Math.floor(elapsed) + ' / 2000 ms';
+      timerBar.style.width = ((elapsed / 2000) * 100).toFixed(1) + '%';
+    }
+    requestAnimationFrame(tick);
+  }
+
+  updateSliders();
+  requestAnimationFrame(tick);
+})();
+</script>

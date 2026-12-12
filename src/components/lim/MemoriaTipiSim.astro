@@ -1,0 +1,629 @@
+---
+const id = 'lim-memoria-' + Math.random().toString(36).slice(2, 8);
+---
+
+<div class="widget-lim not-content no-print lim-mem" id={id}>
+  <div class="lim-mem-header">
+    <div>
+      <div class="lim-mem-badge">Simulatore LIM · SRAM &amp; Data Types</div>
+      <h4 class="lim-mem-title">Scatole di Memoria, Range, Troncamento e Overflow</h4>
+    </div>
+    <div class="lim-mem-mode" role="group" aria-label="Variabile o Costante">
+      <button type="button" class="lim-mem-pill active" data-mode="var">Variabile</button>
+      <button type="button" class="lim-mem-pill" data-mode="const">#define Costante</button>
+    </div>
+  </div>
+
+  <div class="lim-mem-types" role="group" aria-label="Scegli tipo di dato">
+    <button type="button" class="lim-mem-type active" data-type="int"><code>int</code> (2 B)</button>
+    <button type="button" class="lim-mem-type" data-type="long"><code>long</code> (4 B)</button>
+    <button type="button" class="lim-mem-type" data-type="float"><code>float</code> (4 B)</button>
+    <button type="button" class="lim-mem-type" data-type="bool"><code>bool</code> (1 B)</button>
+    <button type="button" class="lim-mem-type" data-type="char"><code>char</code> (1 B)</button>
+  </div>
+
+  <div class="lim-mem-grid">
+    <div class="lim-mem-panel">
+      <label class="lim-mem-label" for={`${id}-val`}>Valore da inserire nella scatola:</label>
+      <div class="lim-mem-input-row">
+        <input id={`${id}-val`} type="text" class="lim-mem-input" data-role="input" value="25" />
+        <button type="button" class="lim-mem-btn" data-role="modify">Modifica a runtime (+1)</button>
+      </div>
+      <input type="range" class="lim-mem-slider" data-role="slider" min="-35000" max="35000" step="1" value="25" />
+      <div class="lim-mem-presets" data-role="presets"></div>
+
+      <div class="lim-mem-code">
+        <span class="lim-mem-code-lbl">Codice C++ generato:</span>
+        <code data-role="code-line">int dato = 25;</code>
+      </div>
+    </div>
+
+    <div class="lim-mem-panel lim-mem-sram">
+      <div class="lim-mem-sram-top">
+        <span class="lim-mem-label">Occupazione SRAM (Arduino UNO: 2048 Byte)</span>
+        <strong data-role="bytes-lbl">2 Byte (16 bit)</strong>
+      </div>
+      <div class="lim-mem-boxes" data-role="boxes"></div>
+      <div class="lim-mem-meta">
+        <div><strong>Range ammesso:</strong> <span data-role="range">da -32.768 a +32.767</span></div>
+        <div><strong>Valore effettivo salvato:</strong> <code class="lim-mem-saved" data-role="saved">25</code></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lim-mem-status" data-role="status" aria-live="polite">
+    Tutto regolare: il valore rientra nei limiti del tipo selezionato.
+  </div>
+</div>
+
+<style>
+  .lim-mem {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .lim-mem-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .lim-mem-badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--sl-color-accent);
+  }
+  .lim-mem-title {
+    margin: 0.15rem 0 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-mem-mode,
+  .lim-mem-types,
+  .lim-mem-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .lim-mem-pill,
+  .lim-mem-type,
+  .lim-mem-btn,
+  .lim-mem :global(.lim-mem-preset) {
+    min-height: 40px;
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: transparent;
+    color: var(--sl-color-text);
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .lim-mem-pill:not(.active):hover,
+  .lim-mem-type:not(.active):not(:disabled):hover,
+  .lim-mem-btn:hover,
+  .lim-mem :global(.lim-mem-preset:hover) {
+    background: var(--diag-accent-soft);
+  }
+  .lim-mem-pill.active,
+  .lim-mem-type.active {
+    background: var(--sl-color-accent-low);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+    font-weight: 700;
+  }
+  .lim-mem-type:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .lim-mem-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 0.9rem;
+  }
+  .lim-mem-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    min-width: 0;
+    padding: 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+  }
+  .lim-mem-label {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--sl-color-gray-2);
+  }
+  .lim-mem-input-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .lim-mem-input {
+    flex: 1 1 120px;
+    min-width: 0;
+    min-height: 40px;
+    padding: 0.4rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    color: var(--sl-color-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .lim-mem-slider {
+    width: 100%;
+    min-height: 36px;
+    accent-color: var(--sl-color-accent);
+  }
+  .lim-mem-code {
+    padding: 0.65rem 0.8rem;
+    border-radius: 8px;
+    background: var(--diag-accent-soft);
+    border: 1px solid var(--diag-border);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.94rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    overflow-x: auto;
+    overflow-wrap: break-word;
+  }
+  .lim-mem-code-lbl {
+    font-family: system-ui, sans-serif;
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-2);
+  }
+  .lim-mem-sram-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .lim-mem-boxes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-height: 76px;
+    align-items: center;
+  }
+  .lim-mem :global(.lim-mem-byte) {
+    flex: 1 1 88px;
+    min-width: 88px;
+    box-sizing: border-box;
+    padding: 0.55rem 0.45rem;
+    border-radius: 8px;
+    border: 2px solid var(--sl-color-accent);
+    background: var(--diag-accent-soft);
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .lim-mem :global(.lim-mem-byte-title) {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--sl-color-gray-2);
+  }
+  .lim-mem :global(.lim-mem-byte-bits) {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+    margin-top: 0.2rem;
+    white-space: nowrap;
+  }
+  .lim-mem :global(.lim-mem-zero) {
+    width: 100%;
+    padding: 0.7rem;
+    border-radius: 8px;
+    border: 2px dashed var(--sl-color-accent);
+    text-align: center;
+    font-weight: 700;
+    color: var(--sl-color-accent-high);
+    overflow-wrap: break-word;
+  }
+  .lim-mem-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+    overflow-wrap: break-word;
+  }
+  .lim-mem-saved {
+    font-size: 1.05rem;
+    font-weight: 800;
+    padding: 0.1rem 0.45rem;
+    border-radius: 6px;
+    background: var(--diag-accent-soft);
+    overflow-wrap: anywhere;
+  }
+  .lim-mem-status {
+    padding: 0.8rem 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    font-size: 0.93rem;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .lim-mem-status.warn {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.15);
+  }
+  .lim-mem-status.err {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.15);
+  }
+  .lim-mem-status.ok {
+    border-color: #22c55e;
+    background: rgba(34, 197, 94, 0.12);
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+  (() => {
+    const root = document.getElementById(id);
+    if (!root) return;
+
+    const specs = {
+      int: {
+        bytes: 2,
+        range: 'da -32.768 a +32.767',
+        sliderMin: -35000,
+        sliderMax: 35000,
+        step: 1,
+        defaultVal: '25',
+        presets: [
+          { label: '25', val: '25' },
+          { label: '23.9 (Decimale!)', val: '23.9' },
+          { label: '32767 (Max)', val: '32767' },
+          { label: '32768 (Overflow!)', val: '32768' }
+        ]
+      },
+      long: {
+        bytes: 4,
+        range: 'da -2.147.483.648 a +2.147.483.647',
+        sliderMin: -100000,
+        sliderMax: 500000,
+        step: 1000,
+        defaultVal: '100000',
+        presets: [
+          { label: '384400 (Luna)', val: '384400' },
+          { label: '1000000 (1M ms)', val: '1000000' },
+          { label: '42.8 (Decimale!)', val: '42.8' }
+        ]
+      },
+      float: {
+        bytes: 4,
+        range: '~ -3.4×10³⁸ a +3.4×10³⁸ (6-7 cifre significative)',
+        sliderMin: -50,
+        sliderMax: 100,
+        step: 0.5,
+        defaultVal: '23.5',
+        presets: [
+          { label: '23.5', val: '23.5' },
+          { label: '3.1415', val: '3.1415' },
+          { label: '-12.75', val: '-12.75' }
+        ]
+      },
+      bool: {
+        bytes: 1,
+        range: 'solo true (1) oppure false (0)',
+        sliderMin: 0,
+        sliderMax: 1,
+        step: 1,
+        defaultVal: 'true',
+        presets: [
+          { label: 'true', val: 'true' },
+          { label: 'false', val: 'false' }
+        ]
+      },
+      char: {
+        bytes: 1,
+        range: '1 carattere ASCII (es. \'A\' = 65)',
+        sliderMin: 65,
+        sliderMax: 90,
+        step: 1,
+        defaultVal: 'A',
+        presets: [
+          { label: "'A'", val: 'A' },
+          { label: "'M'", val: 'M' },
+          { label: "'9'", val: '9' }
+        ]
+      }
+    };
+
+    let mode = 'var';
+    let type = 'int';
+
+    const inputEl = root.querySelector('[data-role="input"]');
+    const sliderEl = root.querySelector('[data-role="slider"]');
+    const presetsEl = root.querySelector('[data-role="presets"]');
+    const codeEl = root.querySelector('[data-role="code-line"]');
+    const bytesLbl = root.querySelector('[data-role="bytes-lbl"]');
+    const boxesEl = root.querySelector('[data-role="boxes"]');
+    const rangeEl = root.querySelector('[data-role="range"]');
+    const savedEl = root.querySelector('[data-role="saved"]');
+    const statusEl = root.querySelector('[data-role="status"]');
+    const modeBtns = Array.from(root.querySelectorAll('.lim-mem-pill'));
+    const typeBtns = Array.from(root.querySelectorAll('.lim-mem-type'));
+
+    function toByteStr(n) {
+      return (n & 0xff).toString(2).padStart(8, '0');
+    }
+
+    function renderPresets() {
+      presetsEl.innerHTML = '';
+      if (mode === 'const') {
+        const list = [
+          { label: 'Pin LED = 5', val: '5' },
+          { label: 'Pin Pulsante = 3', val: '3' },
+          { label: 'Soglia = 100', val: '100' }
+        ];
+        list.forEach((p) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'lim-mem-preset';
+          b.textContent = p.label;
+          b.addEventListener('click', () => {
+            inputEl.value = p.val;
+            evaluate();
+          });
+          presetsEl.appendChild(b);
+        });
+        return;
+      }
+      specs[type].presets.forEach((p) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'lim-mem-preset';
+        b.textContent = p.label;
+        b.addEventListener('click', () => {
+          inputEl.value = p.val;
+          evaluate();
+        });
+        presetsEl.appendChild(b);
+      });
+    }
+
+    function evaluate(triedModify = false) {
+      statusEl.className = 'lim-mem-status';
+
+      if (mode === 'const') {
+        const raw = inputEl.value.trim() || '5';
+        codeEl.textContent = `#define PIN_LED ${raw}   // Niente punto e virgola!`;
+        bytesLbl.textContent = '0 Byte in SRAM';
+        rangeEl.textContent = 'Etichetta fissa sostituita prima della compilazione';
+        savedEl.textContent = raw;
+        boxesEl.innerHTML = '';
+        const zeroDiv = document.createElement('div');
+        zeroDiv.className = 'lim-mem-zero';
+        zeroDiv.textContent = `0 Byte SRAM · Il preprocessore sostituisce PIN_LED con ${raw} nel codice`;
+        boxesEl.appendChild(zeroDiv);
+        sliderEl.disabled = true;
+
+        if (triedModify) {
+          statusEl.classList.add('err');
+          statusEl.textContent =
+            'ERRORE DI COMPILAZIONE (lvalue required): non puoi modificare una costante #define durante l\'esecuzione! Il suo valore è fisso per sempre.';
+        } else {
+          statusEl.classList.add('ok');
+          statusEl.textContent =
+            'Costante #define attiva: non occupa SRAM e protegge il numero di pin da modifiche accidentali. Prova a cliccare "Modifica a runtime (+1)"!';
+        }
+        return;
+      }
+
+      sliderEl.disabled = false;
+      const spec = specs[type];
+      const raw = inputEl.value.trim();
+      rangeEl.textContent = spec.range;
+      bytesLbl.textContent = `${spec.bytes} Byte (${spec.bytes * 8} bit)`;
+
+      let savedText = '';
+      let byteValues = [];
+      let statusKind = 'ok';
+      let statusMsg = 'Tutto regolare: il valore rientra perfettamente nella scatola di memoria scelta.';
+
+      if (type === 'int') {
+        const cleaned = raw.replace(',', '.');
+        const num = cleaned === '' ? NaN : Number(cleaned);
+        if (Number.isNaN(num)) {
+          savedText = 'ERRORE';
+          statusKind = 'err';
+          statusMsg = 'Tipo non valido: una variabile int accetta solo numeri (senza lettere).';
+          byteValues = [0, 0];
+          codeEl.textContent = `int dato = ${raw || '?'};`;
+        } else {
+          const isDecimal = !Number.isInteger(num);
+          const trunc = Math.trunc(num);
+          // 16-bit signed wrap
+          const wrapped = ((trunc + 32768) % 65536 + 65536) % 65536 - 32768;
+          const isOverflow = trunc > 32767 || trunc < -32768;
+          savedText = String(wrapped);
+          codeEl.textContent = `int dato = ${cleaned};`;
+          const u16 = wrapped & 0xffff;
+          byteValues = [(u16 >> 8) & 0xff, u16 & 0xff];
+
+          if (isOverflow) {
+            statusKind = 'err';
+            statusMsg = `OVERFLOW! ${trunc} supera i limiti di int (-32.768 .. +32.767): il contatore a 16 bit "riparte dall'altro estremo" e salva ${wrapped}! Usa long.`;
+          } else if (isDecimal) {
+            statusKind = 'warn';
+            statusMsg = `TRONCAMENTO! Hai inserito un decimale (${cleaned}) dentro un int: Arduino taglia via la parte dopo il punto e salva solo ${wrapped}. Usa float se ti servono i decimali.`;
+          }
+          if (trunc >= spec.sliderMin && trunc <= spec.sliderMax) {
+            sliderEl.value = String(trunc);
+          }
+        }
+      } else if (type === 'long') {
+        const cleaned = raw.replace(',', '.');
+        const num = cleaned === '' ? NaN : Number(cleaned);
+        if (Number.isNaN(num)) {
+          savedText = 'ERRORE';
+          statusKind = 'err';
+          statusMsg = 'Tipo non valido: long accetta numeri interi (anche molto grandi).';
+          byteValues = [0, 0, 0, 0];
+          codeEl.textContent = `long distanza = ${raw || '?'};`;
+        } else {
+          const isDecimal = !Number.isInteger(num);
+          const trunc = Math.trunc(num);
+          const isOverflow = trunc > 2147483647 || trunc < -2147483648;
+          const val32 = trunc | 0;
+          savedText = String(val32);
+          codeEl.textContent = `long distanza = ${cleaned};`;
+          byteValues = [(val32 >>> 24) & 0xff, (val32 >>> 16) & 0xff, (val32 >>> 8) & 0xff, val32 & 0xff];
+          if (isOverflow) {
+            statusKind = 'err';
+            statusMsg = `OVERFLOW su long (32 bit)! Il valore eccede ±2.147.483.647 e diventa ${val32}.`;
+          } else if (isDecimal) {
+            statusKind = 'warn';
+            statusMsg = `TRONCAMENTO! Anche long memorizza solo numeri interi: ${cleaned} diventa ${val32}.`;
+          } else if (Math.abs(trunc) <= 32767) {
+            statusKind = 'warn';
+            statusMsg = `Funziona, ma stai occupando 4 Byte invece di 2 Byte: per ${val32} basterebbe un int!`;
+          }
+          if (trunc >= spec.sliderMin && trunc <= spec.sliderMax) {
+            sliderEl.value = String(trunc);
+          }
+        }
+      } else if (type === 'float') {
+        const hasComma = raw.includes(',');
+        const cleaned = raw.replace(',', '.');
+        const num = cleaned === '' ? NaN : Number(cleaned);
+        if (Number.isNaN(num)) {
+          savedText = 'ERRORE';
+          statusKind = 'err';
+          statusMsg = 'Inserisci un numero decimale valido, usando il punto (es. 23.5).';
+          byteValues = [0, 0, 0, 0];
+          codeEl.textContent = `float temp = ${raw || '?'};`;
+        } else {
+          const buf = new ArrayBuffer(4);
+          new DataView(buf).setFloat32(0, num, false);
+          const view = new Uint8Array(buf);
+          byteValues = [view[0], view[1], view[2], view[3]];
+          savedText = String(Number(num.toPrecision(6)));
+          codeEl.textContent = `float temp = ${cleaned};`;
+          if (hasComma) {
+            statusKind = 'warn';
+            statusMsg = 'Attenzione! In C++ il separatore decimale è il PUNTO (.), non la virgola (,).';
+          }
+          if (num >= spec.sliderMin && num <= spec.sliderMax) {
+            sliderEl.value = String(num);
+          }
+        }
+      } else if (type === 'bool') {
+        const low = raw.toLowerCase();
+        const isTrue = low === 'true' || low === '1' || (Number(low) !== 0 && !Number.isNaN(Number(low)) && low !== '');
+        const bVal = low === 'false' || low === '0' ? false : isTrue;
+        savedText = bVal ? 'true (1)' : 'false (0)';
+        codeEl.textContent = `bool ledAcceso = ${bVal ? 'true' : 'false'};`;
+        byteValues = [bVal ? 1 : 0];
+        sliderEl.value = bVal ? '1' : '0';
+        statusMsg = `La variabile bool occupa 1 Byte e salva uno stato binario: ${bVal ? 'true (acceso/vero)' : 'false (spento/falso)'}.`;
+      } else if (type === 'char') {
+        const ch = raw.length > 0 ? raw[0] : 'A';
+        const code = ch.charCodeAt(0) & 0xff;
+        savedText = `'${ch}' (ASCII ${code})`;
+        codeEl.textContent = `char lettera = '${ch}';`;
+        byteValues = [code];
+        if (code >= spec.sliderMin && code <= spec.sliderMax) {
+          sliderEl.value = String(code);
+        }
+        if (raw.length > 1) {
+          statusKind = 'warn';
+          statusMsg = `Un char contiene UN SOLO carattere tra apici singoli! Solo '${ch}' entra nella scatola (per parole serve char[]).`;
+        } else {
+          statusMsg = `Il carattere '${ch}' viene salvato come 1 Byte tramite il codice numerico ASCII (${code}).`;
+        }
+      }
+
+      savedEl.textContent = savedText;
+      statusEl.classList.add(statusKind);
+      statusEl.textContent = statusMsg;
+
+      boxesEl.innerHTML = '';
+      byteValues.forEach((bv, i) => {
+        const div = document.createElement('div');
+        div.className = 'lim-mem-byte';
+        div.innerHTML = `<span class="lim-mem-byte-title">Byte ${i + 1}</span><span class="lim-mem-byte-bits">${toByteStr(bv)}</span>`;
+        boxesEl.appendChild(div);
+      });
+    }
+
+    function applyType(newType) {
+      type = newType;
+      const spec = specs[type];
+      typeBtns.forEach((b) => b.classList.toggle('active', b.dataset.type === type));
+      sliderEl.min = String(spec.sliderMin);
+      sliderEl.max = String(spec.sliderMax);
+      sliderEl.step = String(spec.step);
+      inputEl.value = spec.defaultVal;
+      renderPresets();
+      evaluate();
+    }
+
+    modeBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        mode = b.dataset.mode;
+        modeBtns.forEach((m) => m.classList.toggle('active', m.dataset.mode === mode));
+        typeBtns.forEach((tb) => { tb.disabled = mode === 'const'; });
+        if (mode === 'const') {
+          inputEl.value = '5';
+        } else {
+          inputEl.value = specs[type].defaultVal;
+        }
+        renderPresets();
+        evaluate();
+      });
+    });
+
+    typeBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        if (mode === 'const') return;
+        applyType(b.dataset.type);
+      });
+    });
+
+    inputEl.addEventListener('input', () => evaluate(false));
+    sliderEl.addEventListener('input', () => {
+      if (type === 'bool') {
+        inputEl.value = sliderEl.value === '1' ? 'true' : 'false';
+      } else if (type === 'char') {
+        inputEl.value = String.fromCharCode(Number(sliderEl.value));
+      } else {
+        inputEl.value = sliderEl.value;
+      }
+      evaluate(false);
+    });
+
+    root.querySelector('[data-role="modify"]').addEventListener('click', () => {
+      if (mode === 'const') {
+        evaluate(true);
+        return;
+      }
+      if (type === 'bool') {
+        const cur = inputEl.value.trim().toLowerCase();
+        inputEl.value = cur === 'true' || cur === '1' ? 'false' : 'true';
+      } else if (type === 'char') {
+        const code = (inputEl.value.trim().charCodeAt(0) || 65);
+        inputEl.value = String.fromCharCode(code >= 90 ? 65 : code + 1);
+      } else {
+        const n = Number(inputEl.value.replace(',', '.'));
+        inputEl.value = String(Number.isNaN(n) ? 1 : Number((n + (type === 'float' ? 0.5 : 1)).toFixed(2)));
+      }
+      evaluate(false);
+    });
+
+    applyType('int');
+  })();
+</script>

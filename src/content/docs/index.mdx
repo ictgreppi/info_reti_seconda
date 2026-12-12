@@ -1,48 +1,99 @@
 ---
 title: Scienze e Tecnologie Applicate
-description: Appunti del corso STA di seconda dell'istituto Greppi.
-template: splash # Remove or comment out this line to display the site sidebar on this page.
-hero:
-  tagline: Appunti del corso STA di seconda dell'istituto Greppi. <br/> 
-  image:
-    file: /public/favicon.svg
-  actions:
-    - text: Inizia
-      link: /appunti_sta/lezioni/
-      icon: right-arrow
-    - text: Contenuti del Corso
-      link: /appunti_sta/#contenuti-del-corso
-      icon: external
-      variant: minimal
+description: Appunti e materiale didattico per la classe seconda — Informatica e Reti (IISS Alessandro Greppi).
+tableOfContents: false
 ---
+import logoGreppi from '../../assets/greppi_net.png';
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+export const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
 
-## Contenuti del Corso
+export const moduli = [
+  {
+    badge: 'Modulo 1',
+    count: '1.1 – 1.7 + Ripasso',
+    title: '⚡ Elettricità & Circuiti',
+    desc: 'Fondamenti di elettricità, legge di Ohm, multimetro, serie e parallelo, analogico vs digitale, diodi LED e relè con flyback.',
+    href: `${base}/lezioni/01-elettricita-e-circuiti/00-overview/`,
+  },
+  {
+    badge: 'Modulo 2',
+    count: '2.1 – 2.5 + Ripasso',
+    title: '♾️ Arduino',
+    desc: 'Physical computing con Arduino UNO, IDE, breadboard, input/output digitali, pull-up/pull-down, comunicazione seriale, ADC e PWM.',
+    href: `${base}/lezioni/03-arduino/00-overview/`,
+  },
+  {
+    badge: 'Modulo 3',
+    count: '3.1 – 3.10 + Ripasso',
+    title: '💻 Programmazione 1',
+    desc: 'Basi del C++ per Arduino, costanti e variabili, funzioni, setup() e loop(), if/else, logica booleana, switch, cicli while/for e array.',
+    href: `${base}/lezioni/04-programmazione-1/00-overview/`,
+  },
+  {
+    badge: 'Modulo 4',
+    count: '4.1 – 4.11 + Ripasso',
+    title: '🖥️ Programmazione 2',
+    desc: 'Tipi unsigned, multitasking con millis(), buzzer passivo, sensori DHT11/temperatura/ultrasuoni, display LCD 16x2, 7 segmenti, matrici, keypad e random().',
+    href: `${base}/lezioni/05-programmazione-2/00-overview/`,
+  },
+  {
+    badge: 'Esercizi',
+    count: '5 sfide',
+    title: '⏱️ Esercizi su millis()',
+    desc: 'Percorso guidato di esercizi pratici per padroneggiare temporizzazione parallela, debounce e macchine a stati senza delay().',
+    href: `${base}/esercizi/01-millis/`,
+  },
+  {
+    badge: 'Laboratorio',
+    count: '3 schede',
+    title: '🔌 Attività LAB — Elettronica',
+    desc: 'Calcolo della resistenza equivalente, verifica sperimentale della legge di Ohm su LED e montaggio pratico del relè.',
+    href: `${base}/progetti/elettronica/00-calcolo-req/`,
+    highlight: true,
+  },
+  {
+    badge: 'Laboratorio',
+    count: '6 progetti',
+    title: '🛠️ Attività LAB — Arduino',
+    desc: 'Progetti completi dal monitor ambientale e termometro LCD fino a F1 Reaction Test, Tris su keypad e Smart Desk Station finale.',
+    href: `${base}/progetti/arduino/01-dht11-buzzer/`,
+    highlight: true,
+  },
+];
 
-<CardGrid stagger>
-	<Card title="Elettricità & Circuiti" icon="seti:notebook">
-		Impara come funziona l'elettricità e la base dei circuiti elettrici.
-	</Card>
-	<Card title="Legge di Ohm" icon="seti:vite">
-		Impara cos'è la legge di Ohm, importante tra i circuiti elettrici.
-	</Card>
-	<Card title="Circuiti Fisici" icon="rocket">
-		Impara le basi dei circuiti su breadboard.
-	</Card>
-	<Card title="Componenti Base" icon="setting">
-		Crea circuiti con LED, pulsanti, resistenze e relè.
-	</Card>
-	<Card title="Arduino" icon="laptop">
-		Impara ad utilizzare la scheda Arduino
-	</Card>
-	<Card title="Programmazione" icon="seti:cpp">
-		Impara le basi della programmazione con C++ e la scheda Arduino per creare circuiti intelligenti.
-	</Card>
-	<Card title="Componenti Avanzati" icon="seti:config">
-		Impara a usare componenti più complessi, come sensori di temperatura e umidità, schermi LCD e altri.
-	</Card>
-	<Card title="Circuiti Avanzati" icon="seti:crystal_embedded">
-		Impara a far funzionare più componenti simultaneamente con millis() e a controllare i nuovi componenti più complessi.
-	</Card>
-</CardGrid>
+<div class="home-dashboard not-content">
+  <section class="home-hero-card">
+    <img src={logoGreppi.src} alt="Logo Istituto Greppi" class="home-hero-logo" />
+    <div class="home-hero-body">
+      <span class="home-hero-kicker">Classe Seconda · STA / Informatica e Reti</span>
+      <p class="home-hero-lead">
+        Il presente materiale non rappresenta l'unica risorsa dalla quale studiare; si ribadisce l'importanza di:
+      </p>
+      <ul class="home-hero-list">
+        <li>prendere appunti durante le lezioni in aula</li>
+        <li>esercitarsi regolarmente con Tinkercad e il kit Arduino in laboratorio</li>
+        <li>consultare il materiale condiviso su Teams</li>
+      </ul>
+      <p class="home-hero-author">Dispensa a cura del Prof. Privitera</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="home-section-title">Percorso del Corso</h2>
+    <div class="module-grid">
+      {moduli.map((m) => (
+        <a
+          href={m.href}
+          class={m.highlight ? 'module-card module-card--highlight' : 'module-card'}
+        >
+          <div class="module-card-top">
+            <span class="module-badge">{m.badge}</span>
+            <span class="module-count">{m.count}</span>
+          </div>
+          <h3 class="module-title">{m.title}</h3>
+          <p class="module-desc">{m.desc}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+</div>

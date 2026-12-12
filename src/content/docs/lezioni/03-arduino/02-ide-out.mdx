@@ -1,0 +1,133 @@
+---
+title: "2.2 L'Ambiente di Sviluppo (IDE) e l'Output Digitale"
+description: "Struttura di uno sketch Arduino con setup() e loop(), controllo di un LED tramite output digitale, dimensionamento del resistore di protezione e uso della breadboard."
+---
+
+import BlinkBreadboardSim from '/src/components/lim/BlinkBreadboardSim.astro';
+
+### Introduzione
+
+Nella prima lezione abbiamo esplorato l'hardware di Arduino e imparato a riconoscere microcontrollore, pin e segnali elettrici; ora è il momento di dargli vita attraverso il software.
+
+In questa lezione scopriremo l'**Ambiente di Sviluppo (IDE)**, impareremo la struttura fondamentale di ogni programma per Arduino e analizzeremo il nostro primo circuito pratico: far lampeggiare un LED utilizzando una **breadboard**. L'obiettivo è comprendere esattamente come una riga di codice scritta al computer si traduca in un'azione fisica — un **Output Digitale** — nel mondo reale.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. L'Ambiente di Sviluppo e lo "Sketch"
+
+Per istruire il microcontrollore utilizziamo un software gratuito chiamato **IDE** (*Integrated Development Environment*). I programmi scritti per Arduino prendono il nome di **"sketch"** e utilizzano un linguaggio di programmazione derivato dal **C / C++** (basato sul progetto Wiring).
+
+Ogni sketch di Arduino è organizzato obbligatoriamente in **due funzioni principali**:
+
+| Funzione | Quando viene eseguita | Frequenza | Compito principale |
+| :--- | :--- | :--- | :--- |
+| **`setup()`** | All'accensione o alla pressione del pulsante Reset | **Una sola volta** | Inizializzare il sistema (es. impostare i pin come `INPUT` o `OUTPUT`, avviare la seriale) |
+| **`loop()`** | Subito dopo la fine di `setup()` | **All'infinito** | Eseguire ciclicamente il cuore del programma finché la scheda resta alimentata |
+
+Nel codice è inoltre buona pratica inserire dei **commenti**, cioè note testuali completamente ignorate dal compilatore ma preziose per chi legge o modifica il programma:
+*   `//` introduce un commento su **una singola riga**;
+*   `/* ... */` racchiude commenti estesi su **più righe**.
+
+![Interfaccia dell'IDE di Arduino](/info_reti_seconda/immagini/ide_arduino.png)
+*Figura 1: L'interfaccia dell'IDE di Arduino durante la compilazione di uno sketch.*
+
+#### 2. Il primo Output Digitale: Lo sketch "Blink"
+
+Il programma **"Blink"** (lampeggio) è il classico *"Hello World!"* dell'elettronica programmabile. L'obiettivo è accendere un LED collegato al pin 13 per un secondo e spegnerlo per un altro secondo, ripetutamente.
+
+```cpp
+int led = 13; // Diamo un nome al pin a cui è collegato il LED
+
+void setup() {
+  // Inizializza il pin digitale come uscita (OUTPUT)
+  pinMode(led, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(led, HIGH);   // Accende il LED (porta il livello di tensione a HIGH / 5V)
+  delay(1000);               // Aspetta un secondo (1000 millisecondi)
+  digitalWrite(led, LOW);    // Spegne il LED (porta il livello di tensione a LOW / 0V)
+  delay(1000);               // Aspetta un secondo
+}
+```
+
+Analizziamo i tre comandi fondamentali usati nello sketch:
+*   **`pinMode(led, OUTPUT)`:** Comunica ad Arduino che dal pin 13 dovrà *uscire* corrente per comandare un componente esterno.
+*   **`digitalWrite(led, HIGH)` / `digitalWrite(led, LOW)`:** Scrive uno stato logico digitale sul pin, attivando (5 V) o interrompendo (0 V) l'erogazione di tensione.
+*   **`delay(1000)`:** Ferma temporaneamente l'esecuzione del programma per il numero di millisecondi indicato (`1000 ms = 1 secondo`).
+
+#### 3. Il LED e la Protezione Elettrica
+
+Un **LED** (*Light Emitting Diode*) è un diodo che emette luce quando è attraversato da corrente elettrica. Essendo un componente **polarizzato**, ha un verso obbligato per funzionare correttamente: la corrente deve entrare dal piedino più lungo, chiamato **Anodo (+)**, e uscire dal piedino più corto (spesso vicino a un bordo appiattito della cupola), chiamato **Catodo (-)**.
+
+I pin digitali di Arduino erogano una tensione fissa di **5 V**. I LED standard, tuttavia, sono progettati per sopportare correnti molto basse (circa **20 mA**, cioè `0,02 A`) e tensioni di lavoro inferiori (da **1,2 V a 3,8 V** a seconda del colore). Se collegassimo il LED direttamente tra il pin 13 e `GND`, la corrente crescerebbe in modo incontrollato e il LED si brucerebbe all'istante (rischiando di danneggiare anche il pin di Arduino).
+
+Per evitare che questo accada, dobbiamo assorbire la tensione in eccesso e limitare la corrente inserendo un **resistore in serie** al LED. Applicando la Legge di Ohm (considerando ad esempio un LED rosso con caduta di tensione di circa 2 V):
+
+<div class="formula-box">R = (V_pin − V_LED) / I = (5 V − 2 V) / 0,02 A = 150 Ω → valore commerciale sicuro: 220 Ω o 330 Ω</div>
+
+Un resistore da **220 Ω** o **330 Ω** risulta quindi ideale per far brillare il LED in totale sicurezza collegandolo a un pin da 5 V.
+
+#### 4. La Prototipazione sulla Breadboard
+
+Per collegare fisicamente il LED e la resistenza ai pin di Arduino senza ricorrere al saldatore, utilizziamo uno strumento indispensabile: la **Breadboard** (o basetta sperimentale).
+
+Lo sviluppo di un circuito è un processo iterativo che richiede test e modifiche veloci. La breadboard non richiede saldature ed è completamente riusabile, perciò è lo standard mondiale per realizzare circuiti temporanei in laboratorio. All'interno dei suoi fori si nascondono delle lamelle metalliche elastiche che collegano elettricamente i componenti semplicemente infilandone i terminali:
+*   Le **lunghe linee orizzontali** lungo i bordi (spesso segnate in rosso `+` e blu/nero `-`) sono piste continue usate per distribuire l'alimentazione (5 V e GND).
+*   I **fori centrali** sono raggruppati in piccole **colonne verticali indipendenti da 5 fori**, separate al centro da un canale isolante (utile per inserire circuiti integrati).
+
+![Breadboard e Circuito Blink](/info_reti_seconda/immagini/breadboard_blink.png)
+*Figura 2: Schema di collegamento di un LED e di una resistenza ad Arduino tramite breadboard.*
+
+Usa il simulatore interattivo qui sotto per osservare l'esecuzione passo-passo del `loop()`, cambiare i tempi di `delay()` e attivare i "raggi X" sulle piste interne della breadboard:
+
+<BlinkBreadboardSim />
+
+:::tip[Idea chiave]
+Ogni istruzione software ha una conseguenza elettrica immediata: `digitalWrite(13, HIGH)` equivale a chiudere un interruttore collegando il pin a **5 V**, mentre il resistore da **220 Ω** fa da "valvola di sicurezza" che impedisce al LED e al pin di bruciarsi.
+:::
+
+:::caution[Errore tipico in verifica]
+Dimenticare `pinMode(led, OUTPUT)` dentro `setup()`, oppure inserire entrambi i piedini del LED (o del resistore) nella **stessa colonna verticale** della breadboard: in quel caso la pista metallica sottostante mette il componente in cortocircuito e la corrente lo salta completamente!
+:::
+
+---
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Che differenza c'è tra il comportamento della funzione <code>setup()</code> e quello della funzione <code>loop()</code>?</summary>
+  <p><code>setup()</code> viene eseguita <strong>una sola volta</strong> all'accensione o al reset della scheda per preparare pin e periferiche; <code>loop()</code> viene ripetuta <strong>ciclicamente all'infinito</strong> subito dopo la fine di <code>setup()</code>.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Un LED si può collegare in qualunque verso, purché in serie sia presente una resistenza da 220 Ω.</summary>
+  <p><strong>Falso.</strong> Il LED è un diodo <strong>polarizzato</strong>: se si invertono Anodo (+) e Catodo (-), il diodo blocca il passaggio della corrente e non si accende (anche se la resistenza è presente).</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Uno studente scrive il codice Blink ma omette l'ultimo <code>delay(1000)</code> dopo <code>digitalWrite(led, LOW)</code>. Cosa succederà al LED nella realtà?</summary>
+  <p>Il LED sembrerà <strong>sempre acceso</strong>! Appena esegue <code>digitalWrite(led, LOW)</code>, il <code>loop()</code> ricomincia immediatamente in pochi microsecondi riportando subito il pin su <code>HIGH</code>: l'occhio umano non riesce a percepire uno spegnimento così breve.</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **IDE e Sketch:** I programmi per Arduino (detti *sketch*) si scrivono tramite l'IDE in un linguaggio derivato dal C/C++ e si commentano con `//` o `/* ... */`.
+*   **Struttura `setup()` e `loop()`:** `setup()` imposta le configurazioni iniziali una sola volta; `loop()` esegue il ciclo principale all'infinito.
+*   **Output Digitale:** Si abilita il pin in uscita con `pinMode(pin, OUTPUT)` e si accende/spegne la tensione da 5 V con `digitalWrite(pin, HIGH/LOW)` e pause `delay(ms)`.
+*   **LED e Resistore:** Il LED è polarizzato (Anodo `+` lungo, Catodo `-` corto) e richiede obbligatoriamente un resistore in serie (tipicamente 220 Ω o 330 Ω) per limitare la corrente a valori sicuri.
+*   **Breadboard:** Permette di assemblare circuiti senza saldature sfruttando piste orizzontali per l'alimentazione e colonne verticali indipendenti da 5 fori per i componenti.
+
+---
+
+### Glossario
+
+*   **Anodo / Catodo:** I due terminali di un componente polarizzato come il LED: l'Anodo (+) è il piedino più lungo da collegare verso il polo positivo, il Catodo (-) è il più corto da collegare verso massa (GND).
+*   **Breadboard:** Basetta forata di prototipazione con lamelle metalliche interne, usata per assemblare e testare circuiti elettronici in modo rapido e senza saldature.
+*   **Delay:** Istruzione software (`delay(ms)`) che sospende l'esecuzione del microcontrollore per il numero di millisecondi indicato, bloccando temporaneamente le istruzioni successive.
+*   **IDE:** *Integrated Development Environment* (Ambiente di Sviluppo Integrato); il software sul PC usato per scrivere, compilare e caricare il codice sulla scheda Arduino.
+*   **Sketch:** Nome convenzionale dato al codice sorgente di un programma scritto e salvato nell'IDE di Arduino.

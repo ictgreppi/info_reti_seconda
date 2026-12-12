@@ -1,0 +1,126 @@
+---
+title: "1.6 Il Diodo e il Diodo LED"
+description: "Funzionamento del diodo a semiconduttore, polarizzazione diretta e inversa, riconoscimento dei terminali del LED e dimensionamento del resistore limitatore."
+---
+
+import LedPolarizzazioneSim from '/src/components/lim/LedPolarizzazioneSim.astro';
+
+### Introduzione
+
+Fino a questo punto abbiamo incontrato componenti come i resistori, che non hanno un verso obbligato e si comportano allo stesso modo indipendentemente dalla direzione della corrente. In questa lezione facciamo un salto di qualità introducendo i **semiconduttori** e il componente più emblematico della loro famiglia: il **diodo**.
+
+Capiremo come un diodo agisca come una vera e propria "valvola a senso unico" per l'elettricità e come progettare correttamente un circuito con la sua variante luminosa più famosa — il **LED** — calcolando il resistore di protezione necessario per accenderlo in piena sicurezza senza bruciarlo.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Cos'è un Diodo? La Valvola a Senso Unico
+
+Un **diodo** è un componente elettronico a due terminali realizzato con materiali semiconduttori (generalmente silicio). La sua funzione principale è immediata da visualizzare: **permette alla corrente elettrica di scorrere in una sola direzione**, bloccandola quasi completamente nella direzione opposta.
+
+I due terminali del diodo hanno nomi e funzioni ben precisi:
+
+*   **Anodo (A):** il polo positivo.
+*   **Catodo (K):** il polo negativo (contraddistinto fisicamente da una fascetta argentata o nera stampata sul corpo del diodo).
+
+![Simbolo circuitale e aspetto fisico del Diodo](/info_reti_seconda/immagini/struttura_diodo.jpg)
+*Figura 1: Aspetto fisico di un diodo al silicio e suo simbolo nel circuito (la freccia del triangolo indica il verso consentito alla corrente convenzionale).*
+
+**Analogia pratica:** Immagina il diodo come una **valvola di non ritorno** inserita in un tubo dell'acqua. Quando l'acqua (la corrente) spinge nel verso giusto, lo sportello si apre e lascia passare il flusso; se prova a scorrere al contrario, lo sportello sbatte contro la guarnizione e blocca completamente il passaggio.
+
+#### 2. Polarizzazione Diretta e Polarizzazione Inversa
+
+Il comportamento del diodo dipende interamente da come colleghiamo i poli del generatore ai suoi terminali:
+
+| Stato del Diodo | Collegamento | Comportamento nel Circuito |
+| :--- | :--- | :--- |
+| **Polarizzazione Diretta** | Positivo (`+`) all'**Anodo (A)**, Negativo (`−`) al **Catodo (K)** | La "valvola" si apre e il diodo conduce corrente (interruttore chiuso) |
+| **Polarizzazione Inversa** | Positivo (`+`) al **Catodo (K)**, Negativo (`−`) all'**Anodo (A)** | La "valvola" si chiude e blocca la corrente (circuito aperto) |
+
+1.  **Polarizzazione Diretta:** Colleghiamo il polo positivo della batteria all'Anodo e il negativo al Catodo. La valvola si apre e la corrente scorre liberamente: il diodo si comporta quasi come un filo conduttore chiuso.
+2.  **Polarizzazione Inversa:** Invertiamo i collegamenti (positivo al Catodo, negativo all'Anodo). La valvola si chiude ermeticamente e nel circuito non passa corrente.
+
+*Nota fondamentale:* Quando un diodo è in polarizzazione diretta e conduce corrente, "trattiene" ai propri capi una tensione pressoché fissa chiamata **caduta di tensione (o tensione di soglia, `V_f`)**. Per i comuni diodi rettificatori al silicio vale circa **`0,7 V`**.
+
+#### 3. Il Diodo LED (Light Emitting Diode)
+
+Il **LED** (*Light Emitting Diode*, ovvero diodo a emissione di luce) è un diodo speciale che, attraversato dalla corrente in polarizzazione diretta, trasforma l'energia elettrica in luce (fotoni). Il colore emesso dipende dal materiale semiconduttore impiegato e determina anche la tensione di soglia `V_LED` (da circa `2,0 V` per il rosso fino a `3,2–3,5 V` per il blu e il bianco).
+
+Come riconoscere i terminali di un LED fisico sul banco di laboratorio?
+
+*   Il reoforo ("gambetto") più **lungo** è l'**Anodo (`+`)**.
+*   Il reoforo più **corto** — corrispondente anche al lato **piatto (smussato)** sul bordo della lente in plastica — è il **Catodo (`−`)**.
+
+![Come riconoscere Anodo e Catodo in un LED](/info_reti_seconda/immagini/riconoscere_led.jpg)
+*Figura 2: Identificazione dei terminali di un LED tramite la lunghezza dei reofori e la smussatura del contenitore.*
+
+#### 4. Come Usare un LED in un Circuito (Calcolo del Resistore di Limitazione)
+
+I LED sono componenti **non-ohmici** molto delicati. Una volta superata la loro tensione di soglia, la loro resistenza interna diventa piccolissima: se li colleghiamo direttamente a una batteria (per esempio da `9 V` o anche `5 V` di Arduino), la corrente cresce in modo incontrollato e **brucia il LED in una frazione di secondo**.
+
+Per questo motivo, **un LED deve SEMPRE essere collegato in serie a un resistore di limitazione**, che funge da "freno" per mantenere la corrente entro il valore di sicurezza.
+
+Per dimensionare il resistore giusto applichiamo la Prima Legge di Ohm conoscendo due dati tecnici dal datasheet del LED:
+1.  **`V_LED`** (o `V_f`): la caduta di tensione caratteristica del LED (es. ~`2,0 V` per un LED rosso).
+2.  **`I_LED`**: la corrente nominale di funzionamento sicuro (tipicamente `15–20 mA`, ovvero `0,015–0,02 A`).
+
+La tensione che resta sul resistore è `V_batteria − V_LED`, quindi la formula di dimensionamento è:
+
+<div class="formula-box">
+  R = (V<sub>batteria</sub> − V<sub>LED</sub>) / I<sub>LED</sub>
+</div>
+
+> **Esempio pratico:** Vogliamo accendere un LED rosso (`V_LED = 2 V`, `I_LED = 20 mA = 0,02 A`) usando una batteria da `9 V`.
+> Calcolo: `R = (9 − 2) / 0,02 = 7 / 0,02 = 350 Ω`.
+> Sceglieremo il valore commerciale standard più vicino (es. **`330 Ω`** o, per maggiore sicurezza, **`390 Ω`**).
+
+![Circuito con batteria, resistenza e LED](/info_reti_seconda/immagini/circuito_resistenza_led.jpg)
+*Figura 3: Circuito standard per l'accensione di un LED in sicurezza.*
+
+<LedPolarizzazioneSim />
+
+:::tip[Idea chiave]
+Un LED ha due regole inviolabili: **rispetta la polarità** (Anodo al `+`, Catodo al `−`) e **inserisci sempre un resistore in serie** calcolato con `R = (V_cc − V_LED) / I_LED`. Se il valore esatto non esiste in commercio, scegliere il valore standard immediatamente superiore garantisce maggiore durata al LED!
+:::
+
+:::caution[Errore tipico in verifica]
+Due errori ricorrenti nel calcolo del resistore per LED: dimenticare di **sottrarre `V_LED`** da `V_batteria` (calcolando erroneamente `V_batteria / I_LED`) e dimenticare di **convertire i milliampere in Ampere** (`20 mA = 0,02 A`, non `20 A`!).
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Quale resistore di limitazione serve per alimentare un LED blu (<code>V_LED = 3,2 V</code>, <code>I_LED = 20 mA</code>) con una tensione di 5 V (es. un pin di Arduino)?</summary>
+  <p><code>R = (5 − 3,2) / 0,02 = 1,8 / 0,02 = 90 Ω</code>. In laboratorio si sceglie il valore commerciale immediatamente superiore, cioè <strong>100 Ω</strong>.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Se collego un LED al contrario (polarizzazione inversa) a una pila da 5 V con il resistore in serie, il LED si brucia istantaneamente.</summary>
+  <p><strong>Falso.</strong> In polarizzazione inversa il LED agisce come un circuito aperto (la valvola si chiude): non scorre corrente e il LED rimane semplicemente <strong>spento</strong> (purché la tensione inversa non superi la tensione di rottura del componente).</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Uno studente monta su breadboard un LED bianco (<code>V_f = 3,5 V</code>) in serie a un resistore da 220 Ω alimentato da due pile stilo in serie (<code>3,0 V</code> totali), con polarità corretta, ma il LED resta completamente spento. Perché?</summary>
+  <p>Perché la tensione di alimentazione (<code>3,0 V</code>) è <strong>inferiore alla tensione di soglia</strong> del LED bianco (<code>3,5 V</code>): il diodo non riesce a entrare in conduzione!</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **Il Diodo:** Componente a semiconduttore che lascia scorrere la corrente in un solo verso, dall'Anodo (`+`) al Catodo (`−`).
+*   **Polarizzazione:** In **diretta** il diodo conduce (con una caduta di tensione tipica di `0,7 V` per il silicio); in **inversa** blocca la corrente.
+*   **Il LED:** Diodo che emette luce quando polarizzato direttamente; si riconosce dal reoforo lungo (Anodo) e dal reoforo corto / lato piatto (Catodo).
+*   **Resistore di limitazione:** Obbligatorio in serie a ogni LED per evitare correnti distruttive; si dimensiona con `R = (V_batteria − V_LED) / I_LED`.
+
+---
+
+### Glossario
+
+*   **Anodo (A):** Terminale positivo di un diodo (reoforo più lungo nel LED).
+*   **Caduta di Tensione (`V_f` o `V_LED`):** Tensione assorbita ai capi di un diodo o LED quando conduce in polarizzazione diretta (`~0,7 V` per diodi al silicio, `2,0–3,5 V` per i LED a seconda del colore).
+*   **Catodo (K):** Terminale negativo di un diodo (fascetta argentata sui diodi rettificatori; reoforo più corto e bordo piatto nei LED).
+*   **LED (Light Emitting Diode):** Diodo a semiconduttore progettato per emettere radiazione luminosa quando attraversato da corrente in polarizzazione diretta.
+*   **Polarizzazione Diretta:** Collegamento con polo positivo sull'Anodo e negativo sul Catodo che consente al diodo di condurre corrente.
+*   **Polarizzazione Inversa:** Collegamento invertito (positivo sul Catodo, negativo sull'Anodo) che porta il diodo in interdizione bloccando il flusso di corrente.

@@ -1,0 +1,406 @@
+---
+const id = 'lim-adc-' + Math.random().toString(36).slice(2, 8);
+---
+
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="adc-header">
+    <div class="adc-title-group">
+      <span class="adc-badge">Simulatore LIM</span>
+      <h4>Conversione ADC: Campionamento (Nyquist), Quantizzazione &amp; Rumore</h4>
+    </div>
+    <div class="adc-bits" role="group" aria-label="Bit di quantizzazione">
+      <button type="button" class="adc-btn" data-bits="2">2 bit (4 liv.)</button>
+      <button type="button" class="adc-btn active" data-bits="3">3 bit (8 liv.)</button>
+      <button type="button" class="adc-btn" data-bits="4">4 bit (16 liv.)</button>
+    </div>
+  </div>
+
+  <div class="adc-controls">
+    <label class="adc-slider">
+      <div class="adc-s-head">
+        <span>Frequenza Campionamento <strong>f<sub>s</sub></strong> (segnale f<sub>max</sub> = 2 Hz)</span>
+        <strong data-lbl="fs">12 Hz</strong>
+      </div>
+      <input type="range" min="2" max="24" step="1" value="12" data-in="fs" />
+    </label>
+
+    <label class="adc-slider">
+      <div class="adc-s-head">
+        <span>Rumore / Interferenza Elettrica</span>
+        <strong data-lbl="noise">10%</strong>
+      </div>
+      <input type="range" min="0" max="40" step="2" value="10" data-in="noise" />
+    </label>
+  </div>
+
+  <div class="adc-nyquist ok" data-el="nyquist">
+    ✅ <strong>Teorema di Nyquist rispettato:</strong> f<sub>s</sub> = 12 Hz ≥ 2·f<sub>max</sub> (4 Hz). Il segnale campionato segue fedelmente l'onda originale.
+  </div>
+
+  <div class="adc-stage">
+    <div class="adc-stage-head">
+      <span>1. Onda Analogica (blu) vs Segnale Quantizzato a gradini (arancione) e Campioni</span>
+      <span class="adc-legend" data-el="alias-leg"></span>
+    </div>
+    <svg viewBox="0 0 640 250" class="adc-svg" role="img" aria-label="Grafico campionamento e quantizzazione ADC" data-el="svg-adc"></svg>
+  </div>
+
+  <div class="adc-codes-box">
+    <span class="adc-codes-lbl">Codici binari generati dall'ADC (primi campioni):</span>
+    <div class="adc-codes" data-el="codes"></div>
+  </div>
+
+  <div class="adc-stage">
+    <div class="adc-stage-head">
+      <span>2. Confronto Tenuta al Rumore: Segnale Analogico vs Digitale Binario Rigenerato</span>
+      <strong data-el="noise-status" style="font-size:0.82rem;">Digitale integro (0 errori)</strong>
+    </div>
+    <svg viewBox="0 0 640 156" class="adc-svg" role="img" aria-label="Confronto rumore analogico e digitale" data-el="svg-noise"></svg>
+  </div>
+</div>
+
+<style>
+  .widget-lim {
+    --adc-cyan: #38bdf8;
+    --adc-green: #10b981;
+    --adc-amber: #f59e0b;
+    --adc-red: #f87171;
+  }
+  :global([data-theme='light']) .widget-lim {
+    --adc-cyan: #0369a1;
+    --adc-green: #047857;
+    --adc-amber: #b45309;
+    --adc-red: #dc2626;
+  }
+  .adc-legend {
+    color: var(--adc-red);
+  }
+  .adc-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .adc-title-group h4 {
+    margin: 0.25rem 0 0;
+    font-size: 1.05rem;
+    color: var(--sl-color-accent-high);
+  }
+  .adc-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--diag-accent-soft);
+    color: var(--sl-color-accent);
+  }
+  .adc-bits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .adc-btn {
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .adc-btn.active {
+    background: var(--sl-color-accent);
+    color: var(--sl-color-bg);
+    border-color: var(--sl-color-accent);
+  }
+  .adc-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 0.85rem;
+  }
+  .adc-slider {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: 8px;
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+  }
+  .adc-s-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.86rem;
+    gap: 0.5rem;
+  }
+  .adc-s-head strong {
+    font-family: ui-monospace, monospace;
+    color: var(--sl-color-accent);
+  }
+  .adc-slider input[type='range'] {
+    width: 100%;
+    height: 30px;
+    accent-color: var(--sl-color-accent);
+  }
+  .adc-nyquist {
+    padding: 0.7rem 0.95rem;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    margin-bottom: 0.85rem;
+    border: 1.5px solid transparent;
+  }
+  .adc-nyquist.ok {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: #10b981;
+  }
+  .adc-nyquist.err {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: #ef4444;
+  }
+  .adc-stage {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.7rem;
+    margin-bottom: 0.8rem;
+  }
+  .adc-stage-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--sl-color-gray-2);
+    margin-bottom: 0.4rem;
+  }
+  .adc-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .adc-codes-box {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 8px;
+    padding: 0.65rem 0.85rem;
+    margin-bottom: 0.8rem;
+  }
+  .adc-codes-lbl {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--sl-color-gray-2);
+    margin-bottom: 0.45rem;
+  }
+  .adc-codes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+(() => {
+  const root = document.getElementById(id);
+  if (!root) return;
+
+  const st = { fs: 12, bits: 3, noise: 10 };
+  const fMax = 2; // 2 cicli in 1 secondo
+
+  const inFs = root.querySelector('[data-in="fs"]');
+  const inNoise = root.querySelector('[data-in="noise"]');
+  const lblFs = root.querySelector('[data-lbl="fs"]');
+  const lblNoise = root.querySelector('[data-lbl="noise"]');
+  const nyqBox = root.querySelector('[data-el="nyquist"]');
+  const svgAdc = root.querySelector('[data-el="svg-adc"]');
+  const svgNoise = root.querySelector('[data-el="svg-noise"]');
+  const codesDiv = root.querySelector('[data-el="codes"]');
+  const aliasLeg = root.querySelector('[data-el="alias-leg"]');
+  const noiseStatus = root.querySelector('[data-el="noise-status"]');
+
+  // Rumore deterministico pseudo-casuale per stabilità visiva alla LIM
+  function pseudoNoise(i) {
+    const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
+    return (x - Math.floor(x)) * 2 - 1;
+  }
+
+  function render() {
+    lblFs.textContent = `${st.fs} Hz`;
+    lblNoise.textContent = `${st.noise}%`;
+
+    const aliasing = st.fs < 2 * fMax;
+    if (aliasing) {
+      nyqBox.className = 'adc-nyquist err';
+      nyqBox.innerHTML = `⚠️ <strong>ALIASING!</strong> f<sub>s</sub> = ${st.fs} Hz &lt; 2·f<sub>max</sub> (4 Hz). I campioni sono troppo pochi: la linea rossa ricostruisce un'onda falsa a frequenza sbagliata!`;
+      aliasLeg.textContent = 'Linea rossa = onda distorta da aliasing';
+    } else {
+      nyqBox.className = 'adc-nyquist ok';
+      nyqBox.innerHTML = `✅ <strong>Nyquist rispettato:</strong> f<sub>s</sub> = ${st.fs} Hz ≥ 2·f<sub>max</sub> (4 Hz) con <strong>${Math.pow(2, st.bits)} livelli</strong> (${st.bits} bit).`;
+      aliasLeg.textContent = '';
+    }
+
+    // --- SVG 1: Campionamento & Quantizzazione ---
+    const padL = 56, padR = 20, padT = 24, padB = 42;
+    const W = 640 - padL - padR;
+    const H = 250 - padT - padB;
+    const levels = Math.pow(2, st.bits);
+    let html = '';
+
+    // Livelli di quantizzazione
+    for (let lv = 0; lv < levels; lv++) {
+      const y = padT + H - (lv / (levels - 1)) * H;
+      html += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${padL + W}" y2="${y.toFixed(1)}" stroke="var(--diag-border)" stroke-width="1" stroke-dasharray="3,3" />`;
+      const showLabel = levels <= 8 ? true : lv % 3 === 0;
+      if (showLabel) {
+        const bin = lv.toString(2).padStart(st.bits, '0');
+        html += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-family="ui-monospace,monospace" font-size="11" font-weight="600" fill="var(--sl-color-gray-2)">${bin}</text>`;
+      }
+    }
+
+    // Onda analogica originale (sinusoide 2 Hz su 0..1s)
+    let origD = '';
+    const steps = 160;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const val = 0.5 + 0.45 * Math.sin(2 * Math.PI * fMax * t);
+      const x = padL + t * W;
+      const y = padT + H - val * H;
+      origD += (i === 0 ? 'M ' : ' L ') + `${x.toFixed(1)} ${y.toFixed(1)}`;
+    }
+    html += `<path d="${origD}" fill="none" stroke="var(--adc-cyan)" stroke-width="2.5" stroke-opacity="0.85" />`;
+
+    // Campioni a frequenza fs
+    const nSamples = st.fs;
+    const samplePts = [];
+    let stairD = '';
+    let reconD = '';
+    for (let k = 0; k <= nSamples; k++) {
+      const t = k / nSamples;
+      if (t > 1.0001) break;
+      const val = 0.5 + 0.45 * Math.sin(2 * Math.PI * fMax * t);
+      const qIdx = Math.max(0, Math.min(levels - 1, Math.round(val * (levels - 1))));
+      const qVal = qIdx / (levels - 1);
+      const x = padL + t * W;
+      const yQ = padT + H - qVal * H;
+      const bin = qIdx.toString(2).padStart(st.bits, '0');
+      samplePts.push({ x, yQ, bin });
+
+      if (k === 0) {
+        stairD = `M ${x.toFixed(1)} ${yQ.toFixed(1)}`;
+        reconD = `M ${x.toFixed(1)} ${yQ.toFixed(1)}`;
+      } else {
+        const prev = samplePts[k - 1];
+        stairD += ` L ${x.toFixed(1)} ${prev.yQ.toFixed(1)} L ${x.toFixed(1)} ${yQ.toFixed(1)}`;
+        reconD += ` L ${x.toFixed(1)} ${yQ.toFixed(1)}`;
+      }
+    }
+
+    html += `<path d="${stairD}" fill="none" stroke="var(--adc-amber)" stroke-width="2.5" />`;
+    if (aliasing) {
+      html += `<path d="${reconD}" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="6,4" />`;
+    }
+    samplePts.forEach((p) => {
+      html += `<circle cx="${p.x.toFixed(1)}" cy="${p.yQ.toFixed(1)}" r="4.2" fill="var(--adc-amber)" stroke="var(--sl-color-bg)" stroke-width="1.5" />`;
+    });
+
+    html += `<text x="${padL + W / 2}" y="232" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--sl-color-gray-2)">Tempo (0 → 1 secondo)</text>`;
+    svgAdc.innerHTML = html;
+
+    // Codici binari
+    const maxBadges = Math.min(samplePts.length, 14);
+    let badgesHtml = '';
+    for (let i = 0; i < maxBadges; i++) {
+      badgesHtml += `<span style="display:inline-block;padding:2px 6px;border-radius:5px;background:var(--diag-accent-soft);border:1px solid var(--diag-border);font-family:ui-monospace,monospace;font-size:0.8rem;font-weight:700;color:var(--sl-color-accent-high);">${samplePts[i].bin}</span>`;
+    }
+    if (samplePts.length > maxBadges) {
+      badgesHtml += `<span style="font-size:0.8rem;color:var(--sl-color-gray-2);align-self:center;">… (+${samplePts.length - maxBadges} campioni)</span>`;
+    }
+    codesDiv.innerHTML = badgesHtml;
+
+    // --- SVG 2: Confronto Rumore Analogico vs Digitale ---
+    const noiseAmp = st.noise / 100;
+    let nHtml = '';
+    // Sinistra: Analogico + rumore
+    nHtml += `<rect x="14" y="14" width="298" height="128" rx="8" fill="none" stroke="var(--diag-border)" />`;
+    nHtml += `<text x="24" y="34" font-size="11" font-weight="700" fill="var(--adc-cyan)">Analogico con rumore (${st.noise}%)</text>`;
+    let aClean = '';
+    let aNoisy = '';
+    for (let i = 0; i <= 90; i++) {
+      const t = i / 90;
+      const x = 24 + t * 278;
+      const clean = Math.sin(2 * Math.PI * 2 * t);
+      const noisy = clean + pseudoNoise(i) * noiseAmp * 1.4;
+      const yc = 90 - clean * 28;
+      const yn = Math.max(50, Math.min(130, 90 - noisy * 28));
+      aClean += (i === 0 ? 'M ' : ' L ') + `${x.toFixed(1)} ${yc.toFixed(1)}`;
+      aNoisy += (i === 0 ? 'M ' : ' L ') + `${x.toFixed(1)} ${yn.toFixed(1)}`;
+    }
+    nHtml += `<path d="${aClean}" fill="none" stroke="var(--adc-cyan)" stroke-opacity="0.3" stroke-width="2" stroke-dasharray="3,3" />`;
+    nHtml += `<path d="${aNoisy}" fill="none" stroke="${st.noise > 0 ? 'var(--adc-amber)' : 'var(--adc-cyan)'}" stroke-width="2.2" />`;
+
+    // Destra: Digitale binario (1 0 1 1 0 1) + rumore vs soglia 50%
+    nHtml += `<rect x="328" y="14" width="298" height="128" rx="8" fill="none" stroke="var(--diag-border)" />`;
+    nHtml += `<text x="338" y="34" font-size="11" font-weight="700" fill="var(--adc-green)">Digitale (soglia) — bit: 1 0 1 1 0 1</text>`;
+    // Linea soglia
+    nHtml += `<line x1="338" y1="90" x2="614" y2="90" stroke="#ef4444" stroke-width="1" stroke-dasharray="4,3" />`;
+    const seq = [1, 0, 1, 1, 0, 1];
+    let dNoisy = '';
+    let dRegen = '';
+    let bitErrors = 0;
+    for (let b = 0; b < seq.length; b++) {
+      const bx0 = 338 + b * 46;
+      const bitVal = seq[b];
+      let sumSample = 0;
+      const sub = 12;
+      for (let s = 0; s < sub; s++) {
+        const x = bx0 + (s / sub) * 46;
+        const n = pseudoNoise(b * 20 + s) * noiseAmp * 1.15;
+        const v = bitVal + n;
+        if (s >= 4 && s <= 8) sumSample += v;
+        const y = Math.max(50, Math.min(130, 120 - v * 60));
+        dNoisy += (b === 0 && s === 0 ? 'M ' : ' L ') + `${x.toFixed(1)} ${y.toFixed(1)}`;
+      }
+      const avg = sumSample / 5;
+      const dec = avg >= 0.5 ? 1 : 0;
+      if (dec !== bitVal) bitErrors++;
+      const yr = dec === 1 ? 60 : 120;
+      dRegen += (b === 0 ? `M ${bx0} ${yr}` : ` L ${bx0} ${yr}`) + ` L ${bx0 + 46} ${yr}`;
+    }
+    nHtml += `<path d="${dNoisy}" fill="none" stroke="#94a3b8" stroke-width="1.6" />`;
+    nHtml += `<path d="${dRegen}" fill="none" stroke="var(--adc-green)" stroke-width="2.6" />`;
+    svgNoise.innerHTML = nHtml;
+
+    noiseStatus.textContent =
+      bitErrors === 0
+        ? '✅ Digitale rigenerato al 100% (0 errori di bit!)'
+        : `⚠️ Rumore estremo: ${bitErrors} errori di bit`;
+    noiseStatus.style.color = bitErrors === 0 ? 'var(--adc-green)' : 'var(--adc-red)';
+  }
+
+  root.querySelectorAll('[data-bits]').forEach((b) => {
+    b.addEventListener('click', () => {
+      st.bits = Number(b.dataset.bits);
+      root.querySelectorAll('[data-bits]').forEach((x) => x.classList.toggle('active', x === b));
+      render();
+    });
+  });
+  inFs.addEventListener('input', () => {
+    st.fs = Number(inFs.value);
+    render();
+  });
+  inNoise.addEventListener('input', () => {
+    st.noise = Number(inNoise.value);
+    render();
+  });
+
+  render();
+})();
+</script>

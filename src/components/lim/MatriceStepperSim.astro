@@ -1,0 +1,335 @@
+---
+const id = 'lim-matrice-' + Math.random().toString(36).slice(2, 8);
+const rows = [0, 1, 2];
+const cols = [0, 1, 2, 3];
+---
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="lim-header">
+    <div>
+      <div class="lim-title">Esploratore Matrice 2D (<code>3×4</code>) &amp; Cicli <code>for</code> Annidati</div>
+      <div class="lim-sub">Clicca una cella per incrementarne il valore oppure avvia la scansione passo-passo per seguire gli indici <code>r</code> e <code>c</code>.</div>
+    </div>
+    <div class="lim-vars mono">
+      <span>r = <strong data-r-val>0</strong></span>
+      <span>c = <strong data-c-val>0</strong></span>
+      <span data-expr>matrice[0][0] = 1</span>
+    </div>
+  </div>
+
+  <div class="lim-layout-wrap">
+    <div class="lim-layout">
+      <div>
+        <div class="mat-head">
+          <span></span>
+          {cols.map((c) => <span class="mat-idx">Col {c}</span>)}
+        </div>
+        {rows.map((r) => (
+          <div class="mat-row">
+            <span class="mat-idx">Riga {r}</span>
+            {cols.map((c) => (
+              <button type="button" class="mat-cell" data-r={r} data-c={c}>
+                <span class="cell-coord">[{r}][{c}]</span>
+                <strong class="cell-val">{r * 4 + c + 1}</strong>
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <div class="lim-side">
+        <pre class="lim-code mono" data-code>for (int r = 0; r &lt; 3; r++) &#123;
+  for (int c = 0; c &lt; 4; c++) &#123;
+    Serial.print(matrice[r][c]);
+  &#125;
+  Serial.println();
+&#125;</pre>
+        <div class="lim-serial">
+          <div class="lim-serial-head">Monitor Seriale</div>
+          <pre class="lim-serial-body mono" data-serial>(Premi Passo o Play per stampare)</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lim-controls">
+    <button type="button" class="lim-btn primary" data-step>⏭️ Passo</button>
+    <button type="button" class="lim-btn primary" data-play>▶️ Play</button>
+    <button type="button" class="lim-btn" data-reset>🔄 Reset scansione</button>
+  </div>
+</div>
+
+<style>
+  .lim-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+  .lim-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-sub {
+    font-size: 0.85rem;
+    color: var(--sl-color-gray-2);
+  }
+  .lim-vars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 8px;
+    background: var(--diag-accent-soft);
+    border: 1px solid var(--sl-color-accent);
+    font-size: 0.84rem;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-layout-wrap {
+    container-type: inline-size;
+    margin-bottom: 0.9rem;
+  }
+  .lim-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .lim-layout > * {
+    min-width: 0;
+  }
+  @container (max-width: 600px) {
+    .lim-layout { grid-template-columns: 1fr; }
+  }
+  .mat-head,
+  .mat-row {
+    display: grid;
+    grid-template-columns: 48px repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    align-items: center;
+  }
+  .mat-head { margin-bottom: 6px; }
+  .mat-row + .mat-row { margin-top: 6px; }
+  .mat-idx {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-align: center;
+    color: var(--sl-color-gray-2);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: nowrap;
+  }
+  .mat-cell {
+    min-width: 0;
+    width: 100%;
+    padding: 0.25rem 0.15rem;
+    min-height: 54px !important;
+    border-radius: 9px;
+    border: 2px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .mat-cell:hover {
+    border-color: var(--sl-color-accent);
+  }
+  .mat-cell.visited {
+    background: var(--diag-accent-soft);
+  }
+  .mat-cell.active {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.24);
+    transform: scale(1.04);
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
+  }
+  .cell-coord {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.68rem;
+    color: var(--sl-color-gray-2);
+  }
+  .cell-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 1.15rem;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-side {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .lim-code {
+    margin: 0;
+    padding: 0.7rem 0.8rem;
+    border-radius: 9px;
+    background: #050d14;
+    color: #c2e7ff;
+    border: 1px solid var(--diag-border);
+    font-size: 0.78rem;
+    line-height: 1.45;
+    overflow-x: auto;
+  }
+  .lim-serial {
+    border-radius: 9px;
+    border: 1px solid var(--diag-border);
+    background: #050d14;
+    color: #86efac;
+    overflow: hidden;
+    flex: 1;
+  }
+  .lim-serial-head {
+    padding: 0.35rem 0.7rem;
+    background: rgba(194, 231, 255, 0.08);
+    border-bottom: 1px solid rgba(194, 231, 255, 0.16);
+    font-size: 0.75rem;
+    color: #93c5fd;
+  }
+  .lim-serial-body {
+    margin: 0;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    min-height: 76px;
+  }
+  .lim-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .lim-btn {
+    padding: 0.45rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    font-weight: 700;
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+  .lim-btn.primary {
+    background: var(--sl-color-accent-low);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+(() => {
+  const root = document.getElementById(id);
+  if (!root) return;
+
+  const ROWS = 3;
+  const COLS = 4;
+  const data = [
+    [1, 2, 3, 4],
+    [5, 6, 7, 8],
+    [9, 10, 11, 12],
+  ];
+
+  let stepIdx = -1; // -1 = not started, 0..11 = visiting cell
+  let timer = null;
+
+  const cells = Array.from(root.querySelectorAll('.mat-cell'));
+  const rVal = root.querySelector('[data-r-val]');
+  const cVal = root.querySelector('[data-c-val]');
+  const exprEl = root.querySelector('[data-expr]');
+  const serialEl = root.querySelector('[data-serial]');
+  const playBtn = root.querySelector('[data-play]');
+
+  function render() {
+    const curR = stepIdx >= 0 ? Math.floor(stepIdx / COLS) : 0;
+    const curC = stepIdx >= 0 ? stepIdx % COLS : 0;
+
+    rVal.textContent = stepIdx >= 0 ? String(curR) : '-';
+    cVal.textContent = stepIdx >= 0 ? String(curC) : '-';
+    exprEl.textContent = stepIdx >= 0
+      ? 'matrice[' + curR + '][' + curC + '] = ' + data[curR][curC]
+      : 'Pronto alla scansione';
+
+    cells.forEach((cell) => {
+      const r = Number(cell.getAttribute('data-r'));
+      const c = Number(cell.getAttribute('data-c'));
+      const idx = r * COLS + c;
+      cell.querySelector('.cell-val').textContent = String(data[r][c]);
+      cell.classList.toggle('active', idx === stepIdx);
+      cell.classList.toggle('visited', stepIdx >= 0 && idx < stepIdx);
+    });
+
+    if (stepIdx < 0) {
+      serialEl.textContent = '(Premi Passo o Play per stampare)';
+    } else {
+      let out = '';
+      for (let i = 0; i <= stepIdx; i++) {
+        const r = Math.floor(i / COLS);
+        const c = i % COLS;
+        out += '[' + data[r][c] + ']';
+        if (c === COLS - 1) out += '\n';
+      }
+      serialEl.textContent = out;
+    }
+  }
+
+  function stopPlay() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+      playBtn.textContent = '▶️ Play';
+    }
+  }
+
+  function advance() {
+    if (stepIdx >= ROWS * COLS - 1) {
+      stopPlay();
+      stepIdx = 0;
+    } else {
+      stepIdx++;
+    }
+    render();
+    if (stepIdx === ROWS * COLS - 1) {
+      stopPlay();
+    }
+  }
+
+  cells.forEach((cell) => {
+    cell.addEventListener('click', () => {
+      const r = Number(cell.getAttribute('data-r'));
+      const c = Number(cell.getAttribute('data-c'));
+      data[r][c] = (data[r][c] % 99) + 1;
+      exprEl.textContent = 'Modificato: matrice[' + r + '][' + c + '] = ' + data[r][c];
+      render();
+    });
+  });
+
+  root.querySelector('[data-step]').addEventListener('click', () => {
+    stopPlay();
+    advance();
+  });
+
+  playBtn.addEventListener('click', () => {
+    if (timer) {
+      stopPlay();
+    } else {
+      if (stepIdx >= ROWS * COLS - 1) stepIdx = -1;
+      playBtn.textContent = '⏸️ Pausa';
+      advance();
+      timer = setInterval(advance, 550);
+    }
+  });
+
+  root.querySelector('[data-reset]').addEventListener('click', () => {
+    stopPlay();
+    stepIdx = -1;
+    render();
+  });
+
+  render();
+})();
+</script>

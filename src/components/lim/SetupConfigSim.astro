@@ -1,0 +1,366 @@
+---
+const id = 'lim-setup-' + Math.random().toString(36).slice(2, 8);
+---
+
+<div class="widget-lim not-content no-print lim-setup" id={id}>
+  <div class="lim-setup-header">
+    <div>
+      <div class="lim-setup-badge">Simulatore LIM · setup() &amp; pinMode()</div>
+      <h4 class="lim-setup-title">Configuratore Pin: cosa succede se sbagli o dimentichi pinMode?</h4>
+    </div>
+    <button type="button" class="lim-setup-btn lim-setup-btn-pri" data-role="test">Testa Circuito ▶</button>
+  </div>
+
+  <div class="lim-setup-grid">
+    <div class="lim-setup-card">
+      <div class="lim-setup-card-title">1. Configura i Pin in <code>setup()</code></div>
+      <div class="lim-setup-field">
+        <label for={`${id}-led`}>Pin 9 — <strong>LED_PIN</strong></label>
+        <select id={`${id}-led`} class="lim-setup-select" data-role="led-mode">
+          <option value="OUTPUT" selected>OUTPUT (Corretto per LED)</option>
+          <option value="FORGOT">Dimenticato! (nessun pinMode)</option>
+          <option value="INPUT">INPUT</option>
+          <option value="INPUT_PULLUP">INPUT_PULLUP</option>
+        </select>
+      </div>
+
+      <div class="lim-setup-field">
+        <label for={`${id}-btn`}>Pin 2 — <strong>BUTTON_PIN</strong></label>
+        <select id={`${id}-btn`} class="lim-setup-select" data-role="btn-mode">
+          <option value="INPUT" selected>INPUT (con resistenza pull-down)</option>
+          <option value="INPUT_PULLUP">INPUT_PULLUP (resistenza interna)</option>
+          <option value="FORGOT">Dimenticato! (nessun pinMode)</option>
+          <option value="OUTPUT">OUTPUT (Errore su pulsante!)</option>
+        </select>
+      </div>
+
+      <div class="lim-setup-code">
+        <pre data-role="code-out"></pre>
+      </div>
+    </div>
+
+    <div class="lim-setup-card lim-setup-board">
+      <div class="lim-setup-card-title">2. Mini-Board Interattiva</div>
+      <div class="lim-setup-hw">
+        <div class="lim-setup-hw-item">
+          <div class="lim-setup-led off" data-role="led-bulb" aria-label="Stato LED"></div>
+          <div class="lim-setup-hw-lbl"><strong>LED (Pin 9)</strong></div>
+          <div class="lim-setup-hw-sub" data-role="led-state">Spento</div>
+        </div>
+
+        <div class="lim-setup-hw-item">
+          <button type="button" class="lim-setup-push" data-role="push-btn">Premi Pulsante (Pin 2)</button>
+          <div class="lim-setup-hw-sub" data-role="btn-state">Rilasciato · digitalRead(2) → LOW</div>
+        </div>
+      </div>
+
+      <div class="lim-setup-diag" data-role="diag" aria-live="polite">
+        Scegli le modalità e premi <strong>Testa Circuito</strong> oppure clicca sul pulsante fisico!
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .lim-setup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .lim-setup-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .lim-setup-badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--sl-color-accent);
+  }
+  .lim-setup-title {
+    margin: 0.15rem 0 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-setup-btn {
+    min-height: 40px;
+    padding: 0.45rem 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: filter 0.15s;
+  }
+  .lim-setup-btn:hover {
+    filter: brightness(1.08);
+  }
+  .lim-setup-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 0.9rem;
+  }
+  .lim-setup-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+  }
+  .lim-setup-card-title {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-setup-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+    font-size: 0.9rem;
+  }
+  .lim-setup-select {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    min-height: 40px;
+    padding: 0.4rem 0.65rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    color: var(--sl-color-text);
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+  .lim-setup-code {
+    min-width: 0;
+  }
+  .lim-setup-code pre {
+    margin: 0;
+    padding: 0.75rem;
+    border-radius: 8px;
+    background: var(--diag-surface);
+    border: 1px solid var(--diag-border);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-x: auto;
+    color: var(--sl-color-text);
+  }
+  .lim-setup-hw {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem;
+    border-radius: 10px;
+    border: 1px dashed var(--diag-border);
+    background: var(--diag-surface);
+  }
+  .lim-setup-hw-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1 1 140px;
+    min-width: 0;
+    gap: 0.45rem;
+    text-align: center;
+  }
+  .lim-setup-led {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 3px solid var(--diag-border);
+    transition: all 0.2s ease;
+  }
+  .lim-setup-led.off {
+    background: #334155;
+    box-shadow: none;
+  }
+  .lim-setup-led.bright {
+    background: #22c55e;
+    border-color: #86efac;
+    box-shadow: 0 0 24px #22c55e, 0 0 42px rgba(34, 197, 94, 0.55);
+  }
+  .lim-setup-led.dim {
+    background: rgba(34, 197, 94, 0.3);
+    border-color: #4ade80;
+    box-shadow: 0 0 6px rgba(34, 197, 94, 0.35);
+  }
+  .lim-setup-push {
+    min-height: 46px;
+    padding: 0.55rem 1rem;
+    border-radius: 10px;
+    border: 2px solid var(--sl-color-accent);
+    background: var(--diag-accent-soft);
+    color: var(--sl-color-accent-high);
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .lim-setup-push.pressed {
+    background: var(--sl-color-accent-low);
+    transform: translateY(2px);
+  }
+  .lim-setup-hw-sub {
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-2);
+  }
+  .lim-setup-diag {
+    padding: 0.75rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    font-size: 0.9rem;
+    line-height: 1.48;
+  }
+  .lim-setup-diag.ok {
+    border-color: #22c55e;
+    background: rgba(34, 197, 94, 0.13);
+  }
+  .lim-setup-diag.warn {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.15);
+  }
+  .lim-setup-diag.err {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.15);
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+  (() => {
+    const root = document.getElementById(id);
+    if (!root) return;
+
+    const ledSel = root.querySelector('[data-role="led-mode"]');
+    const btnSel = root.querySelector('[data-role="btn-mode"]');
+    const codeOut = root.querySelector('[data-role="code-out"]');
+    const ledBulb = root.querySelector('[data-role="led-bulb"]');
+    const ledState = root.querySelector('[data-role="led-state"]');
+    const pushBtn = root.querySelector('[data-role="push-btn"]');
+    const btnState = root.querySelector('[data-role="btn-state"]');
+    const diagEl = root.querySelector('[data-role="diag"]');
+
+    let pressed = false;
+
+    function updateCode() {
+      const lm = ledSel.value;
+      const bm = btnSel.value;
+      const lines = [
+        '#define LED_PIN 9',
+        '#define BUTTON_PIN 2',
+        '',
+        'void setup() {',
+        '  Serial.begin(9600);',
+        lm === 'FORGOT' ? '  // pinMode(LED_PIN, ...); <-- DIMENTICATO!' : `  pinMode(LED_PIN, ${lm});`,
+        bm === 'FORGOT' ? '  // pinMode(BUTTON_PIN, ...); <-- DIMENTICATO!' : `  pinMode(BUTTON_PIN, ${bm});`,
+        '}'
+      ];
+      codeOut.textContent = lines.join('\n');
+    }
+
+    function simulate() {
+      updateCode();
+      const lm = ledSel.value;
+      const bm = btnSel.value;
+
+      // Button reading
+      let reading = 'LOW';
+      let wantLedOn = false;
+      let notes = [];
+      let severity = 'ok';
+
+      if (bm === 'INPUT') {
+        reading = pressed ? 'HIGH' : 'LOW';
+        wantLedOn = pressed;
+      } else if (bm === 'INPUT_PULLUP') {
+        reading = pressed ? 'LOW' : 'HIGH';
+        wantLedOn = pressed;
+        notes.push('INPUT_PULLUP attivo: la logica del pulsante è invertita (rilasciato = HIGH, premuto = LOW).');
+      } else if (bm === 'FORGOT') {
+        reading = pressed ? 'HIGH' : 'LOW';
+        wantLedOn = pressed;
+        severity = 'warn';
+        notes.push('Hai dimenticato pinMode(BUTTON_PIN, INPUT): all\'avvio Arduino parte in INPUT di default, ma ometterlo è una cattiva pratica e rende il codice poco chiaro.');
+      } else if (bm === 'OUTPUT') {
+        reading = 'CORTOCIRCUITO!';
+        wantLedOn = false;
+        severity = 'err';
+        notes.push('PERICOLO! Hai configurato il pulsante come OUTPUT: premendolo rischi di mandare in cortocircuito il pin del microcontrollore!');
+      }
+
+      btnState.textContent = `${pressed ? 'Premuto' : 'Rilasciato'} · digitalRead(2) → ${reading}`;
+      pushBtn.classList.toggle('pressed', pressed);
+      pushBtn.textContent = pressed ? 'Rilascia Pulsante (Pin 2)' : 'Premi Pulsante (Pin 2)';
+
+      // LED behavior
+      ledBulb.className = 'lim-setup-led';
+      if (lm === 'OUTPUT') {
+        if (wantLedOn) {
+          ledBulb.classList.add('bright');
+          ledState.textContent = 'Acceso al 100% (5V · ~15 mA)';
+        } else {
+          ledBulb.classList.add('off');
+          ledState.textContent = 'Spento (0V)';
+        }
+      } else if (lm === 'FORGOT' || lm === 'INPUT') {
+        if (wantLedOn) {
+          ledBulb.classList.add('dim');
+          ledState.textContent = 'QUASI SPENTO! (luce flebile ~0.1 mA)';
+          severity = severity === 'err' ? 'err' : 'warn';
+          notes.push('Senza pinMode(LED_PIN, OUTPUT), digitalWrite(9, HIGH) attiva solo la resistenza interna di pull-up (~30 kΩ): il LED emette appena un filo di luce!');
+        } else {
+          ledBulb.classList.add('off');
+          ledState.textContent = 'Spento (pin in INPUT)';
+          if (severity === 'ok') severity = 'warn';
+          notes.push('Premi il pulsante o "Testa Circuito" per vedere cosa succede al LED quando manca pinMode(LED_PIN, OUTPUT)!');
+        }
+      } else if (lm === 'INPUT_PULLUP') {
+        ledBulb.classList.add('dim');
+        ledState.textContent = 'Sempre debolmente acceso (~0.1 mA)';
+        severity = severity === 'err' ? 'err' : 'warn';
+        notes.push('INPUT_PULLUP sul LED alimenta il diodo attraverso la resistenza interna: luce debolissima e non controllabile correttamente!');
+      }
+
+      if (notes.length === 0) {
+        notes.push(
+          wantLedOn
+            ? 'Circuito perfetto! Il pulsante viene letto correttamente e il LED si accende a piena luminosità.'
+            : 'Configurazione corretta! Premi il pulsante (o "Testa Circuito") per accendere il LED.'
+        );
+      }
+
+      diagEl.className = 'lim-setup-diag ' + severity;
+      diagEl.textContent = notes.join(' ');
+    }
+
+    ledSel.addEventListener('change', simulate);
+    btnSel.addEventListener('change', simulate);
+    pushBtn.addEventListener('click', () => {
+      pressed = !pressed;
+      simulate();
+    });
+    root.querySelector('[data-role="test"]').addEventListener('click', () => {
+      pressed = true;
+      simulate();
+    });
+
+    simulate();
+  })();
+</script>

@@ -1,0 +1,122 @@
+---
+title: "4.1 Valori unsigned"
+description: "Come funzionano i limiti di memoria dei tipi numerici in C++, cosa significa la parola chiave unsigned e cos'è il fenomeno dell'overflow."
+---
+
+import SignedUnsignedSim from '/src/components/lim/SignedUnsignedSim.astro';
+
+### Introduzione
+
+Nel modulo precedente abbiamo imparato a dichiarare variabili di tipo `int`, `float`, `char` e `bool`, e a usarle per contare cicli, leggere sensori e gestire condizioni. Fino a questo momento, però, abbiamo trattato i numeri come se potessero crescere all'infinito, proprio come accade sui quaderni di matematica.
+
+Su un microcontrollore reale come **Arduino**, invece, la memoria è finita e preziosa: ogni tipo di variabile occupa un numero fisso di byte, e questo impone un limite preciso ai valori rappresentabili. In questa lezione scopriremo perché i numeri su Arduino "hanno un tetto", cosa significa la parola chiave **`unsigned`** e perché capirlo oggi è indispensabile per padroneggiare la gestione del tempo con `millis()` nella prossima lezione.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. I Numeri in Memoria hanno un Limite
+
+In matematica i numeri interi sono infiniti, ma in un microcontrollore ogni variabile vive in uno spazio di memoria di dimensione fissa, misurato in **bit** (cifre binarie `0` e `1`) e **byte** (gruppi di 8 bit).
+
+Per esempio, su Arduino Uno il tipo `int` occupa **2 byte (16 bit)** di memoria. Con 16 bit si possono formare esattamente **2¹⁶ = 65.536** combinazioni binarie distinte, e quindi al massimo 65.536 valori diversi. Ma di preciso, quali valori sono? Dipende dal fatto che la variabile preveda o meno il **segno**.
+
+#### 2. Numeri con Segno: `int` (`signed`)
+
+Per default, `int` è un numero **con segno** (`signed`): può contenere valori positivi, negativi oppure zero. Per distinguere i numeri negativi da quelli positivi, il bit più significativo (quello più a sinistra, detto **MSB**) viene usato come indicatore del segno (mediante la codifica in *complemento a due*).
+
+I 65.536 valori disponibili vengono quindi divisi a metà tra numeri negativi e numeri positivi:
+
+<div class="formula-box">int (16 bit con segno) ➔ da -32.768 a +32.767</div>
+
+La metà della capacità viene spesa per i numeri negativi. Questa scelta è fondamentale quando lavoriamo con temperature sotto zero, differenze, offset o coordinate che possono scendere sotto lo zero.
+
+#### 3. Numeri senza Segno: `unsigned`
+
+Se siamo certi che una variabile conterrà **solo valori positivi o zero** (come un contatore di millisecondi, una distanza o un punteggio), possiamo aggiungere la parola chiave **`unsigned`** davanti al tipo. Questo dice al compilatore di Arduino: *"non mi servono i numeri negativi, usa tutti i bit disponibili per rappresentare numeri positivi."*
+
+<div class="formula-box">unsigned int (16 bit senza segno) ➔ da 0 a 65.535</div>
+
+La capacità totale in memoria non cambia (sempre 2 byte e sempre 65.536 valori distinti), ma l'intero intervallo si sposta sui numeri non negativi, raddoppiando il valore massimo raggiungibile:
+
+```cpp
+int normale = -500;             // ✅ Può essere negativo
+unsigned int positivo = 60000;  // ✅ Valore impossibile con int normale
+unsigned int errore = -1;       // ❌ Comportamento imprevedibile (wrap-around a 65535!)
+```
+
+:::danger[Non assegnare valori negativi a una variabile `unsigned`]
+Se si assegna un numero negativo a una variabile `unsigned`, Arduino non dà errore di compilazione, ma interpreta quei bit come un numero positivo enorme (ad esempio `-1` in `unsigned int` diventa `65535`). La parola `unsigned` è una "promessa" che facciamo al compilatore: *"questo valore non sarà mai negativo"*, e sta al programmatore mantenerla.
+:::
+
+#### 4. Overflow e Wrap-Around: l'Effetto Contachilometri
+
+Cosa succede se una variabile raggiunge il suo valore massimo e aggiungiamo `+1`? Esattamente come accade nel vecchio contachilometri meccanico di un'auto quando passa da `99999` a `00000`, il valore "riparte dall'inizio" dell'intervallo. Questo fenomeno si chiama **overflow** (o **wrap-around**):
+
+* Un `unsigned int` a `65535` + `1` riparte da **`0`**.
+* Un `int` con segno a `+32767` + `1` ribalta il bit di segno e salta improvvisamente a **`-32768`**!
+
+Sperimentalo dal vivo sul simulatore qui sotto: prova a raggiungere il limite massimo sia a 8 bit sia a 16 bit e osserva cosa accade ai bit in memoria!
+
+<SignedUnsignedSim />
+
+#### 5. Tabella dei Principali Tipi Numerici su Arduino
+
+La stessa logica di `signed` e `unsigned` si applica a tutti i tipi interi su Arduino (architettura AVR a 8 bit, come Arduino Uno):
+
+| Tipo | Dimensione | Con segno (`signed`) | Senza segno (`unsigned`) | Uso tipico |
+| :--- | :---: | :--- | :--- | :--- |
+| `byte` (`uint8_t`) | 1 byte (8 bit) | — | da `0` a `255` | Pin, valori PWM, colori RGB |
+| `int` | 2 byte (16 bit) | da `-32.768` a `32.767` | — | Contatori, differenze, `analogRead()` |
+| `unsigned int` | 2 byte (16 bit) | — | da `0` a `65.535` | Contatori positivi grandi |
+| `long` | 4 byte (32 bit) | da `-2.147.483.648` a `2.147.483.647` | — | Calcoli grandi, `pulseIn()` |
+| `unsigned long` | 4 byte (32 bit) | — | da `0` a `4.294.967.295` | Tempi con **`millis()`** e `micros()` |
+
+:::tip[Idea chiave]
+La parola chiave `unsigned` non aggiunge memoria: mantiene identico il numero di byte della variabile, ma elimina la metà negativa dell'intervallo per raddoppiare il valore positivo massimo rappresentabile.
+:::
+
+:::caution[Errore tipico in verifica]
+Scrivere che `unsigned int` "occupa più memoria di `int`" oppure pensare che `unsigned int x = -1;` produca `0` o un errore del compilatore. In realtà entrambi occupano **2 byte** (16 bit), e `-1` assegnato a un `unsigned int` diventa **`65535`** per effetto del wrap-around!
+:::
+
+:::tip[Collegamento con il Laboratorio]
+La scelta corretta tra `int`, `unsigned int` e `unsigned long` sarà la base per gli esercizi pratici sul multitasking nella sezione [Esercizi su `millis()`](/info_reti_seconda/esercizi/01-millis/).
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Quanti valori distinti può rappresentare un tipo da 2 byte (16 bit) su Arduino, e come cambia l'intervallo passando da <code>int</code> a <code>unsigned int</code>?</summary>
+  <p>Con 16 bit si rappresentano sempre <strong>2¹⁶ = 65.536</strong> valori distinti. Con <code>int</code> (con segno) vanno da <code>-32.768</code> a <code>+32.767</code>; con <code>unsigned int</code> (senza segno) vanno da <code>0</code> a <code>65.535</code>.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Una variabile <code>unsigned long</code> occupa più byte in memoria rispetto a una variabile <code>long</code>.</summary>
+  <p><strong>Falso.</strong> Entrambe occupano esattamente <strong>4 byte (32 bit)</strong>. Cambia soltanto l'interpretazione dei bit: <code>unsigned long</code> rinuncia ai numeri negativi per arrivare fino a oltre 4,29 miliardi.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Un contatore dichiarato come <code>unsigned int vita = 0;</code> viene decrementato con <code>vita = vita - 1;</code>. Lo studente si aspetta che <code>vita</code> resti a <code>0</code> o diventi <code>-1</code>. Cosa succede davvero?</summary>
+  <p>Si verifica un <strong>underflow (wrap-around)</strong>: non potendo rappresentare <code>-1</code>, la variabile salta al massimo valore dell'intervallo, cioè <strong>65.535</strong>! Prima di sottrarre a una variabile <code>unsigned</code> bisogna sempre verificare che sia maggiore di zero.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Memoria finita:** Ogni tipo numerico su Arduino occupa un numero fisso di byte (1, 2 o 4), che determina quanti valori distinti può contenere (`2ⁿ` con `n` bit).
+* **Con segno (`signed`):** È il comportamento predefinito di `int` e `long`; il bit più significativo gestisce il segno, dividendo la capacità tra negativi e positivi.
+* **Senza segno (`unsigned`):** Rinuncia ai numeri negativi per raddoppiare il limite massimo positivo, senza consumare memoria extra.
+* **Overflow / Wrap-around:** Superare il limite superiore (o scendere sotto `0` in un `unsigned`) fa "ripartire" il valore dall'estremo opposto come un contachilometri.
+* **`unsigned long`:** Occupa 4 byte e arriva fino a `4.294.967.295`: è il tipo obbligatorio per memorizzare il tempo restituito da `millis()`.
+
+---
+
+### Glossario
+
+* **Bit / Byte:** Unità elementari dell'informazione digitale; 1 byte equivale a 8 bit.
+* **MSB (Most Significant Bit):** Il bit più a sinistra di un numero binario; nei numeri con segno indica se il valore è negativo (`1`) o positivo/zero (`0`).
+* **Overflow (e Underflow):** Superamento del valore massimo (o minimo) rappresentabile da un tipo di dato, che provoca un salto all'estremo opposto dell'intervallo (*wrap-around*).
+* **Signed (`con segno`):** Tipo numerico in grado di rappresentare sia valori negativi sia valori positivi.
+* **Unsigned (`senza segno`):** Modificatore di tipo C++ che dedica tutti i bit disponibili alla rappresentazione di valori non negativi (`≥ 0`).

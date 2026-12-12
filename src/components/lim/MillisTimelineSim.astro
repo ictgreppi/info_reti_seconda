@@ -1,0 +1,393 @@
+---
+const id = 'lim-millis-' + Math.random().toString(36).slice(2, 8);
+---
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="lim-header">
+    <div>
+      <div class="lim-title">Timeline Multitasking: <code>millis()</code> vs <code>delay()</code></div>
+      <div class="lim-sub">Premi il pulsante mentre i due LED lampeggiano a frequenze diverse e confronta la reattività!</div>
+    </div>
+    <div class="lim-seg-group" role="group" aria-label="Modalità temporizzazione">
+      <button type="button" class="lim-btn active" data-mode="millis">Modalità millis()</button>
+      <button type="button" class="lim-btn" data-mode="delay">Modalità delay()</button>
+    </div>
+  </div>
+
+  <div class="lim-clock-bar">
+    <div>Orologio interno <code>now = millis()</code>: <strong class="mono" data-now>0 ms</strong></div>
+    <div class="lim-status-pill" data-cpu-status>CPU libera (loop fluido)</div>
+  </div>
+
+  <div class="lim-grid">
+    <div class="lim-task-card">
+      <div class="lim-task-top">
+        <span class="lim-led led-1" data-led1></span>
+        <strong>LED 1 (ogni 500 ms)</strong>
+      </div>
+      <div class="lim-formula mono" data-expr1>0 - 0 = 0 &lt; 500</div>
+      <div class="lim-progress"><div class="lim-progress-bar bar-1" data-bar1></div></div>
+    </div>
+
+    <div class="lim-task-card">
+      <div class="lim-task-top">
+        <span class="lim-led led-2" data-led2></span>
+        <strong>LED 2 (ogni 1200 ms)</strong>
+      </div>
+      <div class="lim-formula mono" data-expr2>0 - 0 = 0 &lt; 1200</div>
+      <div class="lim-progress"><div class="lim-progress-bar bar-2" data-bar2></div></div>
+    </div>
+
+    <div class="lim-task-card lim-btn-card">
+      <button type="button" class="lim-push-btn" data-push>PREMI PULSANTE</button>
+      <div class="lim-counts">
+        <span>Rilevate: <strong class="ok" data-hit>0</strong></span>
+        <span>Perse (CPU bloccata): <strong class="miss" data-miss>0</strong></span>
+      </div>
+      <div class="lim-feedback" data-feedback>Prova a cliccare ripetutamente!</div>
+    </div>
+  </div>
+
+  <div class="lim-controls">
+    <button type="button" class="lim-btn primary" data-toggle>Pausa</button>
+    <button type="button" class="lim-btn" data-reset>Azzera cronometro</button>
+  </div>
+</div>
+
+<style>
+  .widget-lim {
+    --ok-fg: #34d399;
+    --err-fg: #f87171;
+    --bar2-bg: #38bdf8;
+  }
+  :global([data-theme='light']) .widget-lim {
+    --ok-fg: #047857;
+    --err-fg: #b91c1c;
+    --bar2-bg: #0284c7;
+  }
+  .lim-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+  .lim-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-sub {
+    font-size: 0.86rem;
+    color: var(--sl-color-gray-2);
+  }
+  .lim-seg-group {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .lim-clock-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.7rem 0.95rem;
+    border-radius: 10px;
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    margin-bottom: 0.9rem;
+    font-size: 0.92rem;
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .lim-status-pill {
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: rgba(16, 185, 129, 0.16);
+    color: var(--ok-fg);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .lim-status-pill.blocked {
+    background: rgba(239, 68, 68, 0.16);
+    color: var(--err-fg);
+    border-color: rgba(239, 68, 68, 0.5);
+  }
+  .lim-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 0.9rem;
+  }
+  .lim-task-card {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .lim-task-top {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .lim-led {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--diag-border);
+    background: rgba(148, 163, 184, 0.25);
+    transition: background 0.12s ease, box-shadow 0.12s ease;
+    flex-shrink: 0;
+  }
+  .lim-led.led-1.on {
+    background: #22c55e;
+    border-color: #4ade80;
+    box-shadow: 0 0 14px rgba(34, 197, 94, 0.8);
+  }
+  .lim-led.led-2.on {
+    background: #38bdf8;
+    border-color: #7dd3fc;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.8);
+  }
+  .lim-formula {
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-2);
+    background: var(--diag-surface);
+    padding: 0.35rem 0.5rem;
+    border-radius: 6px;
+    border: 1px solid var(--diag-border);
+    overflow-wrap: break-word;
+  }
+  .lim-progress {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--diag-border);
+    overflow: hidden;
+  }
+  .lim-progress-bar {
+    height: 100%;
+    width: 0%;
+  }
+  .bar-1 { background: #22c55e; }
+  .bar-2 { background: var(--bar2-bg); }
+  .lim-btn-card {
+    align-items: stretch;
+    justify-content: center;
+  }
+  .lim-push-btn {
+    min-height: 46px;
+    border-radius: 9px;
+    border: 2px solid var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+    font-weight: 800;
+    font-size: 0.92rem;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  .lim-push-btn:active {
+    transform: scale(0.97);
+  }
+  .lim-counts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.3rem 0.75rem;
+    font-size: 0.84rem;
+  }
+  .ok { color: var(--ok-fg); }
+  .miss { color: var(--err-fg); }
+  .lim-feedback {
+    font-size: 0.8rem;
+    color: var(--sl-color-gray-2);
+    min-height: 1.2em;
+  }
+  .lim-controls {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .lim-btn {
+    padding: 0.45rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    font-weight: 700;
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+  .lim-btn.active,
+  .lim-btn.primary {
+    background: var(--sl-color-accent-low);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+(() => {
+  const root = document.getElementById(id);
+  if (!root) return;
+
+  let mode = 'millis';
+  let running = true;
+  let simTime = 0;
+  let lastFrame = performance.now();
+
+  let lastBlink1 = 0;
+  let lastBlink2 = 0;
+  let led1On = false;
+  let led2On = false;
+
+  // Delay mode simulation: LED1 blocks 500ms, then LED2 blocks 1200ms in sequence
+  let delayPhase = 0; // 0 = delay(500), 1 = delay(1200)
+  let delayRemaining = 500;
+  let delayWindowOpen = false;
+
+  let hits = 0;
+  let misses = 0;
+
+  const nowEl = root.querySelector('[data-now]');
+  const cpuStatusEl = root.querySelector('[data-cpu-status]');
+  const led1El = root.querySelector('[data-led1]');
+  const led2El = root.querySelector('[data-led2]');
+  const expr1El = root.querySelector('[data-expr1]');
+  const expr2El = root.querySelector('[data-expr2]');
+  const bar1El = root.querySelector('[data-bar1]');
+  const bar2El = root.querySelector('[data-bar2]');
+  const hitEl = root.querySelector('[data-hit]');
+  const missEl = root.querySelector('[data-miss]');
+  const feedbackEl = root.querySelector('[data-feedback]');
+  const toggleBtn = root.querySelector('[data-toggle]');
+
+  function resetAll() {
+    simTime = 0;
+    lastBlink1 = 0;
+    lastBlink2 = 0;
+    led1On = false;
+    led2On = false;
+    delayPhase = 0;
+    delayRemaining = 500;
+    delayWindowOpen = false;
+    hits = 0;
+    misses = 0;
+    hitEl.textContent = '0';
+    missEl.textContent = '0';
+    feedbackEl.textContent = 'Cronometro azzerato. Premi il pulsante!';
+    updateUI();
+  }
+
+  function updateUI() {
+    const t = Math.floor(simTime);
+    nowEl.textContent = t + ' ms';
+    led1El.classList.toggle('on', led1On);
+    led2El.classList.toggle('on', led2On);
+
+    if (mode === 'millis') {
+      cpuStatusEl.textContent = 'CPU libera (loop non bloccante)';
+      cpuStatusEl.classList.remove('blocked');
+      const d1 = Math.max(0, t - lastBlink1);
+      const d2 = Math.max(0, t - lastBlink2);
+      expr1El.textContent = t + ' - ' + lastBlink1 + ' = ' + d1 + ' / 500 ms';
+      expr2El.textContent = t + ' - ' + lastBlink2 + ' = ' + d2 + ' / 1200 ms';
+      bar1El.style.width = Math.min(100, (d1 / 500) * 100) + '%';
+      bar2El.style.width = Math.min(100, (d2 / 1200) * 100) + '%';
+    } else {
+      const rem = Math.max(0, Math.ceil(delayRemaining));
+      if (delayPhase === 0) {
+        cpuStatusEl.textContent = 'CPU BLOCCATA in delay(500) — restano ' + rem + ' ms';
+        expr1El.textContent = 'Esecuzione ferma: delay(500)...';
+        expr2El.textContent = 'In attesa che finisca LED 1!';
+        bar1El.style.width = Math.min(100, ((500 - rem) / 500) * 100) + '%';
+        bar2El.style.width = '0%';
+      } else {
+        cpuStatusEl.textContent = 'CPU BLOCCATA in delay(1200) — restano ' + rem + ' ms';
+        expr1El.textContent = 'Bloccato: aspetta LED 2!';
+        expr2El.textContent = 'Esecuzione ferma: delay(1200)...';
+        bar1El.style.width = '0%';
+        bar2El.style.width = Math.min(100, ((1200 - rem) / 1200) * 100) + '%';
+      }
+      cpuStatusEl.classList.add('blocked');
+    }
+  }
+
+  function tick(ts) {
+    const dt = Math.min(100, ts - lastFrame);
+    lastFrame = ts;
+
+    if (running) {
+      simTime += dt;
+      if (mode === 'millis') {
+        if (simTime - lastBlink1 >= 500) {
+          lastBlink1 = Math.floor(simTime);
+          led1On = !led1On;
+        }
+        if (simTime - lastBlink2 >= 1200) {
+          lastBlink2 = Math.floor(simTime);
+          led2On = !led2On;
+        }
+      } else {
+        delayRemaining -= dt;
+        delayWindowOpen = delayRemaining <= 60;
+        if (delayRemaining <= 0) {
+          if (delayPhase === 0) {
+            led1On = !led1On;
+            delayPhase = 1;
+            delayRemaining = 1200;
+          } else {
+            led2On = !led2On;
+            delayPhase = 0;
+            delayRemaining = 500;
+          }
+        }
+      }
+      updateUI();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  root.querySelector('[data-push]').addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (mode === 'millis') {
+      hits++;
+      hitEl.textContent = String(hits);
+      feedbackEl.textContent = '✅ Rilevata all\'istante a ' + Math.floor(simTime) + ' ms!';
+    } else if (delayWindowOpen) {
+      hits++;
+      hitEl.textContent = String(hits);
+      feedbackEl.textContent = '⚠️ Colpita per fortuna proprio a fine delay!';
+    } else {
+      misses++;
+      missEl.textContent = String(misses);
+      feedbackEl.textContent = '❌ PERSA! Arduino era congelato in delay().';
+    }
+  });
+
+  root.querySelectorAll('[data-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      mode = btn.getAttribute('data-mode');
+      root.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('active', b === btn));
+      resetAll();
+    });
+  });
+
+  toggleBtn.addEventListener('click', () => {
+    running = !running;
+    toggleBtn.textContent = running ? 'Pausa' : 'Riprendi';
+  });
+
+  root.querySelector('[data-reset]').addEventListener('click', resetAll);
+
+  requestAnimationFrame(tick);
+})();
+</script>

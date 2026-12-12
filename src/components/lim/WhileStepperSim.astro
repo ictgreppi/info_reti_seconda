@@ -1,0 +1,401 @@
+---
+const id = 'lim-while-' + Math.random().toString(36).slice(2, 8);
+---
+
+<div class="widget-lim not-content no-print lim-wh" id={id}>
+  <div class="lim-wh-header">
+    <div>
+      <div class="lim-wh-badge">Simulatore LIM · Ciclo while</div>
+      <h4 class="lim-wh-title">Esecutore Passo-Passo <code>while</code> &amp; Trappola del Ciclo Infinito</h4>
+    </div>
+    <div class="lim-wh-controls">
+      <button type="button" class="lim-wh-btn lim-wh-btn-pri" data-role="step">Passo ▶</button>
+      <button type="button" class="lim-wh-btn" data-role="play">Play</button>
+      <button type="button" class="lim-wh-btn" data-role="reset">Reset</button>
+    </div>
+  </div>
+
+  <label class="lim-wh-check">
+    <input type="checkbox" data-role="forgot-inc" />
+    <span>Dimentica <code>i++;</code> (Simula Ciclo Infinito!)</span>
+  </label>
+
+  <div class="lim-wh-grid">
+    <div class="lim-wh-code">
+      <div class="lim-wh-line" data-ln="init">int i = 0;</div>
+      <div class="lim-wh-line" data-ln="cond">while (i &lt; 5) &#123;</div>
+      <div class="lim-wh-line" data-ln="body">  Serial.println(i);</div>
+      <div class="lim-wh-line" data-ln="inc" data-role="inc-line">  i++;</div>
+      <div class="lim-wh-line" data-ln="end">&#125;</div>
+      <div class="lim-wh-line" data-ln="after">Serial.println("Fine ciclo!");</div>
+    </div>
+
+    <div class="lim-wh-side">
+      <div class="lim-wh-metrics">
+        <div class="lim-wh-metric">
+          <span>Variabile <code>i</code></span>
+          <strong data-role="var-i">—</strong>
+        </div>
+        <div class="lim-wh-metric">
+          <span>Condizione <code>i &lt; 5</code></span>
+          <strong data-role="cond-res">—</strong>
+        </div>
+        <div class="lim-wh-metric">
+          <span>Passi eseguiti</span>
+          <strong data-role="steps">0</strong>
+        </div>
+      </div>
+
+      <div class="lim-wh-serial-box">
+        <div class="lim-wh-serial-hdr">Monitor Seriale</div>
+        <div class="lim-wh-serial" data-role="serial">— vuoto —</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lim-wh-status" data-role="status" aria-live="polite">
+    Premi <strong>Passo ▶</strong> o <strong>Play</strong> per seguire il ciclo passo dopo passo.
+  </div>
+</div>
+
+<style>
+  .lim-wh {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .lim-wh-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .lim-wh-badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--sl-color-accent);
+  }
+  .lim-wh-title {
+    margin: 0.15rem 0 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-wh-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .lim-wh-btn {
+    min-height: 40px;
+    padding: 0.45rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: transparent;
+    color: var(--sl-color-text);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .lim-wh-btn:not(.lim-wh-btn-pri):hover {
+    background: var(--diag-accent-soft);
+  }
+  .lim-wh-btn-pri {
+    background: var(--sl-color-accent-low);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+  .lim-wh-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    align-self: flex-start;
+    min-height: 40px;
+    padding: 0.35rem 0.8rem;
+    border-radius: 8px;
+    border: 1px solid #ef4444;
+    background: rgba(239, 68, 68, 0.12);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .lim-wh-check input {
+    width: 18px;
+    height: 18px;
+    accent-color: #ef4444;
+  }
+  .lim-wh-grid {
+    display: grid;
+    grid-template-columns: minmax(250px, 1.15fr) minmax(250px, 1fr);
+    gap: 0.9rem;
+  }
+  .lim-wh-code {
+    min-width: 0;
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    padding: 0.5rem 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.92rem;
+    overflow-x: auto;
+  }
+  .lim-wh-line {
+    padding: 0.35rem 0.85rem;
+    white-space: pre;
+    border-inline-start: 4px solid transparent;
+    transition: background 0.12s;
+  }
+  .lim-wh-line.active {
+    background: var(--diag-accent-soft);
+    border-inline-start-color: var(--sl-color-accent);
+    font-weight: 800;
+  }
+  .lim-wh-line.omitted {
+    opacity: 0.6;
+    text-decoration: line-through;
+  }
+  .lim-wh-side {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    min-width: 0;
+  }
+  .lim-wh-metrics {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.55fr) minmax(0, 0.85fr);
+    gap: 0.5rem;
+  }
+  .lim-wh-metric {
+    min-width: 0;
+    padding: 0.55rem 0.45rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+    font-size: 0.8rem;
+  }
+  .lim-wh-metric strong {
+    font-size: 1.2rem;
+    line-height: 1.25;
+    color: var(--sl-color-accent-high);
+    overflow-wrap: break-word;
+  }
+  .lim-wh-metric strong[data-role="cond-res"] {
+    font-size: 0.95rem;
+  }
+  .lim-wh-serial-box {
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    overflow: hidden;
+    flex: 1;
+  }
+  .lim-wh-serial-hdr {
+    padding: 0.45rem 0.75rem;
+    background: var(--diag-accent-soft);
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-wh-serial {
+    padding: 0.65rem 0.75rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88rem;
+    max-height: 120px;
+    overflow-y: auto;
+    white-space: pre-line;
+  }
+  .lim-wh-status {
+    padding: 0.75rem 0.95rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+  .lim-wh-status.danger {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.16);
+    font-weight: 700;
+  }
+  .lim-wh-status.done {
+    border-color: #22c55e;
+    background: rgba(34, 197, 94, 0.14);
+    font-weight: 700;
+  }
+  @media (max-width: 780px) {
+    .lim-wh-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 460px) {
+    .lim-wh-metrics {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+  (() => {
+    const root = document.getElementById(id);
+    if (!root) return;
+
+    const MAX_SAFE_STEPS = 20;
+    let phase = 'idle'; // idle | init | cond | body | inc | after | done | alarm
+    let iVal = null;
+    let stepCount = 0;
+    let logs = [];
+    let timer = null;
+
+    const forgotCb = root.querySelector('[data-role="forgot-inc"]');
+    const incLine = root.querySelector('[data-role="inc-line"]');
+    const varIEl = root.querySelector('[data-role="var-i"]');
+    const condResEl = root.querySelector('[data-role="cond-res"]');
+    const stepsEl = root.querySelector('[data-role="steps"]');
+    const serialEl = root.querySelector('[data-role="serial"]');
+    const statusEl = root.querySelector('[data-role="status"]');
+    const playBtn = root.querySelector('[data-role="play"]');
+    const lineEls = {};
+    root.querySelectorAll('[data-ln]').forEach((el) => {
+      lineEls[el.dataset.ln] = el;
+    });
+
+    function stopPlay() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        playBtn.textContent = 'Play';
+      }
+    }
+
+    function highlight(key) {
+      Object.values(lineEls).forEach((el) => el.classList.remove('active'));
+      if (key && lineEls[key]) lineEls[key].classList.add('active');
+    }
+
+    function updateIncVisual() {
+      const forgot = forgotCb.checked;
+      incLine.classList.toggle('omitted', forgot);
+      incLine.textContent = forgot ? '  // i++;  <-- DIMENTICATO!' : '  i++;';
+    }
+
+    function resetAll() {
+      stopPlay();
+      phase = 'idle';
+      iVal = null;
+      stepCount = 0;
+      logs = [];
+      highlight(null);
+      updateIncVisual();
+      varIEl.textContent = '—';
+      condResEl.textContent = '—';
+      stepsEl.textContent = '0';
+      serialEl.textContent = '— vuoto —';
+      statusEl.className = 'lim-wh-status';
+      statusEl.innerHTML = 'Premi <strong>Passo ▶</strong> o <strong>Play</strong> per seguire il ciclo passo dopo passo.';
+    }
+
+    function doStep() {
+      if (phase === 'done' || phase === 'alarm') {
+        resetAll();
+        return;
+      }
+
+      stepCount += 1;
+      stepsEl.textContent = String(stepCount);
+
+      if (forgotCb.checked && stepCount >= MAX_SAFE_STEPS) {
+        stopPlay();
+        phase = 'alarm';
+        highlight('cond');
+        statusEl.className = 'lim-wh-status danger';
+        statusEl.textContent = `ALLARME CICLO INFINITO! Simulazione fermata in sicurezza dopo ${MAX_SAFE_STEPS} passi: senza i++, i resta sempre 0 e (0 < 5) è VERA per sempre!`;
+        return;
+      }
+
+      statusEl.className = 'lim-wh-status';
+
+      if (phase === 'idle') {
+        iVal = 0;
+        phase = 'init';
+        highlight('init');
+        varIEl.textContent = '0';
+        condResEl.textContent = '—';
+        statusEl.textContent = 'Inizializzazione: creata la variabile i = 0 prima di entrare nel while.';
+      } else if (phase === 'init' || phase === 'inc' || (phase === 'body' && forgotCb.checked)) {
+        phase = 'cond';
+        highlight('cond');
+        const ok = iVal < 5;
+        condResEl.textContent = ok ? `${iVal} < 5 (VERO)` : `${iVal} < 5 (FALSO)`;
+        if (ok) {
+          statusEl.textContent = `Controllo condizione: ${iVal} < 5 è VERO! Arduino entra nel corpo del ciclo.`;
+        } else {
+          phase = 'after';
+          statusEl.textContent = `Controllo condizione: ${iVal} < 5 è FALSO! Arduino esce dal ciclo while.`;
+        }
+      } else if (phase === 'cond') {
+        phase = 'body';
+        highlight('body');
+        logs.push(String(iVal));
+        serialEl.textContent = logs.join('\n');
+        serialEl.scrollTop = serialEl.scrollHeight;
+        statusEl.textContent = forgotCb.checked
+          ? `Corpo del ciclo: stampa ${iVal}. Poiché hai dimenticato i++, si torna subito al while con i ancora uguale a ${iVal}!`
+          : `Corpo del ciclo: Serial.println(i) stampa ${iVal} sul Monitor Seriale.`;
+      } else if (phase === 'body' && !forgotCb.checked) {
+        phase = 'inc';
+        highlight('inc');
+        iVal += 1;
+        varIEl.textContent = String(iVal);
+        statusEl.textContent = `Incremento: i++ porta i a ${iVal}. Al prossimo passo si ricontrolla la condizione!`;
+      } else if (phase === 'after') {
+        phase = 'done';
+        stopPlay();
+        highlight('after');
+        logs.push('Fine ciclo!');
+        serialEl.textContent = logs.join('\n');
+        serialEl.scrollTop = serialEl.scrollHeight;
+        statusEl.className = 'lim-wh-status done';
+        statusEl.textContent = 'Ciclo terminato correttamente! Sono stati stampati 5 numeri (0, 1, 2, 3, 4) e poi Arduino ha proseguito.';
+      }
+    }
+
+    root.querySelector('[data-role="step"]').addEventListener('click', () => {
+      stopPlay();
+      doStep();
+    });
+
+    playBtn.addEventListener('click', () => {
+      if (timer) {
+        stopPlay();
+        return;
+      }
+      if (phase === 'done' || phase === 'alarm') resetAll();
+      playBtn.textContent = 'Pausa ⏸';
+      doStep();
+      timer = setInterval(() => {
+        if (phase === 'done' || phase === 'alarm') {
+          stopPlay();
+          return;
+        }
+        doStep();
+      }, 650);
+    });
+
+    root.querySelector('[data-role="reset"]').addEventListener('click', resetAll);
+    forgotCb.addEventListener('change', () => {
+      resetAll();
+    });
+
+    resetAll();
+  })();
+</script>

@@ -15,10 +15,10 @@ Questa attività laboratoriale ha lo scopo di tradurre in pratica i concetti teo
 ### 1. Fase Teorica: Il Calcolo Matematico
 Il primo passo consiste nell'analizzare gli schemi dei due circuiti proposti e calcolare teoricamente la resistenza equivalente. Per farlo, è necessario scomporre i circuiti identificando quali resistori sono collegati in serie e quali in parallelo, semplificando la rete passo dopo passo.
 
-![Circuito Misto 1 per calcolo Req](/appunti_sta/immagini/circuito_misto_1.png)
+![Circuito Misto 1 per calcolo Req](/info_reti_seconda/immagini/circuito_misto_1.png)
 *Figura 1: Circuito Misto 1 da analizzare per il calcolo della Resistenza Equivalente.*
 
-![Circuito Misto 2 per calcolo Req](/appunti_sta/immagini/circuito_misto_2.png)
+![Circuito Misto 2 per calcolo Req](/info_reti_seconda/immagini/circuito_misto_2.png)
 *Figura 2: Circuito Misto 2 da analizzare per il calcolo della Resistenza Equivalente.*
 
 Per ciascun circuito, dopo aver trovato la Resistenza Equivalente (R<sub>eq</sub>), calcolate la Corrente Totale (I) attesa utilizzando la Prima Legge di Ohm:
@@ -54,7 +54,3 @@ Cablate i componenti sulla vostra breadboard. Utilizzate un multimetro reale per
 *   **Ohmmetro:** Strumento (o modalità del multimetro) utilizzato per misurare la resistenza elettrica. Si collega in parallelo al componente o all'intero circuito scollegato dall'alimentazione.
 *   **Resistenza Equivalente (R<sub>eq</sub>):** Il valore di un singolo resistore ideale che, se sostituisse l'intera rete di resistenze, assorbirebbe la stessa quantità di corrente dal generatore.
 *   **Tolleranza:** La variazione massima (espressa in percentuale) accettabile tra il valore nominale di un componente fisico e il suo valore misurato effettivo.
-
-<button onclick="window.print()" style="padding: 10px 15px; background-color: #dbae1a; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">
-  🖨️ Stampa / Salva in PDF
-</button>

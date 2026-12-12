@@ -1,0 +1,292 @@
+---
+const id = 'lim-7seg-' + Math.random().toString(36).slice(2, 8);
+const digits = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+---
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="lim-header">
+    <div>
+      <div class="lim-title">Display a 7 Segmenti (<code>a</code>–<code>g</code>): Catodo vs Anodo Comune</div>
+      <div class="lim-sub">Scegli una cifra oppure clicca direttamente sui singoli segmenti dell'SVG per vedere come cambiano i livelli <code>HIGH</code>/<code>LOW</code>.</div>
+    </div>
+    <div class="lim-seg-group" role="group" aria-label="Tipo di display">
+      <button type="button" class="lim-btn active" data-type="cc">Catodo Comune (COM → GND)</button>
+      <button type="button" class="lim-btn" data-type="ca">Anodo Comune (COM → 5V)</button>
+    </div>
+  </div>
+
+  <div class="lim-digits">
+    {digits.map((d) => (
+      <button type="button" class={`lim-btn digit-btn ${d === 3 ? 'active' : ''}`} data-digit={d}>{d}</button>
+    ))}
+    <button type="button" class="lim-btn" data-digit="clear">Spegni</button>
+  </div>
+
+  <div class="lim-main">
+    <div class="lim-svg-card">
+      <svg viewBox="0 0 240 336" class="seg-svg" role="img" aria-label="Display a 7 segmenti cliccabile">
+        <rect x="16" y="16" width="208" height="304" rx="16" fill="#0b1520" stroke="var(--diag-border)" stroke-width="2" />
+        <!-- A (top horizontal, 45° chamfered miters with >= 5.6px gap to B & F) -->
+        <polygon class="seg" data-seg="A" points="49,44 167,44 147,64 69,64" />
+        <text x="108" y="54" class="seg-lbl">A</text>
+        <!-- B (upper right vertical) -->
+        <polygon class="seg" data-seg="B" points="172,47 172,150 162,160 152,150 152,67" />
+        <text x="162" y="108" class="seg-lbl">B</text>
+        <!-- C (lower right vertical) -->
+        <polygon class="seg" data-seg="C" points="162,168 172,178 172,281 152,261 152,178" />
+        <text x="162" y="220" class="seg-lbl">C</text>
+        <!-- D (bottom horizontal) -->
+        <polygon class="seg" data-seg="D" points="69,264 147,264 167,284 49,284" />
+        <text x="108" y="274" class="seg-lbl">D</text>
+        <!-- E (lower left vertical) -->
+        <polygon class="seg" data-seg="E" points="54,168 64,178 64,261 44,281 44,178" />
+        <text x="54" y="220" class="seg-lbl">E</text>
+        <!-- F (upper left vertical) -->
+        <polygon class="seg" data-seg="F" points="44,47 64,67 64,150 54,160 44,150" />
+        <text x="54" y="108" class="seg-lbl">F</text>
+        <!-- G (middle horizontal) -->
+        <polygon class="seg" data-seg="G" points="59,164 69,154 147,154 157,164 147,174 69,174" />
+        <text x="108" y="164" class="seg-lbl">G</text>
+        <!-- DP -->
+        <circle cx="196" cy="274" r="9" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+        <text x="196" y="299" text-anchor="middle" fill="#cbd5e1" font-size="10.5" font-weight="700" font-family="monospace">DP</text>
+      </svg>
+      <div class="lim-logic-note" data-logic-note>
+        Catodo Comune: <strong>HIGH = ACCESO</strong>, <strong>LOW = SPENTO</strong>
+      </div>
+    </div>
+
+    <div class="lim-code-panel">
+      <div class="lim-pin-grid" data-pin-grid></div>
+      <pre class="lim-code-pre mono" data-code></pre>
+    </div>
+  </div>
+</div>
+
+<style>
+  .lim-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+  .lim-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-sub {
+    font-size: 0.85rem;
+    color: var(--sl-color-gray-2);
+  }
+  .lim-seg-group,
+  .lim-digits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .lim-digits {
+    margin-bottom: 0.9rem;
+  }
+  .lim-btn {
+    padding: 0.4rem 0.78rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    font-weight: 700;
+    font-size: 0.86rem;
+    cursor: pointer;
+  }
+  .digit-btn {
+    min-width: 42px;
+  }
+  .lim-btn.active {
+    background: var(--sl-color-accent-low);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+  .lim-main {
+    display: grid;
+    grid-template-columns: minmax(180px, 240px) 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+  @media (max-width: 680px) {
+    .lim-main { grid-template-columns: 1fr; }
+  }
+  .lim-svg-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .seg-svg {
+    width: 100%;
+    max-width: 224px;
+    height: auto;
+    user-select: none;
+  }
+  .seg {
+    fill: #1e293b;
+    stroke: #334155;
+    stroke-width: 1.5;
+    cursor: pointer;
+    transition: fill 0.12s ease, filter 0.12s ease;
+  }
+  .seg:hover {
+    stroke: #f87171;
+  }
+  .seg.on {
+    fill: #dc2626;
+    stroke: #fca5a5;
+    filter: drop-shadow(0 0 7px rgba(239, 68, 68, 0.85));
+  }
+  .seg-lbl {
+    fill: #ffffff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 800;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+    user-select: none;
+  }
+  .lim-logic-note {
+    font-size: 0.8rem;
+    text-align: center;
+    padding: 0.45rem 0.65rem;
+    border-radius: 8px;
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    width: 100%;
+  }
+  .lim-code-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .lim-pin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+    gap: 0.4rem;
+  }
+  .lim-pin-grid :global(.pin-chip) {
+    padding: 0.4rem 0.55rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .lim-pin-grid :global(.pin-chip.high) {
+    border-color: #22c55e;
+    background: rgba(34, 197, 94, 0.14);
+  }
+  .lim-pin-grid :global(.pin-chip.low) {
+    border-color: var(--diag-border);
+    opacity: 0.82;
+  }
+  .lim-code-pre {
+    margin: 0;
+    padding: 0.8rem;
+    border-radius: 10px;
+    background: #050d14;
+    color: #e2f1ff;
+    border: 1px solid var(--diag-border);
+    font-size: 0.82rem;
+    line-height: 1.5;
+    overflow-x: auto;
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+(() => {
+  const root = document.getElementById(id);
+  if (!root) return;
+
+  const SEG_ORDER = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+  const DIGIT_MAP = {
+    0: ['A','B','C','D','E','F'],
+    1: ['B','C'],
+    2: ['A','B','G','E','D'],
+    3: ['A','B','C','D','G'],
+    4: ['F','G','B','C'],
+    5: ['A','F','G','C','D'],
+    6: ['A','F','E','D','C','G'],
+    7: ['A','B','C'],
+    8: ['A','B','C','D','E','F','G'],
+    9: ['A','B','C','D','F','G'],
+  };
+
+  let commonCathode = true;
+  const lit = { A: true, B: true, C: true, D: true, E: false, F: false, G: true }; // Default "3"
+
+  const segEls = root.querySelectorAll('.seg');
+  const pinGrid = root.querySelector('[data-pin-grid]');
+  const codeEl = root.querySelector('[data-code]');
+  const logicNote = root.querySelector('[data-logic-note]');
+
+  function render() {
+    segEls.forEach((el) => {
+      const s = el.getAttribute('data-seg');
+      el.classList.toggle('on', !!lit[s]);
+    });
+
+    logicNote.innerHTML = commonCathode
+      ? 'Catodo Comune (COM → GND): <strong>HIGH = ACCESO</strong>, <strong>LOW = SPENTO</strong>'
+      : 'Anodo Comune (COM → 5V): <strong>LOW = ACCESO</strong>, <strong>HIGH = SPENTO</strong>';
+
+    pinGrid.innerHTML = '';
+    const lines = [];
+    SEG_ORDER.forEach((s, idx) => {
+      const isLit = !!lit[s];
+      const level = commonCathode ? (isLit ? 'HIGH' : 'LOW') : (isLit ? 'LOW' : 'HIGH');
+      const chip = document.createElement('div');
+      chip.className = 'pin-chip ' + (level === 'HIGH' ? 'high' : 'low');
+      chip.innerHTML = '<span>PIN_' + s + '</span><strong>' + level + '</strong>';
+      pinGrid.appendChild(chip);
+      lines.push('digitalWrite(PIN_' + s + ', ' + level + '); // seg ' + s + (isLit ? ' ACCESO' : ' spento'));
+    });
+    codeEl.textContent = lines.join('\n');
+  }
+
+  root.querySelectorAll('[data-type]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      commonCathode = btn.getAttribute('data-type') === 'cc';
+      root.querySelectorAll('[data-type]').forEach((b) => b.classList.toggle('active', b === btn));
+      render();
+    });
+  });
+
+  root.querySelectorAll('[data-digit]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const val = btn.getAttribute('data-digit');
+      root.querySelectorAll('[data-digit]').forEach((b) => b.classList.toggle('active', b === btn));
+      SEG_ORDER.forEach((s) => { lit[s] = false; });
+      if (val !== 'clear' && DIGIT_MAP[val]) {
+        DIGIT_MAP[val].forEach((s) => { lit[s] = true; });
+      }
+      render();
+    });
+  });
+
+  segEls.forEach((el) => {
+    el.addEventListener('click', () => {
+      const s = el.getAttribute('data-seg');
+      lit[s] = !lit[s];
+      root.querySelectorAll('[data-digit]').forEach((b) => b.classList.remove('active'));
+      render();
+    });
+  });
+
+  render();
+})();
+</script>

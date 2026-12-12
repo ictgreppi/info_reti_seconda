@@ -1,0 +1,454 @@
+---
+const id = 'lim-loop-' + Math.random().toString(36).slice(2, 8);
+---
+
+<div class="widget-lim not-content no-print lim-loop" id={id}>
+  <div class="lim-loop-header">
+    <div>
+      <div class="lim-loop-badge">Simulatore LIM · loop(), Debounce &amp; delay()</div>
+      <h4 class="lim-loop-title">Rimbalzo Meccanico e Effetto Bloccante di <code>delay()</code></h4>
+    </div>
+    <div class="lim-loop-tabs" role="tablist">
+      <button type="button" class="lim-loop-tab active" data-tab="debounce">A. Rimbalzo (Debounce)</button>
+      <button type="button" class="lim-loop-tab" data-tab="delay">B. Effetto delay(2000)</button>
+    </div>
+  </div>
+
+  <!-- MODALITÀ A: DEBOUNCE -->
+  <div class="lim-loop-pane" data-pane="debounce">
+    <div class="lim-loop-row">
+      <button type="button" class="lim-loop-btn lim-loop-btn-pri" data-role="press-phys">Premi Pulsante Fisico (1 click)</button>
+      <button type="button" class="lim-loop-btn" data-role="reset-deb">Azzera Contatori</button>
+    </div>
+
+    <div class="lim-loop-svgbox">
+      <svg viewBox="0 0 620 156" width="100%" role="img" aria-label="Segnale elettrico con rimbalzi meccanici">
+        <line x1="64" y1="34" x2="600" y2="34" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="4 4" />
+        <line x1="64" y1="106" x2="600" y2="106" stroke="currentColor" stroke-opacity="0.22" stroke-dasharray="4 4" />
+        <text x="52" y="38" text-anchor="end" font-size="11.5" font-weight="700" fill="currentColor" opacity="0.82">HIGH</text>
+        <text x="52" y="110" text-anchor="end" font-size="11.5" font-weight="700" fill="currentColor" opacity="0.82">LOW</text>
+        <rect class="lim-loop-zone" x="135" y="20" width="150" height="98" rx="6" fill-opacity="0.14" stroke-width="1.5" stroke-dasharray="4 3" />
+        <text class="lim-loop-zone-lbl" x="210" y="138" text-anchor="middle" font-size="11.5" font-weight="700">Zona rimbalzi (~15 ms)</text>
+        <path class="lim-loop-wave" data-role="wave" d="M 64 106 L 600 106" fill="none" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
+      </svg>
+    </div>
+
+    <div class="lim-loop-counters">
+      <div class="lim-loop-stat">
+        <span class="lim-loop-stat-lbl">Click fisici reali</span>
+        <strong class="lim-loop-stat-val" data-role="cnt-real">0</strong>
+      </div>
+      <div class="lim-loop-stat bad">
+        <span class="lim-loop-stat-lbl">Conteggio SENZA debounce</span>
+        <strong class="lim-loop-stat-val" data-role="cnt-nob">0</strong>
+      </div>
+      <div class="lim-loop-stat good">
+        <span class="lim-loop-stat-lbl">Conteggio CON debounce (<code>delay(250)</code>)</span>
+        <strong class="lim-loop-stat-val" data-role="cnt-deb">0</strong>
+      </div>
+    </div>
+
+    <div class="lim-loop-msg" data-role="deb-msg">
+      Premi il pulsante una sola volta: osserva come le lamelle metalliche rimbalzano 4–5 volte in 15 millisecondi ingannando Arduino!
+    </div>
+  </div>
+
+  <!-- MODALITÀ B: DELAY BLOCCANTE -->
+  <div class="lim-loop-pane hidden" data-pane="delay">
+    <div class="lim-loop-row">
+      <button type="button" class="lim-loop-btn lim-loop-btn-pri" data-role="toggle-run">Avvia loop() ▶</button>
+      <button type="button" class="lim-loop-btn lim-loop-btn-warn" data-role="press-emg">Premi Pulsante Emergenza!</button>
+      <button type="button" class="lim-loop-btn" data-role="reset-del">Reset</button>
+    </div>
+
+    <div class="lim-loop-cpu">
+      <div class="lim-loop-cpu-head">
+        <span>Stato CPU Arduino: <strong data-role="cpu-state">Fermo</strong></span>
+        <span>LED: <strong data-role="cpu-led">SPENTO</strong></span>
+      </div>
+      <div class="lim-loop-bar-bg">
+        <div class="lim-loop-bar-fill" data-role="bar-fill" style="width:0%"></div>
+      </div>
+      <div class="lim-loop-code-mini">
+        <div class="lim-loop-cline" data-cl="0">1. if (digitalRead(BTN) == HIGH) ... // Finestra di lettura</div>
+        <div class="lim-loop-cline" data-cl="1">2. digitalWrite(LED, HIGH); delay(2000); // CPU BLOCCATA 2s!</div>
+        <div class="lim-loop-cline" data-cl="2">3. digitalWrite(LED, LOW);  delay(2000); // CPU BLOCCATA 2s!</div>
+      </div>
+    </div>
+
+    <div class="lim-loop-counters">
+      <div class="lim-loop-stat good">
+        <span class="lim-loop-stat-lbl">Pressioni LETTE dalla CPU</span>
+        <strong class="lim-loop-stat-val" data-role="cnt-caught">0</strong>
+      </div>
+      <div class="lim-loop-stat bad">
+        <span class="lim-loop-stat-lbl">Pressioni PERSE durante delay()</span>
+        <strong class="lim-loop-stat-val" data-role="cnt-missed">0</strong>
+      </div>
+    </div>
+
+    <div class="lim-loop-msg" data-role="del-msg">
+      Avvia <code>loop()</code> e prova a premere il pulsante di emergenza mentre la barra avanza dentro <code>delay(2000)</code>: Arduino è "sordo" finché il delay non termina!
+    </div>
+  </div>
+</div>
+
+<style>
+  .lim-loop {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .lim-loop-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .lim-loop-badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--sl-color-accent);
+  }
+  .lim-loop-title {
+    margin: 0.15rem 0 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-loop-tabs,
+  .lim-loop-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .lim-loop-tab,
+  .lim-loop-btn {
+    min-height: 40px;
+    padding: 0.45rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: transparent;
+    color: var(--sl-color-text);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .lim-loop-tab:not(.active):hover,
+  .lim-loop-btn:not(.lim-loop-btn-pri):not(.lim-loop-btn-warn):hover {
+    background: var(--diag-accent-soft);
+  }
+  .lim-loop-tab.active,
+  .lim-loop-btn-pri {
+    background: var(--sl-color-accent-low);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+  .lim-loop-btn-warn {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.16);
+    color: var(--sl-color-text);
+  }
+  .lim-loop-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .lim-loop-pane.hidden {
+    display: none;
+  }
+  .lim-loop-svgbox {
+    padding: 0.75rem;
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+  }
+  .lim-loop-svgbox svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  .lim-loop-zone {
+    fill: #f59e0b;
+    stroke: #f59e0b;
+  }
+  .lim-loop-zone-lbl {
+    fill: #fbbf24;
+  }
+  .lim-loop-wave {
+    stroke: #38bdf8;
+  }
+  :global(:root[data-theme='light']) .lim-loop-zone {
+    fill: #d97706;
+    stroke: #d97706;
+  }
+  :global(:root[data-theme='light']) .lim-loop-zone-lbl {
+    fill: #92400e;
+  }
+  :global(:root[data-theme='light']) .lim-loop-wave {
+    stroke: #0369a1;
+  }
+  .lim-loop-counters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 0.65rem;
+  }
+  .lim-loop-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.7rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    text-align: center;
+  }
+  .lim-loop-stat.bad {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.12);
+  }
+  .lim-loop-stat.good {
+    border-color: #22c55e;
+    background: rgba(34, 197, 94, 0.12);
+  }
+  .lim-loop-stat-lbl {
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-2);
+  }
+  .lim-loop-stat-val {
+    font-size: 1.65rem;
+    font-weight: 900;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-loop-cpu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 0.85rem;
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+  }
+  .lim-loop-cpu-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.92rem;
+  }
+  .lim-loop-bar-bg {
+    height: 18px;
+    border-radius: 999px;
+    background: var(--diag-accent-soft);
+    overflow: hidden;
+    border: 1px solid var(--diag-border);
+  }
+  .lim-loop-bar-fill {
+    height: 100%;
+    background: #ef4444;
+    transition: width 0.08s linear, background 0.15s;
+  }
+  .lim-loop-bar-fill.free {
+    background: #22c55e;
+  }
+  .lim-loop-code-mini {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    overflow-x: auto;
+  }
+  .lim-loop-cline {
+    padding: 0.35rem 0.6rem;
+    border-radius: 6px;
+    border-inline-start: 4px solid transparent;
+    overflow-wrap: break-word;
+  }
+  .lim-loop-cline.active {
+    background: var(--diag-accent-soft);
+    border-inline-start-color: var(--sl-color-accent);
+    font-weight: 700;
+  }
+  .lim-loop-cline.blocked {
+    background: rgba(239, 68, 68, 0.14);
+    border-inline-start-color: #ef4444;
+    font-weight: 700;
+  }
+  .lim-loop-msg {
+    padding: 0.75rem 0.95rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+  (() => {
+    const root = document.getElementById(id);
+    if (!root) return;
+
+    const tabs = Array.from(root.querySelectorAll('.lim-loop-tab'));
+    const panes = Array.from(root.querySelectorAll('.lim-loop-pane'));
+
+    // Mode A state
+    let realClicks = 0;
+    let noDeb = 0;
+    let withDeb = 0;
+    const wave = root.querySelector('[data-role="wave"]');
+    const cntReal = root.querySelector('[data-role="cnt-real"]');
+    const cntNob = root.querySelector('[data-role="cnt-nob"]');
+    const cntDeb = root.querySelector('[data-role="cnt-deb"]');
+    const debMsg = root.querySelector('[data-role="deb-msg"]');
+
+    const bouncePatterns = [
+      {
+        bounces: 4,
+        d: 'M 64 106 L 135 106 L 140 34 L 158 34 L 163 106 L 178 106 L 183 34 L 202 34 L 207 106 L 224 106 L 229 34 L 248 34 L 253 106 L 266 106 L 272 34 L 500 34 L 508 106 L 600 106'
+      },
+      {
+        bounces: 5,
+        d: 'M 64 106 L 135 106 L 139 34 L 152 34 L 156 106 L 168 106 L 172 34 L 186 34 L 190 106 L 204 106 L 208 34 L 222 34 L 226 106 L 239 106 L 243 34 L 256 34 L 260 106 L 270 106 L 275 34 L 500 34 L 508 106 L 600 106'
+      }
+    ];
+
+    root.querySelector('[data-role="press-phys"]').addEventListener('click', () => {
+      const pat = bouncePatterns[realClicks % bouncePatterns.length];
+      realClicks += 1;
+      noDeb += pat.bounces;
+      withDeb += 1;
+      wave.setAttribute('d', pat.d);
+      cntReal.textContent = String(realClicks);
+      cntNob.textContent = String(noDeb);
+      cntDeb.textContent = String(withDeb);
+      debMsg.textContent = `Hai premuto 1 sola volta, ma le lamelle hanno generato ${pat.bounces} fronti di salita in 15 ms! Senza debounce Arduino conta +${pat.bounces}; con delay(250) ignora i rimbalzi e conta esattamente +1.`;
+    });
+
+    root.querySelector('[data-role="reset-deb"]').addEventListener('click', () => {
+      realClicks = 0;
+      noDeb = 0;
+      withDeb = 0;
+      wave.setAttribute('d', 'M 64 106 L 600 106');
+      cntReal.textContent = '0';
+      cntNob.textContent = '0';
+      cntDeb.textContent = '0';
+      debMsg.textContent = 'Contatori azzerati. Premi il pulsante fisico per vedere il rimbalzo!';
+    });
+
+    // Mode B state
+    let running = false;
+    let tickTimer = null;
+    let elapsed = 0; // 0..4500ms cycle: 0-500 FREE check, 500-2500 delay ON, 2500-4500 delay OFF
+    let caught = 0;
+    let missed = 0;
+
+    const toggleRunBtn = root.querySelector('[data-role="toggle-run"]');
+    const cpuState = root.querySelector('[data-role="cpu-state"]');
+    const cpuLed = root.querySelector('[data-role="cpu-led"]');
+    const barFill = root.querySelector('[data-role="bar-fill"]');
+    const cntCaught = root.querySelector('[data-role="cnt-caught"]');
+    const cntMissed = root.querySelector('[data-role="cnt-missed"]');
+    const delMsg = root.querySelector('[data-role="del-msg"]');
+    const clines = Array.from(root.querySelectorAll('.lim-loop-cline'));
+
+    function isCpuFree() {
+      return running && elapsed < 500;
+    }
+
+    function updateCpuUI() {
+      clines.forEach((c) => c.classList.remove('active', 'blocked'));
+      if (!running) {
+        cpuState.textContent = 'Fermo';
+        cpuLed.textContent = 'SPENTO';
+        barFill.style.width = '0%';
+        barFill.classList.remove('free');
+        return;
+      }
+      if (elapsed < 500) {
+        cpuState.textContent = 'LIBERA — legge il pulsante!';
+        cpuLed.textContent = 'SPENTO';
+        barFill.classList.add('free');
+        barFill.style.width = `${Math.round((elapsed / 500) * 100)}%`;
+        clines[0].classList.add('active');
+      } else if (elapsed < 2500) {
+        cpuState.textContent = 'BLOCCATA in delay(2000) [LED ON]';
+        cpuLed.textContent = 'ACCESO';
+        barFill.classList.remove('free');
+        barFill.style.width = `${Math.round(((elapsed - 500) / 2000) * 100)}%`;
+        clines[1].classList.add('blocked');
+      } else {
+        cpuState.textContent = 'BLOCCATA in delay(2000) [LED OFF]';
+        cpuLed.textContent = 'SPENTO';
+        barFill.classList.remove('free');
+        barFill.style.width = `${Math.round(((elapsed - 2500) / 2000) * 100)}%`;
+        clines[2].classList.add('blocked');
+      }
+    }
+
+    function stopLoop() {
+      running = false;
+      if (tickTimer) {
+        clearInterval(tickTimer);
+        tickTimer = null;
+      }
+      toggleRunBtn.textContent = 'Avvia loop() ▶';
+      updateCpuUI();
+    }
+
+    toggleRunBtn.addEventListener('click', () => {
+      if (running) {
+        stopLoop();
+        return;
+      }
+      running = true;
+      toggleRunBtn.textContent = 'Ferma loop() ⏹';
+      updateCpuUI();
+      tickTimer = setInterval(() => {
+        elapsed = (elapsed + 80) % 4500;
+        updateCpuUI();
+      }, 80);
+    });
+
+    root.querySelector('[data-role="press-emg"]').addEventListener('click', () => {
+      if (!running) {
+        delMsg.textContent = 'Prima premi "Avvia loop()" per simulare l\'esecuzione di Arduino!';
+        return;
+      }
+      if (isCpuFree()) {
+        caught += 1;
+        cntCaught.textContent = String(caught);
+        delMsg.textContent = 'PRESSIONE LETTA! Hai cliccato esattamente nella brevissima finestra libera prima di delay(2000).';
+      } else {
+        missed += 1;
+        cntMissed.textContent = String(missed);
+        delMsg.textContent = 'PRESSIONE PERSA! Arduino era bloccato dentro delay(2000) e non poteva leggere digitalRead()!';
+      }
+    });
+
+    root.querySelector('[data-role="reset-del"]').addEventListener('click', () => {
+      stopLoop();
+      elapsed = 0;
+      caught = 0;
+      missed = 0;
+      cntCaught.textContent = '0';
+      cntMissed.textContent = '0';
+      delMsg.textContent = 'Simulatore azzerato. Premi "Avvia loop()" e testa il pulsante durante delay(2000).';
+    });
+
+    tabs.forEach((t) => {
+      t.addEventListener('click', () => {
+        const target = t.dataset.tab;
+        tabs.forEach((x) => x.classList.toggle('active', x.dataset.tab === target));
+        panes.forEach((p) => p.classList.toggle('hidden', p.dataset.pane !== target));
+        if (target !== 'delay') stopLoop();
+      });
+    });
+  })();
+</script>

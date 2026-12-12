@@ -1,0 +1,156 @@
+---
+title: "3.8 Il Costrutto switch"
+description: "Come gestire elegantemente molti casi distinti con il costrutto switch-case, l'importanza di break (fall-through) e il caso default."
+---
+
+import SwitchCaseSim from '/src/components/lim/SwitchCaseSim.astro';
+
+### Introduzione
+
+Immagina di dover programmare le quattro modalità operative di una bici elettrica: `0` spenta, `1` eco (lenta), `2` trail (veloce), `3` boost. Con `if` ed `else if` dovremmo scrivere una catena lunga e ripetitiva:
+
+```cpp
+if (modalita == 0) {
+  // spenta
+} else if (modalita == 1) {
+  // lenta
+} else if (modalita == 2) {
+  // veloce
+} else if (modalita == 3) {
+  // boost
+}
+```
+
+Funziona, ma diventa presto pesante da leggere. Quando dobbiamo confrontare **una stessa variabile** con **molti valori esatti e distinti**, il C++ ci offre uno strumento molto più elegante: il costrutto **`switch`**.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Sintassi e Funzionamento di `switch`
+
+**Analogia: la manopola di una lavatrice.** Sulla lavatrice giri una rotella scegliendo tra `Cotone`, `Sintetici`, `Delicati`, `Lana`. In base alla posizione della manopola parte direttamente il programma corrispondente. Lo `switch` funziona allo stesso modo: legge il valore della variabile e salta subito al **`case`** corrispondente.
+
+```cpp
+switch (variabile) {
+  case valore1:
+    // istruzioni
+    break;
+
+  case valore2:
+    // istruzioni
+    break;
+
+  default:
+    // istruzioni eseguite se nessun case corrisponde
+    break;
+}
+```
+
+#### 2. I Ruoli di `case`, `break` e `default`
+
+* **`case valore:`** definisce uno dei possibili valori esatti della variabile. Se corrisponde, Arduino esegue le istruzioni a partire da quel punto.
+* **`break;`** è **fondamentale**: ordina ad Arduino di **uscire subito** dallo `switch` al termine del caso scelto. Senza `break;`, Arduino continua a eseguire a cascata anche tutti i `case` successivi ignorandone l'etichetta: questo fenomeno si chiama ***fall-through*** ed è quasi sempre un bug indesiderato.
+* **`default:`** è opzionale e cattura *"tutto il resto"*, esattamente come l'`else` finale di una catena `else if`.
+
+Esempio completo per la bici elettrica:
+
+```cpp
+int modalita = 2;
+
+switch (modalita) {
+  case 0:
+    Serial.println("Bici spenta.");
+    break;
+
+  case 1:
+    Serial.println("Modalità eco.");
+    break;
+
+  case 2:
+    Serial.println("Modalità trail."); // Questo viene eseguito
+    break;
+
+  case 3:
+    Serial.println("Modalità boost.");
+    break;
+}
+```
+
+Esempio con **`default`** per gestire valori non validi:
+
+```cpp
+int giorno = 8; // Non esiste il giorno 8
+
+switch (giorno) {
+  case 1:
+    Serial.println("Lunedì");
+    break;
+  case 2:
+    Serial.println("Martedì");
+    break;
+  // ...altri giorni...
+  default:
+    Serial.println("Giorno non valido.");
+    break;
+}
+```
+
+#### 3. Quando Scegliere `switch` e Quando `if`
+
+| Criterio | Costrutto `switch` | Costrutto `if / else if` |
+| :--- | :--- | :--- |
+| **Tipo di confronto** | Solo uguaglianza esatta (`== 1`, `== 2`, `== 'A'`) su una sola variabile intera o `char`. | Qualsiasi condizione: intervalli (`> 25`, `<= 10`), `float`, combinazioni `&&` e `\|\|`. |
+| **Leggibilità con molti casi** | Ottima: elenco pulito e compatto come una manopola. | Lunga e ripetitiva se ci sono tanti valori discreti. |
+| **Ramo finale "altro"** | `default:` | `else` |
+
+#### 4. Gira la Manopola e Prova il Fall-Through (Simulatore LIM)
+
+Seleziona un valore di `modalita` (`1`, `2`, `3`, `99`) e poi spunta **"Rimuovi tutti i `break;`"** per osservare dal vivo cosa stampa Arduino quando si dimentica `break;`!
+
+<SwitchCaseSim />
+
+:::tip[Idea chiave]
+Usa `switch` quando devi scegliere tra tanti **valori esatti** della stessa variabile (come una manopola a scatti); usa `if` quando devi testare **intervalli** (`>`, `<`) o condizioni complesse (`&&`, `||`).
+:::
+
+:::caution[Errore tipico in verifica]
+Dimenticare `break;` alla fine di un `case`! Senza `break;`, il programma non esce dallo `switch` ma prosegue per *fall-through* eseguendo anche le istruzioni dei `case` sottostanti (compreso `default`).
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> A cosa corrisponde il blocco <code>default:</code> di uno <code>switch</code> se lo confrontiamo con <code>if / else if / else</code>?</summary>
+  <p>Corrisponde al ramo <strong><code>else</code></strong> finale: viene eseguito solo quando nessun <code>case</code> precedente coincide con il valore della variabile.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Lo <code>switch</code> può essere usato comodamente per controllare un intervallo decimale come <code>temperatura &gt; 23.5</code>.</summary>
+  <p><strong>Falso.</strong> Lo <code>switch</code> confronta solo valori discreti esatti (interi o <code>char</code>). Per intervalli e numeri <code>float</code> si usa <code>if / else if</code>.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Con <code>modalita = 1</code>, se tolgo <code>break;</code> da <code>case 1</code> ma lo lascio in <code>case 2</code>, cosa viene eseguito?</summary>
+  <p>Arduino esegue <code>case 1</code>, poi cade per <em>fall-through</em> anche dentro <code>case 2</code> e si ferma solo quando incontra il <code>break;</code> alla fine di <code>case 2</code>.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Scopo di `switch`:** sostituire lunghe catene ripetitive di `else if (x == ...)` su una stessa variabile.
+* **Struttura a scatti:** ogni `case` corrisponde a un valore preciso, esattamente come la manopola di un elettrodomestico.
+* **Obbligo del `break;`:** arresta l'esecuzione del ramo scelto ed evita il *fall-through* nei casi successivi.
+* **Blocco `default:`:** ramo opzionale di sicurezza che gestisce tutti i valori non previsti.
+* **Scelta del costrutto:** `switch` per valori esatti, `if` per intervalli e condizioni booleane.
+
+---
+
+### Glossario
+
+* **`switch`:** Costrutto di selezione multipla che indirizza l'esecuzione al `case` corrispondente al valore di una variabile intera o `char`.
+* **`case`:** Etichetta che identifica un singolo valore esatto all'interno di uno `switch`.
+* **`break`:** Istruzione che interrompe immediatamente l'esecuzione dello `switch` (o di un ciclo), facendo uscire il programma dal blocco.
+* **Fall-through:** Comportamento che si verifica quando manca `break;` alla fine di un `case`, portando il programma a eseguire anche i `case` successivi a cascata.
+* **`default`:** Ramo opzionale di uno `switch` eseguito quando nessun `case` corrisponde al valore testato.

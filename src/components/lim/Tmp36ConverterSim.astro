@@ -1,0 +1,291 @@
+---
+const id = 'lim-tmp36-' + Math.random().toString(36).slice(2, 8);
+---
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="lim-header">
+    <div>
+      <div class="lim-title">Pipeline TMP36: <code>analogRead()</code> → Tensione (V) → Temperatura (°C)</div>
+      <div class="lim-sub">Muovi lo slider ADC o la temperatura (sono sincronizzati) e imposta la soglia di allarme.</div>
+    </div>
+    <div class="lim-alarm-pill" data-alarm-pill>
+      <span class="lim-led" data-led-g></span>
+      <span class="lim-led" data-led-r></span>
+      <strong data-alarm-text>OK — Sotto soglia</strong>
+    </div>
+  </div>
+
+  <div class="lim-sliders-row">
+    <label class="lim-field">
+      <div class="lim-field-top">
+        <span>Valore grezzo ADC (<code>analogRead(A0)</code>)</span>
+        <strong class="mono" data-adc-lbl>153</strong>
+      </div>
+      <input type="range" min="20" max="358" step="1" value="153" data-adc-range />
+      <div class="lim-range-hint">Range TMP36 (-40 °C .. +125 °C → ADC 20 .. 358 su 0..1023)</div>
+    </label>
+
+    <label class="lim-field">
+      <div class="lim-field-top">
+        <span>Temperatura (°C)</span>
+        <strong class="mono" data-temp-lbl>24.7 °C</strong>
+      </div>
+      <input type="range" min="-40" max="125" step="0.1" value="24.7" data-temp-range />
+      <div class="lim-range-hint">Sincronizzato con il pin analogico A0</div>
+    </label>
+
+    <label class="lim-field">
+      <div class="lim-field-top">
+        <span>Soglia Allarme (<code>SOGLIA</code>)</span>
+        <strong class="mono" data-thr-lbl>28.0 °C</strong>
+      </div>
+      <input type="range" min="0" max="60" step="1" value="28" data-thr-range />
+      <div class="lim-range-hint">Se <code>tempC &gt; SOGLIA</code> si accende il LED rosso</div>
+    </label>
+  </div>
+
+  <div class="lim-pipeline-wrap">
+    <div class="lim-pipeline">
+      <div class="lim-step">
+        <div class="step-num">1. Lettura Grezza</div>
+        <div class="step-code mono">valore = analogRead(A0)</div>
+        <div class="step-val mono" data-step1>153</div>
+        <div class="step-sub">Intero da 0 a 1023 (10 bit)</div>
+      </div>
+      <div class="lim-arrow" aria-hidden="true">→</div>
+      <div class="lim-step">
+        <div class="step-num">2. Conversione in Volt</div>
+        <div class="step-code mono" data-formula2>153 * 5.0 / 1024.0</div>
+        <div class="step-val mono" data-step2>0.747 V</div>
+        <div class="step-sub">Tensione letta sul pin A0</div>
+      </div>
+      <div class="lim-arrow" aria-hidden="true">→</div>
+      <div class="lim-step highlight">
+        <div class="step-num">3. Gradi Celsius</div>
+        <div class="step-code mono" data-formula3>(0.747 - 0.5) * 100.0</div>
+        <div class="step-val mono" data-step3>24.7 °C</div>
+        <div class="step-sub">Offset 0.5 V (500 mV a 0 °C)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .widget-lim {
+    --err-fg: #fca5a5;
+  }
+  :global([data-theme='light']) .widget-lim {
+    --err-fg: #b91c1c;
+  }
+  .lim-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+  .lim-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-sub {
+    font-size: 0.86rem;
+    color: var(--sl-color-gray-2);
+  }
+  .lim-alarm-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    font-size: 0.86rem;
+  }
+  .lim-alarm-pill.alarm {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.16);
+    color: var(--err-fg);
+  }
+  .lim-led {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: rgba(148, 163, 184, 0.3);
+    border: 1px solid var(--diag-border);
+  }
+  .lim-led.green-on {
+    background: #22c55e;
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.85);
+  }
+  .lim-led.red-on {
+    background: #ef4444;
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.9);
+  }
+  .lim-sliders-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .lim-field {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.7rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .lim-field-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.84rem;
+    gap: 0.25rem 0.5rem;
+  }
+  .lim-range-hint {
+    font-size: 0.74rem;
+    color: var(--sl-color-gray-2);
+  }
+  input[type='range'] {
+    width: 100%;
+    accent-color: var(--sl-color-accent);
+    cursor: pointer;
+  }
+  .lim-pipeline-wrap {
+    container-type: inline-size;
+  }
+  .lim-pipeline {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0.55rem;
+  }
+  .lim-step {
+    min-width: 0;
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .lim-step.highlight {
+    border-color: var(--sl-color-accent);
+    background: var(--diag-accent-soft);
+  }
+  .step-num {
+    font-size: 0.76rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--sl-color-accent);
+  }
+  .step-code {
+    font-size: 0.8rem;
+    color: var(--sl-color-gray-2);
+    overflow-wrap: break-word;
+  }
+  .step-val {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .step-sub {
+    font-size: 0.75rem;
+    color: var(--sl-color-gray-2);
+  }
+  .lim-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--sl-color-accent);
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @container (max-width: 640px) {
+    .lim-pipeline {
+      grid-template-columns: 1fr;
+    }
+    .lim-arrow {
+      transform: rotate(90deg);
+      line-height: 1;
+      font-size: 1.15rem;
+    }
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+(() => {
+  const root = document.getElementById(id);
+  if (!root) return;
+
+  const adcRange = root.querySelector('[data-adc-range]');
+  const tempRange = root.querySelector('[data-temp-range]');
+  const thrRange = root.querySelector('[data-thr-range]');
+
+  const adcLbl = root.querySelector('[data-adc-lbl]');
+  const tempLbl = root.querySelector('[data-temp-lbl]');
+  const thrLbl = root.querySelector('[data-thr-lbl]');
+
+  const step1 = root.querySelector('[data-step1]');
+  const step2 = root.querySelector('[data-step2]');
+  const step3 = root.querySelector('[data-step3]');
+  const formula2 = root.querySelector('[data-formula2]');
+  const formula3 = root.querySelector('[data-formula3]');
+
+  const alarmPill = root.querySelector('[data-alarm-pill]');
+  const alarmText = root.querySelector('[data-alarm-text]');
+  const ledG = root.querySelector('[data-led-g]');
+  const ledR = root.querySelector('[data-led-r]');
+
+  function renderFromAdc(adc) {
+    const volts = (adc * 5.0) / 1024.0;
+    const tempC = (volts - 0.5) * 100.0;
+    const thr = Number(thrRange.value);
+
+    adcRange.value = String(adc);
+    tempRange.value = tempC.toFixed(1);
+
+    adcLbl.textContent = String(adc);
+    tempLbl.textContent = tempC.toFixed(1) + ' °C';
+    thrLbl.textContent = thr.toFixed(1) + ' °C';
+
+    step1.textContent = String(adc);
+    formula2.textContent = adc + ' × 5.0 / 1024.0';
+    step2.textContent = volts.toFixed(3) + ' V';
+    formula3.textContent = '(' + volts.toFixed(3) + ' - 0.5) × 100.0';
+    step3.textContent = tempC.toFixed(1) + ' °C';
+
+    const isAlarm = tempC > thr;
+    alarmPill.classList.toggle('alarm', isAlarm);
+    ledR.classList.toggle('red-on', isAlarm);
+    ledG.classList.toggle('green-on', !isAlarm);
+    alarmText.textContent = isAlarm ? 'ALLARME! temp > ' + thr + ' °C' : 'OK — LED Verde acceso';
+  }
+
+  adcRange.addEventListener('input', () => {
+    renderFromAdc(Number(adcRange.value));
+  });
+
+  tempRange.addEventListener('input', () => {
+    const targetTemp = Number(tempRange.value);
+    const targetVolts = targetTemp / 100.0 + 0.5;
+    const adc = Math.max(0, Math.min(1023, Math.round((targetVolts * 1024.0) / 5.0)));
+    renderFromAdc(adc);
+  });
+
+  thrRange.addEventListener('input', () => {
+    renderFromAdc(Number(adcRange.value));
+  });
+
+  renderFromAdc(153);
+})();
+</script>

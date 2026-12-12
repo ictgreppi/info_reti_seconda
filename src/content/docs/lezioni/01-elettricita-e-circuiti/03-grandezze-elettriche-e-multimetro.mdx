@@ -1,0 +1,148 @@
+---
+title: "1.3 Grandezze Elettriche e Multimetro"
+description: "Identificazione dei resistori con il codice colori, caratteristiche metrologiche del multimetro, misure di tensione, corrente e metodo volt-amperometrico."
+---
+
+import ResistoreMultimetroSim from '/src/components/lim/ResistoreMultimetroSim.astro';
+
+### Introduzione
+
+Dopo aver studiato le leggi che governano tensione, corrente e resistenza, è il momento di capire come identificare i componenti reali sul banco di lavoro e come misurare correttamente le grandezze elettriche senza danneggiare gli strumenti.
+
+In questa lezione impareremo a decifrare il **codice dei colori dei resistori**, analizzeremo le caratteristiche metrologiche fondamentali del **multimetro** (portata, sensibilità e precisione) e studieremo le regole di collegamento in sicurezza per voltmetro, amperometro, ohmmetro e **metodo volt-amperometrico**.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Introduzione ai Resistori: Tipi e Identificazione
+
+In elettronica, un **resistore** è un componente passivo la cui funzione specifica è fornire un valore di resistenza predefinito e controllato all'interno di un circuito. Ne esistono diverse tipologie costruttive:
+
+*   **A filo:** realizzati avvolgendo un filo resistivo attorno a un supporto isolante (adatti a potenze più elevate).
+*   **A impasto:** formati da un impasto di carbone e resina.
+*   **A strato:** caratterizzati da una sottile pellicola di materiale resistivo (carbone o metallo) depositata su un cilindretto ceramico; sono i più diffusi in laboratorio.
+
+Per identificare il valore nominale di un resistore senza doverlo misurare ogni volta si utilizza il **codice dei colori**, composto da strisce colorate stampate sul corpo del componente. La lettura si effettua a partire dall'estremità a cui le strisce sono più vicine:
+
+*   Le **prime due strisce** indicano le prime due cifre significative del valore.
+*   La **terza striscia** rappresenta il fattore moltiplicativo (il numero di zeri da aggiungere, ovvero la potenza di 10).
+*   La **quarta striscia** (e a volte una quinta nei resistori di precisione) indica la **tolleranza**.
+
+![Tabella del codice dei colori dei resistori](/info_reti_seconda/immagini/codice_colori.jpg)
+*Figura 1: Tabella riassuntiva del codice dei colori per i resistori.*
+
+**Esempio pratico sull'importanza della tolleranza:** La tolleranza specifica la variazione massima percentuale del valore reale rispetto a quello nominale (es. un resistore da `1000 Ω ±5%` è perfettamente a norma se misurato tra `950 Ω` e `1050 Ω`). Questa è una nozione cruciale in ingegneria, poiché i componenti fisici non sono mai perfetti e operano sempre entro un intervallo di valori accettabile.
+
+#### 2. Il Multimetro: Lo Strumento Tuttofare
+
+Il **multimetro** (conosciuto comunemente anche come *tester*) è lo strumento più versatile e utilizzato in elettronica. Permette di misurare le tre grandezze fondamentali: **tensione (`V`)**, **corrente (`A`)** e **resistenza (`Ω`)**. Un tipico multimetro digitale è composto da un display LCD, un selettore rotativo per scegliere grandezza e portata, e le boccole in cui inserire i puntali di misura (nero in `COM`, rosso in `VΩmA` oppure `10A` per correnti elevate).
+
+Nella **metrologia** (la scienza della misurazione), è fondamentale distinguere tre caratteristiche chiave di ogni strumento:
+
+| Caratteristica | Definizione | Esempio concreto |
+| :--- | :--- | :--- |
+| **Portata (Fondo Scala)** | Valore massimo misurabile su una determinata impostazione | Selettore su `20 V`: misura al massimo `20 V` |
+| **Sensibilità (Risoluzione)** | La più piccola variazione della grandezza che lo strumento riesce a rilevare | Display che passa da `2,54 V` a `2,55 V` → sensibilità `0,01 V` |
+| **Precisione** | Capacità dello strumento di fornire un valore vicino a quello reale | Errore massimo dichiarato del `±1%` sulla lettura |
+
+![Componenti del Multimetro](/info_reti_seconda/immagini/multimetro_tester.jpg)
+*Figura 2: Panoramica dei comandi e dei connettori di un multimetro digitale.*
+
+**Attenzione agli errori concettuali:** È cruciale non confondere la **sensibilità** con la **precisione**. Un multimetro che mostra un valore con molte cifre decimali (es. `2,543 V`) ha un'alta sensibilità, ma se la sua precisione è solo del `±1%` (circa `±0,025 V`), le ultime cifre visualizzate risultano inaffidabili.
+
+#### 3. Misura della Tensione (Voltmetro) e della Corrente (Amperometro)
+
+**Misura della Tensione (Voltaggio):** Per misurare la tensione, il multimetro deve essere impostato in modalità **voltmetro**. La regola d'oro è che un voltmetro deve sempre essere collegato in **parallelo** al componente di cui si desidera misurare la differenza di potenziale. Grazie alla sua altissima resistenza interna, lo strumento "legge" la tensione tra i due punti senza sottrarre corrente in modo apprezzabile al circuito principale.
+
+![Misura della tensione in parallelo](/info_reti_seconda/immagini/misura_tensione_parallelo.jpg)
+*Figura 3: Schema di misura della tensione in parallelo.*
+
+![Collegamento del voltmetro in parallelo](/info_reti_seconda/immagini/misura_tensione_parallelo1.jpg)
+*Figura 4: Corretto collegamento del voltmetro in parallelo al componente.*
+
+**Misura della Corrente (Amperaggio):** Per misurare l'intensità di corrente, il multimetro va impostato in modalità **amperometro**. A differenza della tensione, l'amperometro deve essere collegato in **serie** al circuito: occorre cioè aprire fisicamente il ramo in cui scorre la corrente per inserire lo strumento, in modo che l'intera corrente passi attraverso i suoi puntali.
+
+![Misura della corrente in serie](/info_reti_seconda/immagini/misura_corrente_serie.jpg)
+*Figura 5: Schema di collegamento dell'amperometro in serie nel circuito.*
+
+![Collegamento dell'amperometro in serie](/info_reti_seconda/immagini/misura_corrente_serie1.jpg)
+*Figura 6: Corretto collegamento pratico dell'amperometro in serie.*
+
+<ResistoreMultimetroSim />
+
+#### 4. Misura della Resistenza: Ohmmetro e Metodo Volt-Amperometrico
+
+La misurazione diretta della resistenza tramite **ohmmetro** è possibile **solo se il componente è fisicamente disconnesso** dal resto del circuito (e con alimentazione spenta), perché lo strumento stesso inietta una piccola corrente di prova per calcolare `R`.
+
+![Misura della resistenza con ohmmetro](/info_reti_seconda/immagini/misura_resistenza_ohmmetro.jpg)
+*Figura 7: Misurazione diretta tramite ohmmetro su un resistore isolato.*
+
+Se invece il circuito è alimentato e in funzione, si ricorre a un metodo indiretto chiamato **metodo volt-amperometrico**, basato sulla Prima Legge di Ohm:
+
+<div class="formula-box">
+  R = V / I
+</div>
+
+Poiché gli strumenti reali non sono ideali — l'amperometro possiede una piccola resistenza interna `R_A` e il voltmetro una grande resistenza interna `R_V` (comunque non infinita) — il loro inserimento introduce un piccolo errore sistematico. Per minimizzarlo si adottano due configurazioni strategiche:
+
+1.  **Configurazione con Voltmetro a Valle:** Il voltmetro è collegato "a valle" dell'amperometro (in parallelo solo al resistore `R`). Il voltmetro legge la tensione esatta sul resistore, mentre l'amperometro misura la somma della corrente nel resistore e della minuscola corrente che scorre nel voltmetro. **Utilizzo:** preferibile per misurare **basse resistenze**, poiché la corrente che sfugge nel voltmetro diventa trascurabile.
+
+![Misura della resistenza con voltmetro a valle](/info_reti_seconda/immagini/volt_valle.jpg)
+*Figura 8: Collegamento con voltmetro a valle (ideale per basse resistenze).*
+
+2.  **Configurazione con Voltmetro a Monte:** Il voltmetro è collegato "a monte" dell'amperometro (misura la tensione complessiva su resistore + amperometro). L'amperometro misura la corrente esatta che attraversa `R`, mentre il voltmetro include anche la minuscola caduta di tensione sull'amperometro. **Utilizzo:** preferibile per misurare **alte resistenze**, poiché la caduta di tensione introdotta dall'amperometro risulta trascurabile rispetto a quella sul resistore.
+
+![Misura della resistenza con voltmetro a monte](/info_reti_seconda/immagini/volt_monte.jpg)
+*Figura 9: Collegamento con voltmetro a monte (ideale per alte resistenze).*
+
+:::tip[Idea chiave]
+Ricorda la coppia vincente del banco di laboratorio: **Voltmetro in PARALLELO** (senza aprire il circuito) e **Amperometro in SERIE** (aprendo il ramo). Per l'**Ohmmetro**, invece, il componente va sempre **staccato e spento**!
+:::
+
+:::caution[Errore tipico in verifica]
+Collegare un **amperometro in parallelo** ai capi di una batteria o di un carico è l'errore più pericoloso in laboratorio: poiché la resistenza interna dell'amperometro è quasi nulla, si crea un **cortocircuito** diretto che fa saltare il fusibile di protezione del multimetro!
+:::
+
+:::tip[Collegamento con il Laboratorio]
+Metti alla prova il multimetro sul campo nell'attività pratica: [Verifica sperimentale della Legge di Ohm](/info_reti_seconda/progetti/elettronica/01-leggeohm/).
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Qual è il valore nominale di un resistore con bande <em>Rosso – Viola – Marrone – Oro</em>?</summary>
+  <p>Rosso = <code>2</code>, Viola = <code>7</code>, Marrone = <code>×10 Ω</code>, Oro = <code>±5%</code>. Il valore è <strong>270 Ω ±5%</strong>.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Per misurare una resistenza molto elevata con il metodo volt-amperometrico è preferibile collegare il voltmetro a valle.</summary>
+  <p><strong>Falso.</strong> Per <strong>alte resistenze</strong> conviene il <strong>voltmetro a monte</strong>, così la piccola caduta di tensione interna dell'amperometro diventa trascurabile rispetto all'alta tensione sul resistore.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Uno studente lascia il selettore del multimetro su <code>mA</code> e appoggia i due puntali direttamente sui poli <code>+</code> e <code>−</code> di una pila da 9 V per misurare quanta corrente eroga. Cosa succede?</summary>
+  <p>Crea un <strong>cortocircuito</strong> attraverso lo strumento! In modalità amperometro la resistenza interna è quasi zero: la corrente esplode e <strong>brucia il fusibile del multimetro</strong>. L'amperometro va sempre inserito in serie a un carico.</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **Resistori e Codice Colori:** I resistori forniscono una resistenza controllata; sulle 4 bande si leggono 1ª cifra, 2ª cifra, moltiplicatore e tolleranza.
+*   **Caratteristiche Metrologiche:** Ogni strumento è definito da **portata** (fondo scala), **sensibilità** (minima variazione leggibile) e **precisione** (vicinanza al valore vero).
+*   **Regole d'oro del Multimetro:** Il **Voltmetro** si collega sempre in **parallelo**; l'**Amperometro** si collega sempre in **serie**; l'**Ohmmetro** si usa solo a componente scollegato e privo di tensione.
+*   **Metodo Volt-Amperometrico:** Calcola `R = V / I` su circuiti attivi; si usa il **voltmetro a valle** per basse resistenze e il **voltmetro a monte** per alte resistenze.
+
+---
+
+### Glossario
+
+*   **Amperometro:** Strumento di misura o modalità del multimetro utilizzata per misurare l'intensità della corrente elettrica. Si collega sempre in serie.
+*   **Metrologia:** Scienza che si occupa della misurazione e delle sue applicazioni, studiando grandezze come portata, sensibilità, precisione ed errori di misura.
+*   **Ohmmetro:** Modalità del multimetro usata per misurare direttamente il valore di una resistenza su un componente isolato e disalimentato.
+*   **Portata (Fondo Scala):** L'intervallo massimo di valori che uno strumento può misurare con una determinata impostazione del selettore.
+*   **Precisione:** Grado di vicinanza tra il valore misurato dallo strumento e il valore reale della grandezza fisica.
+*   **Sensibilità:** La più piccola variazione della grandezza che lo strumento è in grado di rilevare e mostrare.
+*   **Tolleranza:** Scostamento massimo percentuale garantito dal costruttore tra il valore reale di un componente e il suo valore nominale.
+*   **Voltmetro:** Strumento di misura o modalità del multimetro utilizzata per misurare la differenza di potenziale (tensione). Si collega sempre in parallelo.

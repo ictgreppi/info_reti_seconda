@@ -1,0 +1,433 @@
+---
+const id = 'lim-scope-' + Math.random().toString(36).slice(2, 8);
+---
+
+<div class="widget-lim not-content no-print lim-scope" id={id}>
+  <div class="lim-scope-header">
+    <div>
+      <div class="lim-scope-badge">Simulatore LIM · Funzioni &amp; Scope</div>
+      <h4 class="lim-scope-title">Tracciatore di Chiamata: Memoria Globale vs Locale</h4>
+    </div>
+    <div class="lim-scope-controls">
+      <button type="button" class="lim-scope-btn lim-scope-btn-pri" data-role="step">Passo Avanti ▶</button>
+      <button type="button" class="lim-scope-btn" data-role="play">Auto Play</button>
+      <button type="button" class="lim-scope-btn" data-role="reset">Reset</button>
+    </div>
+  </div>
+
+  <div class="lim-scope-flow" data-role="flow">
+    Contesto attuale: <strong data-role="ctx">Pronto (prima dell'esecuzione)</strong> · Step <span data-role="step-num">0</span>/<span data-role="step-tot">12</span>
+  </div>
+
+  <div class="lim-scope-layout">
+    <div class="lim-scope-code" data-role="code"></div>
+
+    <div class="lim-scope-side">
+      <div class="lim-scope-box">
+        <div class="lim-scope-box-hdr">Memoria Globale (visibile ovunque)</div>
+        <table class="lim-scope-tbl">
+          <thead><tr><th>Variabile</th><th>Valore</th><th>Stato</th></tr></thead>
+          <tbody data-role="global-tb"></tbody>
+        </table>
+      </div>
+
+      <div class="lim-scope-box">
+        <div class="lim-scope-box-hdr">Memoria Locale (vive solo nel blocco <code>&#123; &#125;</code>)</div>
+        <table class="lim-scope-tbl">
+          <thead><tr><th>Variabile</th><th>Valore</th><th>Blocco</th></tr></thead>
+          <tbody data-role="local-tb"></tbody>
+        </table>
+      </div>
+
+      <div class="lim-scope-box">
+        <div class="lim-scope-box-hdr">Monitor Seriale</div>
+        <div class="lim-scope-serial" data-role="serial">— nessun output ancora —</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lim-scope-explain" data-role="explain" aria-live="polite">
+    Premi <strong>Passo Avanti</strong> per seguire Arduino riga per riga mentre salta dentro le funzioni e crea/distrugge le variabili locali.
+  </div>
+</div>
+
+<style>
+  .lim-scope {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .lim-scope-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .lim-scope-badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--sl-color-accent);
+  }
+  .lim-scope-title {
+    margin: 0.15rem 0 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-scope-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .lim-scope-btn {
+    min-height: 40px;
+    padding: 0.45rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: transparent;
+    color: var(--sl-color-text);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .lim-scope-btn:hover {
+    background: var(--diag-accent-soft);
+  }
+  .lim-scope-btn-pri {
+    background: var(--sl-color-accent-low);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+  .lim-scope-flow {
+    padding: 0.55rem 0.85rem;
+    border-radius: 8px;
+    background: var(--diag-accent-soft);
+    border: 1px solid var(--diag-border);
+    font-size: 0.92rem;
+  }
+  .lim-scope-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 1.25fr) minmax(260px, 1fr);
+    gap: 0.9rem;
+  }
+  .lim-scope-code {
+    min-width: 0;
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    padding: 0.4rem 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9rem;
+    overflow-x: auto;
+  }
+  .lim-scope :global(.lim-scope-row) {
+    display: flex;
+    gap: 0.65rem;
+    padding: 0.28rem 0.75rem;
+    border-inline-start: 4px solid transparent;
+    transition: background 0.15s;
+  }
+  .lim-scope :global(.lim-scope-row.active) {
+    background: var(--diag-accent-soft);
+    border-inline-start-color: var(--sl-color-accent);
+    font-weight: 700;
+  }
+  .lim-scope :global(.lim-scope-row.err) {
+    background: rgba(239, 68, 68, 0.16);
+    border-inline-start-color: #ef4444;
+  }
+  .lim-scope :global(.lim-scope-ln) {
+    min-width: 1.5rem;
+    flex-shrink: 0;
+    text-align: right;
+    color: var(--sl-color-gray-3);
+    user-select: none;
+  }
+  .lim-scope :global(.lim-scope-txt) {
+    white-space: pre;
+  }
+  .lim-scope-side {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  .lim-scope-box {
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    overflow-x: auto;
+  }
+  .lim-scope-box-hdr {
+    padding: 0.5rem 0.75rem;
+    background: var(--diag-accent-soft);
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-scope-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  .lim-scope-tbl th,
+  .lim-scope-tbl td {
+    padding: 0.45rem 0.65rem;
+    text-align: left;
+    border-top: 1px solid var(--diag-border);
+    overflow-wrap: break-word;
+  }
+  .lim-scope-serial {
+    padding: 0.65rem 0.75rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86rem;
+    min-height: 46px;
+    white-space: pre-line;
+    overflow-wrap: break-word;
+  }
+  .lim-scope-explain {
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    font-size: 0.94rem;
+    line-height: 1.45;
+  }
+  @media (max-width: 820px) {
+    .lim-scope-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+  (() => {
+    const root = document.getElementById(id);
+    if (!root) return;
+
+    const lines = [
+      'int totale = 0; // Globale',
+      '',
+      'void aggiungiPunti() {',
+      '  int bonus = 10; // Locale',
+      '  totale = totale + bonus;',
+      '} // bonus viene distrutta!',
+      '',
+      'void stampaStato() {',
+      '  int copia = totale; // Locale',
+      '  Serial.println(copia);',
+      '  // bonus qui NON esiste!',
+      '} // copia viene distrutta!',
+      '',
+      'void loop() {',
+      '  aggiungiPunti();',
+      '  stampaStato();',
+      '}'
+    ];
+
+    const trace = [
+      {
+        line: 0,
+        ctx: 'Avvio (Memoria Globale)',
+        globalVal: '0',
+        locals: [],
+        serial: '',
+        explain: 'All\'avvio viene creata la variabile globale totale = 0. Resterà viva per tutta la durata del programma.'
+      },
+      {
+        line: 13,
+        ctx: 'loop()',
+        globalVal: '0',
+        locals: [],
+        serial: '',
+        explain: 'Arduino entra nella funzione loop().'
+      },
+      {
+        line: 14,
+        ctx: 'loop() → chiama aggiungiPunti()',
+        globalVal: '0',
+        locals: [],
+        serial: '',
+        explain: 'loop() chiama aggiungiPunti(): l\'esecuzione salta alla riga 3!'
+      },
+      {
+        line: 2,
+        ctx: 'aggiungiPunti()',
+        globalVal: '0',
+        locals: [],
+        serial: '',
+        explain: 'Siamo entrati nel blocco { } di aggiungiPunti().'
+      },
+      {
+        line: 3,
+        ctx: 'aggiungiPunti()',
+        globalVal: '0',
+        locals: [{ name: 'bonus', val: '10', scope: 'aggiungiPunti()' }],
+        serial: '',
+        explain: 'Nasce la variabile locale bonus = 10. Esiste solo dentro aggiungiPunti().'
+      },
+      {
+        line: 4,
+        ctx: 'aggiungiPunti()',
+        globalVal: '10',
+        locals: [{ name: 'bonus', val: '10', scope: 'aggiungiPunti()' }],
+        serial: '',
+        explain: 'totale è globale, quindi è visibile qui dentro: totale passa da 0 a 10.'
+      },
+      {
+        line: 5,
+        ctx: 'Uscita da aggiungiPunti() → torna a loop()',
+        globalVal: '10',
+        locals: [],
+        serial: '',
+        explain: 'La graffa } chiude il blocco: bonus viene DISTRUTTA dalla memoria locale! totale invece sopravvive (vale 10).'
+      },
+      {
+        line: 15,
+        ctx: 'loop() → chiama stampaStato()',
+        globalVal: '10',
+        locals: [],
+        serial: '',
+        explain: 'Tornati in loop(), chiamiamo la seconda funzione: stampaStato(). Salto alla riga 8!'
+      },
+      {
+        line: 8,
+        ctx: 'stampaStato()',
+        globalVal: '10',
+        locals: [{ name: 'copia', val: '10', scope: 'stampaStato()' }],
+        serial: '',
+        explain: 'Dentro stampaStato() nasce una nuova variabile locale copia = 10 (letta dalla globale totale).'
+      },
+      {
+        line: 9,
+        ctx: 'stampaStato()',
+        globalVal: '10',
+        locals: [{ name: 'copia', val: '10', scope: 'stampaStato()' }],
+        serial: '10',
+        explain: 'Serial.println(copia) stampa 10 sul Monitor Seriale.'
+      },
+      {
+        line: 10,
+        ctx: 'stampaStato() (Nota Scope)',
+        globalVal: '10',
+        locals: [{ name: 'copia', val: '10', scope: 'stampaStato()' }],
+        serial: '10',
+        isErrNote: true,
+        explain: 'Se provassimo a scrivere Serial.println(bonus) qui dentro, il compilatore darebbe ERRORE: bonus apparteneva solo ad aggiungiPunti()!'
+      },
+      {
+        line: 11,
+        ctx: 'Uscita da stampaStato() → fine ciclo',
+        globalVal: '10',
+        locals: [],
+        serial: '10',
+        explain: 'Chiusa la graffa }, anche copia viene distrutta. La globale totale conserva il suo valore (10) per il prossimo giro di loop()!'
+      }
+    ];
+
+    let stepIdx = -1;
+    let timer = null;
+
+    const codeEl = root.querySelector('[data-role="code"]');
+    const ctxEl = root.querySelector('[data-role="ctx"]');
+    const stepNumEl = root.querySelector('[data-role="step-num"]');
+    const stepTotEl = root.querySelector('[data-role="step-tot"]');
+    const globalTb = root.querySelector('[data-role="global-tb"]');
+    const localTb = root.querySelector('[data-role="local-tb"]');
+    const serialEl = root.querySelector('[data-role="serial"]');
+    const explainEl = root.querySelector('[data-role="explain"]');
+    const playBtn = root.querySelector('[data-role="play"]');
+
+    stepTotEl.textContent = String(trace.length);
+
+    const rowEls = lines.map((txt, i) => {
+      const div = document.createElement('div');
+      div.className = 'lim-scope-row';
+      div.innerHTML = `<span class="lim-scope-ln">${i + 1}</span><span class="lim-scope-txt"></span>`;
+      div.querySelector('.lim-scope-txt').textContent = txt || ' ';
+      codeEl.appendChild(div);
+      return div;
+    });
+
+    function stopPlay() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        playBtn.textContent = 'Auto Play';
+      }
+    }
+
+    function render() {
+      rowEls.forEach((r) => r.classList.remove('active', 'err'));
+      if (stepIdx < 0) {
+        ctxEl.textContent = 'Pronto (prima dell\'esecuzione)';
+        stepNumEl.textContent = '0';
+        globalTb.innerHTML = '<tr><td colspan="3"><em>Non ancora inizializzata</em></td></tr>';
+        localTb.innerHTML = '<tr><td colspan="3"><em>Vuota</em></td></tr>';
+        serialEl.textContent = '— nessun output ancora —';
+        explainEl.innerHTML = 'Premi <strong>Passo Avanti</strong> per seguire Arduino riga per riga mentre salta dentro le funzioni e crea/distrugge le variabili locali.';
+        return;
+      }
+
+      const st = trace[stepIdx];
+      rowEls[st.line].classList.add(st.isErrNote ? 'err' : 'active');
+      ctxEl.textContent = st.ctx;
+      stepNumEl.textContent = String(stepIdx + 1);
+
+      globalTb.innerHTML = `<tr><td><code>totale</code></td><td><strong>${st.globalVal}</strong></td><td>Attiva ovunque</td></tr>`;
+      if (st.locals.length === 0) {
+        localTb.innerHTML = '<tr><td colspan="3"><em>Nessuna variabile locale attiva</em></td></tr>';
+      } else {
+        localTb.innerHTML = st.locals
+          .map((l) => `<tr><td><code>${l.name}</code></td><td><strong>${l.val}</strong></td><td>${l.scope}</td></tr>`)
+          .join('');
+      }
+      serialEl.textContent = st.serial || '— nessun output ancora —';
+      explainEl.textContent = st.explain;
+    }
+
+    function nextStep() {
+      if (stepIdx + 1 >= trace.length) {
+        stopPlay();
+        stepIdx = 0;
+      } else {
+        stepIdx++;
+      }
+      render();
+    }
+
+    root.querySelector('[data-role="step"]').addEventListener('click', () => {
+      stopPlay();
+      nextStep();
+    });
+
+    playBtn.addEventListener('click', () => {
+      if (timer) {
+        stopPlay();
+        return;
+      }
+      if (stepIdx >= trace.length - 1) stepIdx = -1;
+      playBtn.textContent = 'Pausa ⏸';
+      nextStep();
+      timer = setInterval(() => {
+        if (stepIdx >= trace.length - 1) {
+          stopPlay();
+          return;
+        }
+        nextStep();
+      }, 1500);
+    });
+
+    root.querySelector('[data-role="reset"]').addEventListener('click', () => {
+      stopPlay();
+      stepIdx = -1;
+      render();
+    });
+
+    render();
+  })();
+</script>

@@ -1,0 +1,168 @@
+---
+title: "3.9.1 Il Ciclo while"
+description: "Come ripetere un blocco di istruzioni finché una condizione rimane vera con il ciclo while, gli operatori ++/--, il rischio del ciclo infinito e while(true)."
+---
+
+import WhileStepperSim from '/src/components/lim/WhileStepperSim.astro';
+
+### Introduzione
+
+Come anticipato nella panoramica sui cicli, spesso un programma ha bisogno di ripetere un'operazione un numero di volte **non noto in anticipo**, finché resta vera una certa situazione:
+
+* *"Continua ad aspettare un comando dall'utente finché non ne arriva uno valido."*
+* *"Continua a leggere i dati dal sensore finché il valore non supera la soglia."*
+
+Per gestire questo tipo di ripetizioni condizionate esiste il **ciclo `while`**. In questa lezione vedremo la sua sintassi, gli operatori di incremento/decremento (`++`, `--`), la trappola del ciclo infinito accidentale e l'uso intenzionale di `while (true)`.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Sintassi e Flusso di Esecuzione di `while`
+
+`while` significa letteralmente *"finché"* (o *"mentre"*). Ecco la sintassi e un esempio di conteggio:
+
+```cpp
+// Sintassi:
+// while (condizione) {
+//   istruzioni ripetute finché la condizione è vera
+// }
+
+int contatore = 0;
+
+while (contatore < 5) {
+  Serial.println(contatore);
+  contatore++; // Incrementa il contatore di 1
+}
+// Stamperà: 0, 1, 2, 3, 4
+```
+
+Il **flusso di esecuzione** segue sempre tre passi precisi:
+1. Arduino **valuta la condizione** tra parentesi tonde.
+2. Se è **vera (`true`)** → esegue tutto il blocco `{ }`, poi torna subito al punto 1.
+3. Se è **falsa (`false`)** → salta il blocco e prosegue con la prima istruzione dopo la graffa chiusa `}`.
+
+**Analogia: la sveglia.** Il "programma" di una sveglia dice: *"Finché non è ancora l'ora di svegliarsi, aspetta. Appena arriva l'ora, esci dall'attesa e suona."* Il `while` lavora esattamente così: controlla la condizione prima di ogni giro e continua finché rimane vera.
+
+#### 2. Gli Operatori di Incremento (`++`) e Decremento (`--`)
+
+All'interno dei cicli è frequentissimo aumentare o diminuire un contatore di `1`. Per questo esistono due scorciatoie comodissime:
+
+```cpp
+contatore++;  // Equivale a: contatore = contatore + 1;
+contatore--;  // Equivale a: contatore = contatore - 1;
+```
+
+#### 3. Il Ciclo Infinito Accidentale vs `while (true)` Intenzionale
+
+Se la condizione di un `while` **non diventa mai falsa**, il ciclo gira per sempre e il resto del programma rimane bloccato lì:
+
+```cpp
+// ATTENZIONE: ciclo infinito accidentale!
+int x = 0;
+while (x < 10) {
+  Serial.println(x);
+  // x non viene mai incrementato -> 0 < 10 è SEMPRE vero!
+}
+```
+
+:::danger[Controlla sempre la condizione di uscita]
+Prima di scrivere un `while`, chiediti sempre: *"Cosa farà sì che la condizione diventi falsa?"* Se non trovi risposta, stai creando un ciclo infinito. Assicurati sempre che la variabile controllata venga aggiornata dentro il blocco (oppure letta da un ingresso esterno che cambia).
+:::
+
+A volte, invece, un ciclo infinito è **voluto** dal programmatore: si scrive esplicitamente `while (true)`:
+
+```cpp
+while (true) {
+  int lettura = digitalRead(BUTTON_PIN);
+
+  if (lettura == HIGH) {
+    Serial.println("Pulsante premuto!");
+    // Per uscire davvero da un while (true) servirebbe l'istruzione break;
+  }
+}
+
+Serial.println("Senza break, questo non verrà mai stampato.");
+```
+
+:::note[`while (true)` e `loop()`]
+Dietro le quinte, la funzione `loop()` di Arduino è tecnicamente gestita proprio come un gigantesco `while (true)` che gira per sempre!
+:::
+
+#### 4. Esempio Pratico: Attendere la Pressione di un Pulsante
+
+Un uso classicissimo del `while` su Arduino è bloccare `setup()` in attesa che l'utente prema un pulsante di "Avvio":
+
+```cpp
+#define BUTTON_PIN 3
+#define LED_PIN 5
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(BUTTON_PIN, INPUT);
+  pinMode(LED_PIN, OUTPUT);
+
+  Serial.println("In attesa che il pulsante venga premuto...");
+
+  // Rimane fermo qui finché il pulsante resta LOW (non premuto)
+  while (digitalRead(BUTTON_PIN) == LOW) {
+    // Non fa nulla, aspetta solo
+  }
+
+  Serial.println("Pulsante premuto! Proseguo.");
+  digitalWrite(LED_PIN, HIGH);
+}
+
+void loop() {
+  // Il programma arriva qui solo dopo che il pulsante è stato premuto
+}
+```
+
+#### 5. Esegui `while` Passo-Passo e Prova il Ciclo Infinito (Simulatore LIM)
+
+Premi **Passo ▶** o **Play** per seguire ogni fase (`condizione` → `corpo` → `i++`), poi spunta **"Dimentica `i++;`"** per vedere cosa succede quando il contatore non si aggiorna mai!
+
+<WhileStepperSim />
+
+:::tip[Idea chiave]
+Il `while` controlla la condizione **prima** di ogni iterazione: se è subito falsa non esegue il corpo nemmeno una volta; se rimane sempre vera genera un ciclo infinito.
+:::
+
+:::caution[Errore tipico in verifica]
+Dimenticare `contatore++;` dentro un `while` con contatore, oppure mettere un punto e virgola errato subito dopo la parentesi tonda (`while (i < 5); { ... }`): quel `;` crea un ciclo vuoto infinito che non entra mai nelle graffe!
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Se <code>int i = 10;</code>, quante volte viene eseguito il corpo di <code>while (i &lt; 5) &#123; Serial.println(i); i++; &#125;</code>?</summary>
+  <p><strong>Zero volte.</strong> Poiché il <code>while</code> verifica la condizione all'inizio e <code>10 &lt; 5</code> è già falso, il blocco viene saltato del tutto.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Scrivere <code>x++;</code> ha lo stesso identico effetto di <code>x = x + 1;</code>.</summary>
+  <p><strong>Vero.</strong> <code>++</code> è l'operatore di incremento unitario che aumenta di 1 il valore della variabile.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Perché <code>int n = 5; while (n &gt; 0) &#123; Serial.println(n); n++; &#125;</code> non si ferma mai?</summary>
+  <p>Perché parte da <code>5</code> e lo <strong>incrementa</strong> (<code>n++</code> → 6, 7, 8...) invece di decrementarlo (<code>n--</code>): la condizione <code>n &gt; 0</code> rimane vera fino all'overflow!</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Sintassi `while (condizione)`:** ripete il blocco `{ }` finché la condizione valutata all'ingresso resta `true`.
+* **Controllo in testa:** se la condizione è falsa fin dal principio, il corpo non viene eseguito nemmeno una volta.
+* **Incremento/decremento:** `i++` aggiunge `1` e `i--` sottrae `1` alla variabile.
+* **Ciclo infinito:** se nulla rende falsa la condizione, il programma rimane bloccato per sempre nel ciclo.
+* **Attesa hardware:** `while (digitalRead(BTN) == LOW) {}` è un modo semplice per mettere in attesa Arduino finché non arriva un segnale.
+
+---
+
+### Glossario
+
+* **`while`:** Ciclo a condizione controllata in testa che ripete un blocco di codice finché la condizione specificata resta vera.
+* **Operatore `++` / `--`:** Operatori unari che incrementano (`+1`) o decrementano (`-1`) il valore di una variabile numerica.
+* **`while (true)`:** Ciclo infinito intenzionale la cui condizione è sempre vera; può essere interrotto solo tramite `break;` o reset della scheda.

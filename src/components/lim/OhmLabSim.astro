@@ -1,0 +1,602 @@
+---
+const id = 'lim-ohm-' + Math.random().toString(36).slice(2, 8);
+---
+
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="ohm-header">
+    <div class="ohm-title-group">
+      <span class="ohm-badge">Simulatore LIM</span>
+      <h4>Laboratorio Interattivo delle Leggi di Ohm</h4>
+    </div>
+    <div class="ohm-tabs" role="tablist">
+      <button type="button" class="ohm-tab active" data-tab="t1" role="tab">1ª Legge &amp; Triangolo</button>
+      <button type="button" class="ohm-tab" data-tab="t2" role="tab">2ª Legge (Filo &amp; Materiale)</button>
+    </div>
+  </div>
+
+  <!-- TAB 1: Prima Legge di Ohm -->
+  <div class="ohm-pane" data-pane="t1">
+    <p class="ohm-hint">Clicca l'incognita da calcolare direttamente sul <strong>Triangolo di Ohm</strong> (oppure usa i pulsanti), poi regola gli altri due parametri:</p>
+
+    <div class="ohm-t1-grid">
+      <div class="ohm-tri-box">
+        <svg viewBox="0 0 260 220" class="ohm-svg" role="img" aria-label="Triangolo di Ohm interattivo">
+          <!-- Triangolo esterno -->
+          <polygon points="130,14 18,204 242,204" fill="var(--sl-color-bg)" stroke="var(--sl-color-accent)" stroke-width="3" stroke-linejoin="round" />
+          <!-- Linee divisorie -->
+          <line x1="74" y1="110" x2="186" y2="110" stroke="var(--sl-color-accent)" stroke-width="2.5" />
+          <line x1="130" y1="110" x2="130" y2="204" stroke="var(--sl-color-accent)" stroke-width="2.5" />
+
+          <!-- Zone cliccabili V, I, R -->
+          <g class="ohm-zone" data-solve="V" style="cursor:pointer;">
+            <polygon data-poly="V" points="130,18 76,108 184,108" fill="var(--diag-accent-soft)" />
+            <text x="130" y="84" text-anchor="middle" font-size="34" font-weight="800" fill="var(--sl-color-accent-high)" data-txt="V">V</text>
+          </g>
+          <g class="ohm-zone" data-solve="I" style="cursor:pointer;">
+            <polygon data-poly="I" points="74,112 128,112 128,201 22,201" fill="transparent" />
+            <text x="86" y="172" text-anchor="middle" font-size="34" font-weight="800" fill="var(--sl-color-accent-high)" data-txt="I">I</text>
+          </g>
+          <g class="ohm-zone" data-solve="R" style="cursor:pointer;">
+            <polygon data-poly="R" points="132,112 186,112 238,201 132,201" fill="transparent" />
+            <text x="174" y="172" text-anchor="middle" font-size="34" font-weight="800" fill="var(--sl-color-accent-high)" data-txt="R">R</text>
+          </g>
+          <circle cx="130" cy="158" r="11" fill="var(--sl-color-bg)" stroke="var(--sl-color-accent)" stroke-width="1.6" />
+          <text x="130" y="164" text-anchor="middle" font-size="16" font-weight="800" fill="var(--sl-color-accent)">×</text>
+        </svg>
+
+        <div class="ohm-solve-btns">
+          <button type="button" class="ohm-btn active" data-solve-btn="V">Calcola V</button>
+          <button type="button" class="ohm-btn" data-solve-btn="I">Calcola I</button>
+          <button type="button" class="ohm-btn" data-solve-btn="R">Calcola R</button>
+        </div>
+      </div>
+
+      <div class="ohm-t1-right">
+        <div class="ohm-formula-banner" data-el="formula-box">V = I · R</div>
+
+        <div class="ohm-sliders">
+          <label class="ohm-slider" data-wrap="V">
+            <div class="ohm-s-head"><span>Tensione (V)</span><strong data-lbl="V">12.0 V</strong></div>
+            <input type="range" min="1" max="24" step="0.5" value="12" data-in="V" />
+          </label>
+          <label class="ohm-slider" data-wrap="I">
+            <div class="ohm-s-head"><span>Corrente (I)</span><strong data-lbl="I">0.20 A</strong></div>
+            <input type="range" min="0.02" max="2" step="0.02" value="0.2" data-in="I" />
+          </label>
+          <label class="ohm-slider" data-wrap="R">
+            <div class="ohm-s-head"><span>Resistenza (R)</span><strong data-lbl="R">60 Ω</strong></div>
+            <input type="range" min="5" max="500" step="5" value="60" data-in="R" />
+          </label>
+        </div>
+
+        <div class="ohm-result-card">
+          <div>
+            <span class="ohm-res-lbl">Risultato calcolato</span>
+            <div class="ohm-res-val" data-el="res-main">V = 12.00 V</div>
+          </div>
+          <div class="ohm-joule">
+            <div class="ohm-joule-head">
+              <span>Effetto Joule (Potenza P = V·I)</span>
+              <strong data-el="power-val">2.40 W</strong>
+            </div>
+            <div class="ohm-heat-bar">
+              <div class="ohm-heat-fill" data-el="heat-fill"></div>
+            </div>
+            <span class="ohm-heat-note" data-el="heat-note">Riscaldamento moderato</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: Seconda Legge di Ohm -->
+  <div class="ohm-pane hidden" data-pane="t2">
+    <p class="ohm-hint">Scegli il materiale conduttore e modifica lunghezza <strong>L</strong> e sezione <strong>A</strong> per osservare come varia la resistenza <strong>R = ρ · (L / A)</strong>:</p>
+
+    <div class="ohm-t2-controls">
+      <div class="ohm-mat-group">
+        <span class="ohm-s-head">Materiale conduttore (resistività ρ a 20 °C)</span>
+        <div class="ohm-mat-btns">
+          <button type="button" class="ohm-btn active" data-mat="cu">Rame (Cu)</button>
+          <button type="button" class="ohm-btn" data-mat="al">Alluminio (Al)</button>
+          <button type="button" class="ohm-btn" data-mat="fe">Ferro (Fe)</button>
+          <button type="button" class="ohm-btn" data-mat="ni">Nichel-Cromo</button>
+        </div>
+      </div>
+
+      <div class="ohm-sliders-row">
+        <label class="ohm-slider">
+          <div class="ohm-s-head"><span>Lunghezza filo (L)</span><strong data-lbl="L">20 m</strong></div>
+          <input type="range" min="1" max="100" step="1" value="20" data-in="L" />
+        </label>
+        <label class="ohm-slider">
+          <div class="ohm-s-head"><span>Sezione trasversale (A)</span><strong data-lbl="A">1.5 mm²</strong></div>
+          <input type="range" min="0.5" max="10" step="0.5" value="1.5" data-in="A" />
+        </label>
+      </div>
+    </div>
+
+    <div class="ohm-wire-stage">
+      <svg viewBox="0 0 600 160" class="ohm-svg" role="img" aria-label="Rappresentazione geometrica del filo conduttore">
+        <!-- Quote lunghezza -->
+        <line data-el="dim-l" x1="110" y1="36" x2="360" y2="36" stroke="var(--sl-color-accent)" stroke-width="1.8" />
+        <line data-el="dim-l-t1" x1="110" y1="30" x2="110" y2="42" stroke="var(--sl-color-accent)" stroke-width="1.8" />
+        <line data-el="dim-l-t2" x1="360" y1="30" x2="360" y2="42" stroke="var(--sl-color-accent)" stroke-width="1.8" />
+        <text data-el="dim-l-txt" x="300" y="25" text-anchor="middle" font-size="12" font-weight="700" fill="var(--sl-color-accent)">L = 20 m</text>
+        <!-- Cilindro filo -->
+        <rect data-el="wire-body" x="110" y="69" width="250" height="26" fill="#d97706" stroke="#92400e" stroke-width="1.5" />
+        <ellipse data-el="wire-left" cx="110" cy="82" rx="7" ry="13" fill="#f59e0b" stroke="#92400e" stroke-width="1.5" />
+        <ellipse data-el="wire-right" cx="360" cy="82" rx="7" ry="13" fill="#b45309" stroke="#92400e" stroke-width="1.5" />
+        <!-- Etichetta sezione -->
+        <line data-el="dim-a-guide" x1="110" y1="98" x2="110" y2="127" stroke="var(--sl-color-gray-4)" stroke-width="1.3" stroke-dasharray="3,2" />
+        <text data-el="dim-a-txt" x="110" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="var(--sl-color-text)">A = 1.5 mm²</text>
+      </svg>
+    </div>
+
+    <div class="ohm-t2-stats">
+      <div class="ohm-stat-box">
+        <span>Resistività ρ</span>
+        <strong data-out="rho">0.0172 Ω·mm²/m</strong>
+        <small data-out="rho-si">(1.72 × 10⁻⁸ Ω·m)</small>
+      </div>
+      <div class="ohm-stat-box">
+        <span>Formula applicata</span>
+        <strong data-out="f2">R = 0.0172 · (20 / 1.5)</strong>
+        <small>R = ρ · (L / A)</small>
+      </div>
+      <div class="ohm-stat-box accent">
+        <span>Resistenza calcolata (R)</span>
+        <strong data-out="r2">0.229 Ω</strong>
+        <small data-out="r2-note">Ottimo conduttore</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .ohm-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .ohm-title-group h4 {
+    margin: 0.25rem 0 0;
+    font-size: 1.05rem;
+    color: var(--sl-color-accent-high);
+  }
+  .ohm-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--diag-accent-soft);
+    color: var(--sl-color-accent);
+  }
+  .ohm-tabs {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .ohm-tab, .ohm-btn {
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .ohm-tab.active, .ohm-btn.active {
+    background: var(--sl-color-accent);
+    color: var(--sl-color-bg);
+    border-color: var(--sl-color-accent);
+  }
+  .ohm-hint {
+    margin: 0 0 0.85rem;
+    font-size: 0.9rem;
+    color: var(--sl-color-gray-2);
+  }
+  .hidden {
+    display: none;
+  }
+  .ohm-t1-grid {
+    display: grid;
+    grid-template-columns: minmax(230px, 270px) 1fr;
+    gap: 1.1rem;
+    align-items: start;
+  }
+  @media (max-width: 720px) {
+    .ohm-t1-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .ohm-tri-box {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .ohm-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .ohm-solve-btns {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.35rem;
+  }
+  .ohm-solve-btns .ohm-btn {
+    padding: 0.4rem 0.3rem;
+    font-size: 0.8rem;
+  }
+  .ohm-t1-right {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .ohm-formula-banner {
+    text-align: center;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    background: var(--diag-accent-soft);
+    border: 1px solid var(--sl-color-accent);
+    font-family: ui-monospace, monospace;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .ohm-sliders {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .ohm-slider {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: 8px;
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+  }
+  .ohm-slider.is-target {
+    opacity: 0.55;
+    border-style: dashed;
+  }
+  .ohm-s-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.88rem;
+  }
+  .ohm-s-head strong {
+    font-family: ui-monospace, monospace;
+    color: var(--sl-color-accent);
+  }
+  .ohm-slider input[type='range'] {
+    width: 100%;
+    height: 30px;
+    accent-color: var(--sl-color-accent);
+    cursor: pointer;
+  }
+  .ohm-result-card {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .ohm-res-lbl {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-2);
+  }
+  .ohm-res-val {
+    font-family: ui-monospace, monospace;
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--sl-color-accent);
+  }
+  .ohm-joule {
+    border-top: 1px solid var(--diag-border);
+    padding-top: 0.65rem;
+  }
+  .ohm-joule-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    margin-bottom: 0.35rem;
+  }
+  .ohm-heat-bar {
+    width: 100%;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--diag-border);
+    overflow: hidden;
+  }
+  .ohm-heat-fill {
+    height: 100%;
+    width: 20%;
+    border-radius: 999px;
+    transition: width 0.18s, background-color 0.18s;
+  }
+  .ohm-heat-note {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: 0.8rem;
+    color: var(--sl-color-gray-2);
+  }
+  .ohm-t2-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+  .ohm-mat-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .ohm-mat-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .ohm-sliders-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.75rem;
+  }
+  .ohm-wire-stage {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.65rem;
+    margin-bottom: 0.85rem;
+  }
+  .ohm-t2-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 0.7rem;
+  }
+  .ohm-stat-box {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 8px;
+    padding: 0.65rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .ohm-stat-box.accent {
+    border-color: var(--sl-color-accent);
+    background: var(--diag-accent-soft);
+  }
+  .ohm-stat-box span {
+    font-size: 0.76rem;
+    color: var(--sl-color-gray-2);
+  }
+  .ohm-stat-box strong {
+    font-family: ui-monospace, monospace;
+    font-size: 1.05rem;
+    color: var(--sl-color-accent-high);
+  }
+  .ohm-stat-box small {
+    font-size: 0.76rem;
+    color: var(--sl-color-gray-2);
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+(() => {
+  const root = document.getElementById(id);
+  if (!root) return;
+
+  // Tabs
+  const tabs = root.querySelectorAll('[data-tab]');
+  const panes = root.querySelectorAll('[data-pane]');
+  tabs.forEach((t) => {
+    t.addEventListener('click', () => {
+      const target = t.dataset.tab;
+      tabs.forEach((x) => x.classList.toggle('active', x === t));
+      panes.forEach((p) => p.classList.toggle('hidden', p.dataset.pane !== target));
+    });
+  });
+
+  // --- TAB 1 ---
+  let solve = 'V';
+  const inputs = {
+    V: root.querySelector('[data-in="V"]'),
+    I: root.querySelector('[data-in="I"]'),
+    R: root.querySelector('[data-in="R"]'),
+  };
+  const wraps = {
+    V: root.querySelector('[data-wrap="V"]'),
+    I: root.querySelector('[data-wrap="I"]'),
+    R: root.querySelector('[data-wrap="R"]'),
+  };
+  const lbls = {
+    V: root.querySelector('[data-lbl="V"]'),
+    I: root.querySelector('[data-lbl="I"]'),
+    R: root.querySelector('[data-lbl="R"]'),
+  };
+  const formulaBox = root.querySelector('[data-el="formula-box"]');
+  const resMain = root.querySelector('[data-el="res-main"]');
+  const powerVal = root.querySelector('[data-el="power-val"]');
+  const heatFill = root.querySelector('[data-el="heat-fill"]');
+  const heatNote = root.querySelector('[data-el="heat-note"]');
+
+  function updateT1() {
+    let V = Number(inputs.V.value);
+    let I = Number(inputs.I.value);
+    let R = Number(inputs.R.value);
+
+    ['V', 'I', 'R'].forEach((k) => {
+      const isTarget = k === solve;
+      inputs[k].disabled = isTarget;
+      wraps[k].classList.toggle('is-target', isTarget);
+      const poly = root.querySelector(`[data-poly="${k}"]`);
+      if (poly) poly.setAttribute('fill', isTarget ? 'var(--diag-accent-soft)' : 'transparent');
+      const btn = root.querySelector(`[data-solve-btn="${k}"]`);
+      if (btn) btn.classList.toggle('active', isTarget);
+    });
+
+    if (solve === 'V') {
+      V = I * R;
+      formulaBox.textContent = 'V = I · R';
+      resMain.textContent = `V = ${V.toFixed(2)} V`;
+    } else if (solve === 'I') {
+      I = V / R;
+      formulaBox.textContent = 'I = V / R';
+      resMain.textContent = I < 1 ? `I = ${(I * 1000).toFixed(1)} mA (${I.toFixed(3)} A)` : `I = ${I.toFixed(2)} A`;
+    } else {
+      R = V / I;
+      formulaBox.textContent = 'R = V / I';
+      resMain.textContent = `R = ${R.toFixed(1)} Ω`;
+    }
+
+    lbls.V.textContent = `${V.toFixed(2)} V`;
+    lbls.I.textContent = I < 1 ? `${(I * 1000).toFixed(0)} mA` : `${I.toFixed(2)} A`;
+    lbls.R.textContent = `${R.toFixed(1)} Ω`;
+
+    const P = V * I;
+    powerVal.textContent = `${P.toFixed(2)} W`;
+    const pct = Math.min(100, (P / 20) * 100);
+    heatFill.style.width = `${Math.max(4, pct)}%`;
+    if (P < 0.5) {
+      heatFill.style.backgroundColor = '#10b981';
+      heatNote.textContent = 'Freddo / trascurabile (OK per resistori standard da 1/4 W – 1/2 W)';
+    } else if (P < 5) {
+      heatFill.style.backgroundColor = '#f59e0b';
+      heatNote.textContent = 'Tiepido / caldo: serve un resistore di potenza adeguata!';
+    } else {
+      heatFill.style.backgroundColor = '#ef4444';
+      heatNote.textContent = 'Molto caldo (forte Effetto Joule): un comune resistore brucerebbe!';
+    }
+  }
+
+  root.querySelectorAll('[data-solve]').forEach((g) => {
+    g.addEventListener('click', () => {
+      solve = g.dataset.solve;
+      updateT1();
+    });
+  });
+  root.querySelectorAll('[data-solve-btn]').forEach((b) => {
+    b.addEventListener('click', () => {
+      solve = b.dataset.solveBtn;
+      updateT1();
+    });
+  });
+  Object.values(inputs).forEach((el) => el.addEventListener('input', updateT1));
+
+  // --- TAB 2 ---
+  const materials = {
+    cu: { name: 'Rame', rho: 0.0172, si: '1.72 × 10⁻⁸ Ω·m', body: '#d97706', left: '#f59e0b', right: '#b45309', stroke: '#92400e', note: 'Ottimo conduttore (cavi domestici)' },
+    al: { name: 'Alluminio', rho: 0.0282, si: '2.82 × 10⁻⁸ Ω·m', body: '#94a3b8', left: '#cbd5e1', right: '#64748b', stroke: '#475569', note: 'Leggero, usato nelle linee ad alta tensione' },
+    fe: { name: 'Ferro', rho: 0.097, si: '9.70 × 10⁻⁸ Ω·m', body: '#64748b', left: '#94a3b8', right: '#475569', stroke: '#334155', note: 'Discreto conduttore, ~5.6× più resistivo del rame' },
+    ni: { name: 'Nichel-Cromo', rho: 1.1, si: '1.10 × 10⁻⁶ Ω·m', body: '#dc2626', left: '#f87171', right: '#991b1b', stroke: '#7f1d1d', note: 'Alta resistività: usato in stufe e phon (Effetto Joule!)' },
+  };
+  let curMat = 'cu';
+  const inL = root.querySelector('[data-in="L"]');
+  const inA = root.querySelector('[data-in="A"]');
+  const lblL = root.querySelector('[data-lbl="L"]');
+  const lblA = root.querySelector('[data-lbl="A"]');
+  const dimL = root.querySelector('[data-el="dim-l"]');
+  const dimLT1 = root.querySelector('[data-el="dim-l-t1"]');
+  const dimLT2 = root.querySelector('[data-el="dim-l-t2"]');
+  const dimLTxt = root.querySelector('[data-el="dim-l-txt"]');
+  const dimAGuide = root.querySelector('[data-el="dim-a-guide"]');
+  const dimATxt = root.querySelector('[data-el="dim-a-txt"]');
+  const wireBody = root.querySelector('[data-el="wire-body"]');
+  const wireLeft = root.querySelector('[data-el="wire-left"]');
+  const wireRight = root.querySelector('[data-el="wire-right"]');
+  const outRho = root.querySelector('[data-out="rho"]');
+  const outRhoSi = root.querySelector('[data-out="rho-si"]');
+  const outF2 = root.querySelector('[data-out="f2"]');
+  const outR2 = root.querySelector('[data-out="r2"]');
+  const outR2Note = root.querySelector('[data-out="r2-note"]');
+
+  function updateT2() {
+    const m = materials[curMat];
+    const L = Number(inL.value);
+    const A = Number(inA.value);
+    const R = m.rho * (L / A);
+
+    lblL.textContent = `${L} m`;
+    lblA.textContent = `${A.toFixed(1)} mm²`;
+    outRho.textContent = `${m.rho} Ω·mm²/m`;
+    outRhoSi.textContent = `(${m.si})`;
+    outF2.textContent = `R = ${m.rho} · (${L} / ${A.toFixed(1)})`;
+    outR2.textContent = R < 0.1 ? `${(R * 1000).toFixed(1)} mΩ` : `${R.toFixed(3)} Ω`;
+    outR2Note.textContent = m.note;
+
+    const wPx = 60 + (L / 100) * 420;
+    const hPx = 10 + Math.sqrt(A) * 14;
+    const x1 = (600 - wPx) / 2;
+    const x2 = x1 + wPx;
+    const cy = 82;
+    const ry = hPx / 2;
+
+    wireBody.setAttribute('x', x1.toFixed(1));
+    wireBody.setAttribute('y', (cy - ry).toFixed(1));
+    wireBody.setAttribute('width', wPx.toFixed(1));
+    wireBody.setAttribute('height', hPx.toFixed(1));
+    wireBody.setAttribute('fill', m.body);
+    wireBody.setAttribute('stroke', m.stroke);
+
+    wireLeft.setAttribute('cx', x1.toFixed(1));
+    wireLeft.setAttribute('cy', cy);
+    wireLeft.setAttribute('rx', Math.max(4, ry * 0.35).toFixed(1));
+    wireLeft.setAttribute('ry', ry.toFixed(1));
+    wireLeft.setAttribute('fill', m.left);
+    wireLeft.setAttribute('stroke', m.stroke);
+
+    wireRight.setAttribute('cx', x2.toFixed(1));
+    wireRight.setAttribute('cy', cy);
+    wireRight.setAttribute('rx', Math.max(4, ry * 0.35).toFixed(1));
+    wireRight.setAttribute('ry', ry.toFixed(1));
+    wireRight.setAttribute('fill', m.right);
+    wireRight.setAttribute('stroke', m.stroke);
+
+    dimL.setAttribute('x1', x1.toFixed(1));
+    dimL.setAttribute('x2', x2.toFixed(1));
+    dimLT1.setAttribute('x1', x1.toFixed(1));
+    dimLT1.setAttribute('x2', x1.toFixed(1));
+    dimLT2.setAttribute('x1', x2.toFixed(1));
+    dimLT2.setAttribute('x2', x2.toFixed(1));
+    dimLTxt.setAttribute('x', '300');
+    dimLTxt.textContent = `L = ${L} m (${m.name})`;
+    dimAGuide.setAttribute('x1', x1.toFixed(1));
+    dimAGuide.setAttribute('x2', x1.toFixed(1));
+    dimAGuide.setAttribute('y1', (cy + ry + 3).toFixed(1));
+    dimATxt.setAttribute('x', Math.max(76, x1).toFixed(1));
+    dimATxt.textContent = `A = ${A.toFixed(1)} mm²`;
+  }
+
+  root.querySelectorAll('[data-mat]').forEach((b) => {
+    b.addEventListener('click', () => {
+      curMat = b.dataset.mat;
+      root.querySelectorAll('[data-mat]').forEach((x) => x.classList.toggle('active', x === b));
+      updateT2();
+    });
+  });
+  inL.addEventListener('input', updateT2);
+  inA.addEventListener('input', updateT2);
+
+  updateT1();
+  updateT2();
+})();
+</script>

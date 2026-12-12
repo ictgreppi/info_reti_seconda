@@ -1,0 +1,311 @@
+---
+const id = 'lim-buzzer-' + Math.random().toString(36).slice(2, 8);
+const notes = [
+  { name: 'DO4', eng: 'C4', freq: 262 },
+  { name: 'RE4', eng: 'D4', freq: 294 },
+  { name: 'MI4', eng: 'E4', freq: 330 },
+  { name: 'FA4', eng: 'F4', freq: 349 },
+  { name: 'SOL4', eng: 'G4', freq: 392 },
+  { name: 'LA4', eng: 'A4', freq: 440 },
+  { name: 'SI4', eng: 'B4', freq: 494 },
+  { name: 'DO5', eng: 'C5', freq: 523 },
+];
+---
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="lim-header">
+    <div>
+      <div class="lim-title">Tastiera Musicale <code>tone()</code> (Buzzer Passivo)</div>
+      <div class="lim-sub">Premi e tieni premuto un tasto per generare l'onda quadra alla frequenza della nota.</div>
+    </div>
+    <button type="button" class="lim-btn active" data-audio-toggle aria-pressed="true">🔊 Audio ON</button>
+  </div>
+
+  <div class="lim-keys" role="group" aria-label="Tastiera musicale">
+    {notes.map((n) => (
+      <button
+        type="button"
+        class="lim-piano-key"
+        data-freq={n.freq}
+        data-note={`${n.name} (${n.eng})`}
+      >
+        <span class="key-name">{n.name}</span>
+        <span class="key-eng">{n.eng}</span>
+        <span class="key-hz">{n.freq} Hz</span>
+      </button>
+    ))}
+  </div>
+
+  <div class="lim-scope-wrap">
+    <div class="lim-scope-meta">
+      <span>Onda quadra sul pin digitale (finestra 10 ms)</span>
+      <strong class="mono" data-info>Silenzio — 0 Hz</strong>
+    </div>
+    <svg viewBox="0 0 640 140" class="lim-scope-svg" role="img" aria-label="Oscilloscopio onda quadra buzzer">
+      <!-- Dedicated left Y-axis label column (x: 16..80) separated cleanly from waveform area (x: 92..622) -->
+      <line x1="92" y1="22" x2="92" y2="104" stroke="var(--diag-border)" stroke-width="1.5" />
+      <line x1="92" y1="30" x2="622" y2="30" stroke="var(--diag-border)" stroke-dasharray="4 4" />
+      <line x1="92" y1="96" x2="622" y2="96" stroke="var(--diag-border)" stroke-dasharray="4 4" />
+      <text x="82" y="34" text-anchor="end" fill="var(--sl-color-gray-2)" font-size="11" font-family="monospace">5V (HIGH)</text>
+      <text x="82" y="100" text-anchor="end" fill="var(--sl-color-gray-2)" font-size="11" font-family="monospace">0V (LOW)</text>
+      <text x="92" y="122" text-anchor="start" fill="var(--sl-color-gray-2)" font-size="10.5" font-family="monospace">0 ms</text>
+      <text x="357" y="122" text-anchor="middle" fill="var(--sl-color-gray-2)" font-size="10.5" font-family="monospace">5 ms</text>
+      <text x="622" y="122" text-anchor="end" fill="var(--sl-color-gray-2)" font-size="10.5" font-family="monospace">10 ms</text>
+      <path data-wave d="M 92 96 L 622 96" fill="none" stroke="var(--wave-stroke)" stroke-width="3" stroke-linejoin="miter" stroke-linecap="square" />
+    </svg>
+  </div>
+
+  <div class="lim-code-box mono" data-code>noTone(BUZZER_PIN); // Nessun tasto premuto</div>
+</div>
+
+<style>
+  .widget-lim {
+    --wave-stroke: #38bdf8;
+  }
+  :global([data-theme='light']) .widget-lim {
+    --wave-stroke: #0284c7;
+  }
+  .lim-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+  .lim-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-sub {
+    font-size: 0.86rem;
+    color: var(--sl-color-gray-2);
+  }
+  .lim-btn {
+    padding: 0.45rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .lim-btn.active {
+    background: var(--sl-color-accent-low);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+  .lim-keys {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.45rem;
+    margin-bottom: 0.9rem;
+  }
+  @media (max-width: 640px) {
+    .lim-keys {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .lim-piano-key {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    min-width: 0;
+    min-height: 84px;
+    padding: 0.5rem 0.25rem;
+    border-radius: 10px;
+    border: 2px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    cursor: pointer;
+    user-select: none;
+    touch-action: none;
+    transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+  }
+  .lim-piano-key:hover {
+    border-color: var(--sl-color-accent);
+  }
+  .lim-piano-key.pressed {
+    transform: translateY(2px);
+    background: var(--sl-color-accent-low);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+    box-shadow: 0 0 12px var(--diag-accent-soft);
+  }
+  .key-name {
+    font-size: 0.95rem;
+    font-weight: 800;
+  }
+  .key-eng {
+    font-size: 0.72rem;
+    opacity: 0.75;
+  }
+  .key-hz {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.75rem;
+    color: var(--sl-color-accent);
+    font-weight: 700;
+  }
+  .lim-scope-wrap {
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-radius: 10px;
+    padding: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .lim-scope-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: var(--sl-color-gray-2);
+    margin-bottom: 0.4rem;
+  }
+  .lim-scope-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .lim-code-box {
+    padding: 0.65rem 0.9rem;
+    border-radius: 8px;
+    background: var(--sl-color-bg);
+    border: 1px solid var(--diag-border);
+    border-inline-start: 4px solid var(--sl-color-accent);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--sl-color-accent-high);
+    overflow-x: auto;
+    word-break: break-word;
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+(() => {
+  const root = document.getElementById(id);
+  if (!root) return;
+
+  let audioEnabled = true;
+  let audioCtx = null;
+  let osc = null;
+  let gain = null;
+  let activeKey = null;
+
+  const toggleBtn = root.querySelector('[data-audio-toggle]');
+  const wavePath = root.querySelector('[data-wave]');
+  const infoEl = root.querySelector('[data-info]');
+  const codeEl = root.querySelector('[data-code]');
+
+  const WAVE_X0 = 92;
+  const WAVE_X1 = 622;
+  const WAVE_W = WAVE_X1 - WAVE_X0;
+  const WAVE_Y_HIGH = 30;
+  const WAVE_Y_LOW = 96;
+
+  function drawSquareWave(freq) {
+    if (!freq) {
+      wavePath.setAttribute('d', 'M ' + WAVE_X0 + ' ' + WAVE_Y_LOW + ' L ' + WAVE_X1 + ' ' + WAVE_Y_LOW);
+      return;
+    }
+    // 10 ms window => cycles = freq * 0.01
+    const cycles = freq * 0.01;
+    const periodPx = WAVE_W / cycles;
+    const halfPx = periodPx / 2;
+    let d = 'M ' + WAVE_X0 + ' ' + WAVE_Y_LOW + ' L ' + WAVE_X0 + ' ' + WAVE_Y_HIGH;
+    let x = 0;
+    while (x < WAVE_W) {
+      const xMid = Math.min(WAVE_W, x + halfPx);
+      d += ' L ' + (WAVE_X0 + xMid).toFixed(1) + ' ' + WAVE_Y_HIGH;
+      if (xMid < WAVE_W) {
+        d += ' L ' + (WAVE_X0 + xMid).toFixed(1) + ' ' + WAVE_Y_LOW;
+        const xEnd = Math.min(WAVE_W, x + periodPx);
+        d += ' L ' + (WAVE_X0 + xEnd).toFixed(1) + ' ' + WAVE_Y_LOW;
+        if (xEnd < WAVE_W) {
+          d += ' L ' + (WAVE_X0 + xEnd).toFixed(1) + ' ' + WAVE_Y_HIGH;
+        }
+      }
+      x += periodPx;
+    }
+    wavePath.setAttribute('d', d);
+  }
+
+  function startTone(freq) {
+    stopTone();
+    if (!audioEnabled) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      osc = audioCtx.createOscillator();
+      gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+    } catch (_) {}
+  }
+
+  function stopTone() {
+    if (osc) {
+      try { osc.stop(); osc.disconnect(); } catch (_) {}
+      osc = null;
+    }
+    if (gain) {
+      try { gain.disconnect(); } catch (_) {}
+      gain = null;
+    }
+  }
+
+  function pressKey(btn) {
+    if (activeKey && activeKey !== btn) activeKey.classList.remove('pressed');
+    activeKey = btn;
+    btn.classList.add('pressed');
+    const freq = Number(btn.getAttribute('data-freq'));
+    const label = btn.getAttribute('data-note');
+    const periodMs = (1000 / freq).toFixed(2);
+    infoEl.textContent = label + ' — ' + freq + ' Hz (periodo ' + periodMs + ' ms)';
+    codeEl.textContent = 'tone(BUZZER_PIN, ' + freq + '); // ' + label;
+    drawSquareWave(freq);
+    startTone(freq);
+  }
+
+  function releaseKey() {
+    if (activeKey) {
+      activeKey.classList.remove('pressed');
+      activeKey = null;
+    }
+    stopTone();
+    drawSquareWave(0);
+    infoEl.textContent = 'Silenzio — 0 Hz';
+    codeEl.textContent = 'noTone(BUZZER_PIN); // Suono fermato';
+  }
+
+  root.querySelectorAll('.lim-piano-key').forEach((btn) => {
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (btn.setPointerCapture) {
+        try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      pressKey(btn);
+    });
+    btn.addEventListener('pointerup', releaseKey);
+    btn.addEventListener('pointercancel', releaseKey);
+  });
+
+  toggleBtn.addEventListener('click', () => {
+    audioEnabled = !audioEnabled;
+    toggleBtn.classList.toggle('active', audioEnabled);
+    toggleBtn.setAttribute('aria-pressed', String(audioEnabled));
+    toggleBtn.textContent = audioEnabled ? '🔊 Audio ON' : '🔇 Audio OFF';
+    if (!audioEnabled) stopTone();
+  });
+})();
+</script>

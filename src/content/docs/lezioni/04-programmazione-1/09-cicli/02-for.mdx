@@ -1,0 +1,179 @@
+---
+title: "3.9.2 Il Ciclo for"
+description: "Come ripetere un blocco di istruzioni un numero preciso di volte con il ciclo for, confronto con while, passi personalizzati ed errore off-by-one."
+---
+
+import ForStepperSim from '/src/components/lim/ForStepperSim.astro';
+
+### Introduzione
+
+Il ciclo `while` è perfetto quando non conosciamo in anticipo quante ripetizioni serviranno. Molto spesso, però, sappiamo esattamente **quante volte** ripetere un'azione:
+
+* *"Fai lampeggiare il LED 10 volte."*
+* *"Stampa i numeri da 1 a 100."*
+* *"Scorri tutti gli elementi di una lista."*
+
+Per questi casi esiste il **ciclo `for`**, che racchiude in una sola riga compatta tutto ciò che serve per gestire un contatore — rendendo molto più difficile dimenticarsi di incrementarlo!
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. La Sintassi del Ciclo `for`
+
+```cpp
+// Sintassi:
+// for (inizializzazione; condizione; aggiornamento) {
+//   istruzioni ripetute
+// }
+
+for (int i = 0; i < 5; i++) {
+  Serial.println(i);
+}
+// Stamperà: 0, 1, 2, 3, 4
+```
+
+Le tre sezioni dentro le parentesi tonde, separate da due punti e virgola `;`, hanno ruoli e tempi precisi:
+
+| Sezione | Ruolo | Quando viene eseguita |
+| :--- | :--- | :--- |
+| `int i = 0` | **Inizializzazione:** crea e imposta il contatore `i` | **Una sola volta**, all'inizio del ciclo |
+| `i < 5` | **Condizione:** decide se entrare nel corpo | **Prima** di ogni iterazione |
+| `i++` | **Aggiornamento:** modifica il contatore | **Dopo** ogni iterazione del corpo |
+
+**Analogia: il conto alla rovescia.** *"5, 4, 3, 2, 1."* Un conteggio ha un punto di partenza (`5`), una regola di fine (`>= 1`) e un passo regolare (`-1` ogni volta). Il `for` concentra tutti e tre i dati nell'intestazione.
+
+:::note[Perché il contatore si chiama quasi sempre `i`?]
+Per convenzione universale dei programmatori, il contatore di un `for` si chiama `i` (iniziale di *index*, indice). Non è obbligatorio per il compilatore, ma rende il codice immediatamente familiare a chiunque lo legga.
+:::
+
+#### 2. Confronto Diretto tra `while` e `for`
+
+Questi due frammenti producono esattamente lo stesso risultato, ma guarda quanto è più compatto e ordinato il `for`:
+
+```cpp
+// Con while:
+int i = 0;
+while (i < 5) {
+  Serial.println(i);
+  i++;
+}
+
+// Con for (equivalente, tutto in una sola riga):
+for (int i = 0; i < 5; i++) {
+  Serial.println(i);
+}
+```
+
+Quando il numero di iterazioni è noto, il `for` è sempre preferibile perché tiene tutto il meccanismo del contatore in un unico punto e riduce drasticamente il rischio di dimenticare `i++`.
+
+#### 3. Varianti Utili: Contare all'Indietro e Passi Personalizzati
+
+Non siamo obbligati a partire da `0` né a salire di `+1`: possiamo personalizzare inizio, condizione e passo come preferiamo!
+
+* **Contare al contrario:**
+  ```cpp
+  for (int i = 10; i > 0; i--) {
+    Serial.println(i);
+  }
+  // Stamperà: 10, 9, 8, ..., 1
+  ```
+* **Stampare solo i numeri pari da 0 a 10** (`i += 2` è la forma breve di `i = i + 2`):
+  ```cpp
+  for (int i = 0; i <= 10; i += 2) {
+    Serial.println(i);
+  }
+  // Stamperà: 0, 2, 4, 6, 8, 10
+  ```
+* **Conto alla rovescia con pausa di 1 secondo:**
+  ```cpp
+  for (int i = 10; i >= 0; i--) {
+    Serial.println(i);
+    delay(1000);
+  }
+  // Stamperà: 10, 9, 8, ..., 0 ogni secondo
+  ```
+
+#### 4. Esempio Pratico: LED che Lampeggia N Volte
+
+```cpp
+#define LED_PIN 5
+int nBlinks;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(LED_PIN, OUTPUT);
+}
+
+void lampeggia() {
+  for (int i = 0; i < nBlinks; i++) {
+    digitalWrite(LED_PIN, HIGH);
+    delay(200);
+    digitalWrite(LED_PIN, LOW);
+    delay(200);
+  }
+}
+
+void loop() {
+  nBlinks = 3;
+  lampeggia();  // Fa lampeggiare il LED 3 volte
+  delay(1000);
+
+  nBlinks = 5;
+  lampeggia();  // Poi lo fa lampeggiare 5 volte
+  delay(1000);
+}
+```
+
+#### 5. Osserva le 3 Parti del `for` in Azione (Simulatore LIM)
+
+Prova i preset (`0..4`, `Conto alla rovescia 5..1`, `Solo pari 0..10`) oppure modifica i parametri personalizzati e segui con **Passo ▶** come si illuminano nell'ordine esatto **`init` → `condizione` → `corpo` → `update`**!
+
+<ForStepperSim />
+
+:::tip[Idea chiave]
+Il `for` esegue `init` una sola volta, poi ripete il triangolo **`condizione` → `corpo` → `update`** finché la condizione diventa falsa. La variabile `i` dichiarata dentro `for (int i = 0; ...)` è locale al ciclo!
+:::
+
+:::caution[Errore tipico in verifica]
+L'errore ***off-by-one*** (sbagliare il numero di giri di 1):
+* `for (int i = 0; i < 5; i++)` esegue per `0, 1, 2, 3, 4` → **5 iterazioni**.
+* `for (int i = 0; i <= 5; i++)` esegue per `0, 1, 2, 3, 4, 5` → **6 iterazioni**!
+Ricorda sempre di controllare se hai scritto `<` oppure `<=`.
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Quante volte viene eseguita la parte di inizializzazione (<code>int i = 0</code>) in un ciclo <code>for</code>?</summary>
+  <p><strong>Una sola volta</strong>, all'inizio del ciclo, prima del primo controllo della condizione.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Il ciclo <code>for (int i = 0; i &lt;= 4; i++)</code> esegue il proprio corpo esattamente 4 volte.</summary>
+  <p><strong>Falso.</strong> Partendo da <code>0</code> con <code>&lt;= 4</code>, i valori sono <code>0, 1, 2, 3, 4</code>: in totale sono <strong>5 iterazioni</strong> (classico errore <em>off-by-one</em>!).</p>
+</details>
+
+<details>
+  <summary><strong>3. Applicazione:</strong> Quali numeri stampa <code>for (int i = 0; i &lt;= 6; i += 2) &#123; Serial.println(i); &#125;</code>?</summary>
+  <p>Stampa: <strong><code>0, 2, 4, 6</code></strong> (4 iterazioni con passo +2).</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Sintassi compatta:** `for (inizializzazione; condizione; aggiornamento)` raccoglie tutta la gestione del contatore su una sola riga.
+* **Ordine di esecuzione:** `init` una volta → controllo `condizione` → `corpo` → `update` → nuovo controllo `condizione`.
+* **Flessibilità:** permette conteggi crescenti (`i++`), decrescenti (`i--`) e a passi personalizzati (`i += 2`).
+* **Attenzione all'*off-by-one*:** partire da `0` con `< N` produce esattamente `N` giri; usare `<= N` ne produce `N + 1`.
+* **Uso privilegiato:** ideale per lampeggi contati, conti alla rovescia e scorrimento di array.
+
+---
+
+### Glossario
+
+* **`for`:** Costrutto iterativo progettato per ripetizioni di numero noto, con inizializzazione, condizione e aggiornamento racchiusi nell'intestazione.
+* **Indice (`i`):** Variabile contatore tipicamente usata in un ciclo `for` per tenere traccia del numero dell'iterazione corrente.
+* **Operatore `+=` / `-=`:** Operatori di assegnazione composta (`i += 2` equivale a `i = i + 2`).
+* **Errore Off-by-one:** Errore logico molto comune in cui un ciclo esegue un'iterazione in più o in meno del previsto, spesso per confusione tra `<` e `<=` o tra partenza da `0` e da `1`.

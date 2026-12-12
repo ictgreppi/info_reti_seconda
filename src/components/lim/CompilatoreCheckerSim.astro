@@ -1,0 +1,499 @@
+---
+const id = 'lim-compilatore-' + Math.random().toString(36).slice(2, 8);
+---
+
+<div class="widget-lim not-content no-print lim-comp" id={id}>
+  <div class="lim-comp-header">
+    <div>
+      <div class="lim-comp-badge">Simulatore LIM · Compilatore C++</div>
+      <h4 class="lim-comp-title">Fai il Compilatore: trova l'errore nello sketch</h4>
+    </div>
+    <div class="lim-comp-score" data-role="score">0 / 5 risolti</div>
+  </div>
+
+  <div class="lim-comp-tabs" data-role="tabs" role="tablist" aria-label="Scegli uno sketch">
+    <button type="button" class="lim-comp-tab active" data-idx="0">1. Punto e virgola</button>
+    <button type="button" class="lim-comp-tab" data-idx="1">2. Case Sensitive</button>
+    <button type="button" class="lim-comp-tab" data-idx="2">3. Graffa mancante</button>
+    <button type="button" class="lim-comp-tab" data-idx="3">4. Non dichiarata</button>
+    <button type="button" class="lim-comp-tab" data-idx="4">5. Tipo errato</button>
+  </div>
+
+  <p class="lim-comp-instr" data-role="instr">
+    Clicca sulla riga di codice che contiene l'errore di compilazione.
+  </p>
+
+  <div class="lim-comp-code" data-role="code"></div>
+
+  <div class="lim-comp-console" data-role="console" aria-live="polite">
+    <span class="lim-comp-console-label">Output Compilatore:</span>
+    <span data-role="msg">In attesa di verifica... Clicca la riga sbagliata!</span>
+  </div>
+
+  <div class="lim-comp-pipeline" data-role="pipeline">
+    <div class="lim-comp-node">
+      <span class="lim-comp-node-title">Codice C++</span>
+      <span class="lim-comp-node-sub">Leggibile da umani</span>
+    </div>
+    <div class="lim-comp-stream">
+      <div class="lim-comp-bits" data-role="bits">── in attesa di codice valido ──</div>
+    </div>
+    <div class="lim-comp-node lim-comp-node-ard" data-role="arduino-node">
+      <span class="lim-comp-node-title">Arduino UNO</span>
+      <span class="lim-comp-node-sub" data-role="ard-status">Pronto al caricamento</span>
+    </div>
+  </div>
+
+  <div class="lim-comp-actions">
+    <button type="button" class="lim-comp-btn" data-role="reset-one">Riprova questo sketch</button>
+    <button type="button" class="lim-comp-btn lim-comp-btn-primary" data-role="next">Prossimo sketch →</button>
+  </div>
+</div>
+
+<style>
+  .lim-comp {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .lim-comp-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .lim-comp-badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--sl-color-accent);
+  }
+  .lim-comp-title {
+    margin: 0.15rem 0 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-comp-score {
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    background: var(--diag-accent-soft);
+    border: 1px solid var(--diag-border);
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-comp-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .lim-comp-tab {
+    min-height: 40px;
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: transparent;
+    color: var(--sl-color-text);
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .lim-comp-tab:hover {
+    background: var(--diag-accent-soft);
+  }
+  .lim-comp-tab.active {
+    background: var(--sl-color-accent-low);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+    font-weight: 700;
+  }
+  .lim-comp-tab.solved::after {
+    content: ' ✓';
+    color: #4ade80;
+    font-weight: 900;
+  }
+  :global(:root[data-theme='light']) .lim-comp-tab.solved::after {
+    color: #15803d;
+  }
+  .lim-comp-instr {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--sl-color-gray-2);
+  }
+  .lim-comp-code {
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    overflow: hidden;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.96rem;
+  }
+  .lim-comp :global(.lim-comp-line) {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    width: 100%;
+    min-height: 40px;
+    padding: 0.35rem 0.85rem;
+    border: none;
+    border-bottom: 1px solid var(--diag-border);
+    background: transparent;
+    color: var(--sl-color-text);
+    text-align: left;
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background 0.15s;
+  }
+  .lim-comp :global(.lim-comp-line:last-child) {
+    border-bottom: none;
+  }
+  .lim-comp :global(.lim-comp-line:hover) {
+    background: var(--diag-accent-soft);
+  }
+  .lim-comp :global(.lim-comp-ln) {
+    min-width: 1.8rem;
+    flex-shrink: 0;
+    color: var(--sl-color-gray-3);
+    user-select: none;
+    text-align: right;
+  }
+  .lim-comp :global(.lim-comp-txt) {
+    min-width: 0;
+    flex: 1;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+  .lim-comp :global(.lim-comp-line.wrong) {
+    background: rgba(245, 158, 11, 0.18);
+  }
+  .lim-comp :global(.lim-comp-line.fixed) {
+    background: rgba(34, 197, 94, 0.18);
+    border-inline-start: 4px solid #22c55e;
+  }
+  .lim-comp-console {
+    padding: 0.8rem 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    overflow-wrap: break-word;
+  }
+  .lim-comp-console.err {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.12);
+  }
+  .lim-comp-console.ok {
+    border-color: #22c55e;
+    background: rgba(34, 197, 94, 0.12);
+  }
+  .lim-comp-console-label {
+    font-weight: 700;
+    color: var(--sl-color-accent);
+    margin-right: 0.45rem;
+  }
+  .lim-comp-pipeline {
+    display: grid;
+    grid-template-columns: minmax(145px, 0.9fr) minmax(0, 1.5fr) minmax(145px, 0.9fr);
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border-radius: 10px;
+    border: 1px dashed var(--diag-border);
+    background: var(--sl-color-bg);
+  }
+  .lim-comp-node {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 0.55rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    text-align: center;
+  }
+  .lim-comp-node-ard.loaded {
+    border-color: #22c55e;
+    background: rgba(34, 197, 94, 0.16);
+  }
+  .lim-comp-node-title {
+    font-weight: 800;
+    font-size: 0.92rem;
+    color: var(--sl-color-accent-high);
+  }
+  .lim-comp-node-sub {
+    font-size: 0.78rem;
+    color: var(--sl-color-gray-2);
+  }
+  .lim-comp-stream {
+    min-width: 0;
+    text-align: center;
+    padding: 0.45rem 0.6rem;
+    border-radius: 6px;
+    background: var(--diag-accent-soft);
+  }
+  .lim-comp-bits {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--sl-color-accent-high);
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  .lim-comp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.6rem;
+  }
+  .lim-comp-btn {
+    min-height: 40px;
+    padding: 0.45rem 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: transparent;
+    color: var(--sl-color-text);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .lim-comp-btn:hover {
+    background: var(--diag-accent-soft);
+  }
+  .lim-comp-btn-primary {
+    background: var(--sl-color-accent-low);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent-high);
+  }
+  @media (max-width: 760px) {
+    .lim-comp-pipeline {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+  (() => {
+    const root = document.getElementById(id);
+    if (!root) return;
+
+    const challenges = [
+      {
+        title: '1. Punto e virgola mancante',
+        lines: [
+          'void loop() {',
+          '  digitalWrite(LED_BUILTIN, HIGH)',
+          '  delay(1000);',
+          '  digitalWrite(LED_BUILTIN, LOW);',
+          '  delay(1000);',
+          '}'
+        ],
+        errorLine: 1,
+        fixedLine: '  digitalWrite(LED_BUILTIN, HIGH);  // ✓ Aggiunto ;',
+        compilerMsg: "error: expected ';' before 'delay' — Ogni istruzione C++ deve terminare con il punto e virgola (;)."
+      },
+      {
+        title: '2. Maiuscole e minuscole (Case Sensitive)',
+        lines: [
+          'void setup() {',
+          '  pinMode(5, OUTPUT);',
+          '}',
+          'void loop() {',
+          '  digitalwrite(5, HIGH);',
+          '}'
+        ],
+        errorLine: 4,
+        fixedLine: '  digitalWrite(5, HIGH);  // ✓ W maiuscola!',
+        compilerMsg: "error: 'digitalwrite' was not declared in this scope — C++ è Case Sensitive: si scrive digitalWrite con la W maiuscola."
+      },
+      {
+        title: '3. Parentesi graffa chiusa mancante',
+        lines: [
+          'void setup() {',
+          '  Serial.begin(9600);',
+          '  pinMode(9, OUTPUT);',
+          'void loop() {',
+          '  digitalWrite(9, HIGH);',
+          '}'
+        ],
+        errorLine: 3,
+        fixedLine: '} // ✓ Chiuso setup() prima di void loop() {',
+        compilerMsg: "error: a function-definition is not allowed here before '{' token — Manca la parentesi graffa chiusa '}' alla fine di setup()."
+      },
+      {
+        title: '4. Variabile non dichiarata',
+        lines: [
+          'void setup() {',
+          '  Serial.begin(9600);',
+          '}',
+          'void loop() {',
+          '  contatore = contatore + 1;',
+          '  Serial.println(contatore);',
+          '}'
+        ],
+        errorLine: 4,
+        fixedLine: '  int contatore = 1;  // ✓ Dichiarata con il tipo int',
+        compilerMsg: "error: 'contatore' was not declared in this scope — Prima di usare una variabile devi crearla indicando il tipo (es. int contatore = 0;)."
+      },
+      {
+        title: '5. Tipo di dato errato',
+        lines: [
+          'void setup() {',
+          '  Serial.begin(9600);',
+          '  int temperatura = "caldo";',
+          '  Serial.println(temperatura);',
+          '}'
+        ],
+        errorLine: 2,
+        fixedLine: '  int temperatura = 28;  // ✓ Numero intero in una variabile int',
+        compilerMsg: "error: invalid conversion from 'const char*' to 'int' — Una variabile int accetta solo numeri interi, non stringhe di testo tra virgolette."
+      }
+    ];
+
+    let currentIdx = 0;
+    const solved = new Set();
+    let bitTimer = null;
+
+    const codeBox = root.querySelector('[data-role="code"]');
+    const consoleBox = root.querySelector('[data-role="console"]');
+    const msgEl = root.querySelector('[data-role="msg"]');
+    const scoreEl = root.querySelector('[data-role="score"]');
+    const bitsEl = root.querySelector('[data-role="bits"]');
+    const ardNode = root.querySelector('[data-role="arduino-node"]');
+    const ardStatus = root.querySelector('[data-role="ard-status"]');
+    const tabs = Array.from(root.querySelectorAll('.lim-comp-tab'));
+
+    function stopBits() {
+      if (bitTimer) {
+        clearInterval(bitTimer);
+        bitTimer = null;
+      }
+    }
+
+    function animateBits() {
+      stopBits();
+      let step = 0;
+      ardNode.classList.remove('loaded');
+      ardStatus.textContent = 'Traduzione in binario...';
+      bitTimer = setInterval(() => {
+        let s = '';
+        for (let i = 0; i < 4; i++) {
+          let b = '';
+          for (let j = 0; j < 8; j++) b += Math.random() > 0.5 ? '1' : '0';
+          s += b + ' ';
+        }
+        bitsEl.textContent = s.trim();
+        step++;
+        if (step >= 10) {
+          stopBits();
+          bitsEl.textContent = '01001010 11010011 00101101 → OK!';
+          ardNode.classList.add('loaded');
+          ardStatus.textContent = 'Sketch caricato! ✓';
+        }
+      }, 110);
+    }
+
+    function updateScore() {
+      scoreEl.textContent = `${solved.size} / ${challenges.length} risolti`;
+      tabs.forEach((t, i) => {
+        t.classList.toggle('active', i === currentIdx);
+        t.classList.toggle('solved', solved.has(i));
+      });
+    }
+
+    function renderChallenge() {
+      stopBits();
+      const ch = challenges[currentIdx];
+      const isSolved = solved.has(currentIdx);
+      codeBox.innerHTML = '';
+
+      ch.lines.forEach((line, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'lim-comp-line';
+        if (isSolved && idx === ch.errorLine) {
+          btn.classList.add('fixed');
+        }
+        const ln = document.createElement('span');
+        ln.className = 'lim-comp-ln';
+        ln.textContent = String(idx + 1);
+
+        const txt = document.createElement('span');
+        txt.className = 'lim-comp-txt';
+        txt.textContent = isSolved && idx === ch.errorLine ? ch.fixedLine : line;
+
+        btn.appendChild(ln);
+        btn.appendChild(txt);
+        btn.addEventListener('click', () => handleLineClick(idx, btn));
+        codeBox.appendChild(btn);
+      });
+
+      consoleBox.classList.remove('err', 'ok');
+      if (isSolved) {
+        consoleBox.classList.add('ok');
+        msgEl.textContent = `Risolto! ${ch.compilerMsg}`;
+        bitsEl.textContent = '01001010 11010011 00101101 → OK!';
+        ardNode.classList.add('loaded');
+        ardStatus.textContent = 'Sketch caricato! ✓';
+      } else {
+        msgEl.textContent = 'In attesa di verifica... Clicca la riga sbagliata!';
+        bitsEl.textContent = '── in attesa di codice valido ──';
+        ardNode.classList.remove('loaded');
+        ardStatus.textContent = 'Pronto al caricamento';
+      }
+      updateScore();
+    }
+
+    function handleLineClick(idx, btn) {
+      const ch = challenges[currentIdx];
+      if (solved.has(currentIdx)) return;
+
+      if (idx === ch.errorLine) {
+        solved.add(currentIdx);
+        btn.classList.remove('wrong');
+        btn.classList.add('fixed');
+        btn.querySelector('.lim-comp-txt').textContent = ch.fixedLine;
+        consoleBox.classList.remove('err');
+        consoleBox.classList.add('ok');
+        msgEl.textContent = `Errore trovato alla riga ${idx + 1}! ${ch.compilerMsg}`;
+        updateScore();
+        animateBits();
+      } else {
+        btn.classList.add('wrong');
+        consoleBox.classList.remove('ok');
+        consoleBox.classList.add('err');
+        msgEl.textContent = `La riga ${idx + 1} è sintatticamente corretta. Controlla bene un'altra riga!`;
+        setTimeout(() => btn.classList.remove('wrong'), 700);
+      }
+    }
+
+    tabs.forEach((t) => {
+      t.addEventListener('click', () => {
+        currentIdx = Number(t.dataset.idx);
+        renderChallenge();
+      });
+    });
+
+    root.querySelector('[data-role="reset-one"]').addEventListener('click', () => {
+      solved.delete(currentIdx);
+      renderChallenge();
+    });
+
+    root.querySelector('[data-role="next"]').addEventListener('click', () => {
+      currentIdx = (currentIdx + 1) % challenges.length;
+      renderChallenge();
+    });
+
+    renderChallenge();
+  })();
+</script>
