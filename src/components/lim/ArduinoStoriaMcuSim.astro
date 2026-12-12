@@ -1,0 +1,710 @@
+---
+const id = 'lim-storia-mcu-' + Math.random().toString(36).slice(2, 8);
+---
+
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="widget-header">
+    <div>
+      <span class="widget-badge">Attività Interattiva LIM</span>
+      <h4 class="widget-title">Storia di Arduino &amp; Sfida Microcontrollore vs PC</h4>
+    </div>
+    <div class="asm-tabs" role="tablist" aria-label="Modalità del widget">
+      <button type="button" class="widget-btn active" role="tab" aria-selected="true" data-tab="timeline">
+        1. Timeline Arduino
+      </button>
+      <button type="button" class="widget-btn" role="tab" aria-selected="false" data-tab="quiz">
+        2. Sfida: UNO o PC/RPi?
+      </button>
+    </div>
+  </div>
+
+  <!-- TAB 1: TIMELINE INTERATTIVA -->
+  <div class="asm-panel" data-panel="timeline">
+    <p class="asm-intro">
+      Seleziona una tappa storica sulla linea del tempo per esplorare come un progetto nato in una scuola di Ivrea sia diventato lo standard mondiale dell'elettronica didattica.
+    </p>
+
+    <div class="asm-timeline-bar" role="tablist" aria-label="Tappe storiche di Arduino">
+      <button type="button" class="asm-node is-active" data-step="0" aria-selected="true">
+        <span class="asm-node-year">2003</span>
+        <span class="asm-node-label">Wiring</span>
+      </button>
+      <button type="button" class="asm-node" data-step="1" aria-selected="false">
+        <span class="asm-node-year">2005</span>
+        <span class="asm-node-label">Ivrea / IDII</span>
+      </button>
+      <button type="button" class="asm-node" data-step="2" aria-selected="false">
+        <span class="asm-node-year">2006</span>
+        <span class="asm-node-label">Open Source</span>
+      </button>
+      <button type="button" class="asm-node" data-step="3" aria-selected="false">
+        <span class="asm-node-year">2010</span>
+        <span class="asm-node-label">Arduino UNO</span>
+      </button>
+      <button type="button" class="asm-node" data-step="4" aria-selected="false">
+        <span class="asm-node-year">Oggi</span>
+        <span class="asm-node-label">UNO R3 &amp; Compatibili</span>
+      </button>
+    </div>
+
+    <div class="asm-story-card" aria-live="polite">
+      <div class="asm-story-head">
+        <span class="asm-story-year" data-field="year">2003</span>
+        <div>
+          <span class="asm-story-tag" data-field="tag">Le radici del linguaggio</span>
+          <h5 class="asm-story-title" data-field="title">Il progetto Wiring di Hernando Barragán</h5>
+        </div>
+      </div>
+
+      <p class="asm-story-desc" data-field="desc"></p>
+
+      <div class="asm-story-grid">
+        <div class="asm-info-box">
+          <span class="asm-info-label">Protagonisti e luogo</span>
+          <strong class="asm-info-val" data-field="who"></strong>
+        </div>
+        <div class="asm-info-box">
+          <span class="asm-info-label">Novità tecnica chiave</span>
+          <span class="asm-info-val" data-field="tech"></span>
+        </div>
+        <div class="asm-info-box">
+          <span class="asm-info-label">Impatto sulla didattica</span>
+          <span class="asm-info-val" data-field="impact"></span>
+        </div>
+      </div>
+
+      <div class="asm-story-nav">
+        <button type="button" class="widget-btn" data-nav="prev">← Tappa precedente</button>
+        <span class="asm-step-counter" data-field="counter">Tappa 1 di 5</span>
+        <button type="button" class="widget-btn" data-nav="next">Tappa successiva →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: SFIDA ARDUINO UNO O PC / RASPBERRY PI? -->
+  <div class="asm-panel is-hidden" data-panel="quiz">
+    <div class="asm-quiz-top">
+      <p class="asm-intro">
+        Per ogni progetto reale, scegli insieme alla classe se conviene usare un <strong>microcontrollore (Arduino UNO)</strong> oppure un <strong>microprocessore con sistema operativo (PC / Raspberry Pi)</strong>.
+      </p>
+      <div class="asm-score-box">
+        <span class="asm-score-pill" data-field="score">Punteggio: 0 / 6</span>
+        <button type="button" class="widget-btn" data-action="reset-quiz">Ricomincia</button>
+      </div>
+    </div>
+
+    <div class="asm-scenario-dots" role="tablist" aria-label="Scenari della sfida">
+      <button type="button" class="asm-dot is-current" data-q="0">1</button>
+      <button type="button" class="asm-dot" data-q="1">2</button>
+      <button type="button" class="asm-dot" data-q="2">3</button>
+      <button type="button" class="asm-dot" data-q="3">4</button>
+      <button type="button" class="asm-dot" data-q="4">5</button>
+      <button type="button" class="asm-dot" data-q="5">6</button>
+    </div>
+
+    <div class="asm-quiz-card" aria-live="polite">
+      <div class="asm-quiz-meta">
+        <span class="asm-story-tag" data-field="q-cat">Scenario 1 di 6</span>
+        <span class="asm-quiz-req" data-field="q-req"></span>
+      </div>
+      <h5 class="asm-quiz-title" data-field="q-title"></h5>
+      <p class="asm-quiz-desc" data-field="q-desc"></p>
+
+      <div class="asm-choices">
+        <button type="button" class="asm-choice-btn" data-choice="mcu">
+          <span class="asm-choice-kicker">Microcontrollore (MCU)</span>
+          <strong>Arduino UNO</strong>
+          <small>Avvio immediato · basso consumo · controllo hardware diretto</small>
+        </button>
+        <button type="button" class="asm-choice-btn" data-choice="mpu">
+          <span class="asm-choice-kicker">Microprocessore + OS (MPU)</span>
+          <strong>PC / Raspberry Pi</strong>
+          <small>Sistema operativo · multitasking · rete, video e grandi dati</small>
+        </button>
+      </div>
+
+      <div class="asm-feedback is-hidden" data-el="feedback">
+        <div class="asm-feedback-head">
+          <strong data-field="fb-status"></strong>
+          <span class="asm-fb-badge" data-field="fb-badge"></span>
+        </div>
+        <p data-field="fb-reason"></p>
+      </div>
+
+      <div class="asm-story-nav">
+        <button type="button" class="widget-btn" data-qnav="prev">← Scenario precedente</button>
+        <span class="asm-step-counter" data-field="q-progress">Risposti: 0 / 6</span>
+        <button type="button" class="widget-btn" data-qnav="next">Scenario successivo →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .asm-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .asm-panel.is-hidden,
+  .asm-feedback.is-hidden {
+    display: none;
+  }
+  .asm-intro {
+    margin: 0 0 0.9rem;
+    font-size: 0.92rem;
+    color: var(--diag-muted);
+    line-height: 1.5;
+  }
+  .asm-timeline-bar {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  @media (max-width: 720px) {
+    .asm-timeline-bar {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .asm-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    min-height: 54px;
+    padding: 0.5rem 0.45rem;
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    color: var(--diag-text);
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.1s ease;
+  }
+  .asm-node:hover {
+    border-color: var(--diag-accent);
+    background: var(--diag-surface-2);
+    transform: translateY(-1px);
+  }
+  .asm-node.is-active {
+    background: var(--diag-accent);
+    border-color: var(--diag-accent);
+    color: var(--diag-bg);
+  }
+  .asm-node-year {
+    font-family: var(--sl-font-mono);
+    font-size: 0.9rem;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .asm-node-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1.2;
+    opacity: 0.92;
+  }
+  .asm-story-card,
+  .asm-quiz-card {
+    padding: 1.1rem;
+    border-radius: 12px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .asm-story-head {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+  }
+  .asm-story-year {
+    font-family: var(--sl-font-mono);
+    font-size: 1.35rem;
+    font-weight: 800;
+    padding: 0.4rem 0.85rem;
+    border-radius: 10px;
+    background: var(--diag-accent-soft);
+    color: var(--diag-accent);
+    border: 1px solid var(--diag-border);
+  }
+  .asm-story-tag {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--diag-accent);
+  }
+  .asm-story-title,
+  .asm-quiz-title {
+    margin: 0.15rem 0 0;
+    font-size: 1.12rem;
+    color: var(--sl-color-accent-high);
+  }
+  .asm-story-desc,
+  .asm-quiz-desc {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--diag-text);
+  }
+  .asm-story-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+  @media (max-width: 780px) {
+    .asm-story-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .asm-info-box {
+    padding: 0.7rem 0.8rem;
+    border-radius: 8px;
+    background: var(--diag-surface-2);
+    border: 1px solid var(--diag-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .asm-info-label {
+    font-size: 0.73rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--diag-muted);
+  }
+  .asm-info-val {
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: var(--diag-text);
+  }
+  .asm-story-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--diag-border);
+  }
+  .asm-step-counter {
+    font-family: var(--sl-font-mono);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--diag-muted);
+  }
+  .asm-quiz-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .asm-quiz-top .asm-intro {
+    margin: 0;
+    flex: 1 1 320px;
+  }
+  .asm-score-box {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .asm-score-pill {
+    font-family: var(--sl-font-mono);
+    font-size: 0.88rem;
+    font-weight: 800;
+    padding: 0.45rem 0.85rem;
+    border-radius: 999px;
+    background: var(--diag-accent-soft);
+    color: var(--diag-accent);
+    border: 1px solid var(--diag-border);
+  }
+  .asm-scenario-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.85rem;
+  }
+  .asm-dot {
+    min-width: 42px;
+    min-height: 40px;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    color: var(--diag-text);
+    font-family: var(--sl-font-mono);
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .asm-dot:hover {
+    border-color: var(--diag-accent);
+  }
+  .asm-dot.is-current {
+    outline: 2px solid var(--diag-accent);
+    outline-offset: 1px;
+    background: var(--diag-surface-2);
+  }
+  .asm-dot.is-ok {
+    background: var(--diag-green-soft);
+    border-color: var(--diag-green);
+    color: var(--diag-green);
+  }
+  .asm-dot.is-err {
+    background: var(--diag-rose-soft);
+    border-color: var(--diag-rose);
+    color: var(--diag-rose);
+  }
+  .asm-quiz-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .asm-quiz-req {
+    font-family: var(--sl-font-mono);
+    font-size: 0.78rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    background: var(--diag-surface-2);
+    border: 1px solid var(--diag-border);
+    color: var(--diag-muted);
+  }
+  .asm-choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  @media (max-width: 680px) {
+    .asm-choices {
+      grid-template-columns: 1fr;
+    }
+  }
+  .asm-choice-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.22rem;
+    padding: 0.85rem 1rem;
+    border-radius: 10px;
+    border: 1.5px solid var(--diag-border);
+    background: var(--diag-bg);
+    color: var(--diag-text);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+  }
+  .asm-choice-btn:hover {
+    border-color: var(--diag-accent);
+    background: var(--diag-surface-2);
+    transform: translateY(-1px);
+  }
+  .asm-choice-btn strong {
+    font-size: 1.02rem;
+    color: var(--sl-color-accent-high);
+  }
+  .asm-choice-btn small {
+    font-size: 0.82rem;
+    color: var(--diag-muted);
+    line-height: 1.35;
+  }
+  .asm-choice-kicker {
+    font-family: var(--sl-font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--diag-accent);
+  }
+  .asm-choice-btn.is-correct {
+    border-color: var(--diag-green);
+    background: var(--diag-green-soft);
+  }
+  .asm-choice-btn.is-wrong {
+    border-color: var(--diag-rose);
+    background: var(--diag-rose-soft);
+  }
+  .asm-feedback {
+    padding: 0.85rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface-2);
+  }
+  .asm-feedback.is-ok {
+    border-color: var(--diag-green);
+    background: var(--diag-green-soft);
+  }
+  .asm-feedback.is-err {
+    border-color: var(--diag-rose);
+    background: var(--diag-rose-soft);
+  }
+  .asm-feedback-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.35rem;
+  }
+  .asm-fb-badge {
+    font-family: var(--sl-font-mono);
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    background: var(--diag-bg);
+    border: 1px solid var(--diag-border);
+    color: var(--diag-text);
+  }
+  .asm-feedback p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--diag-text);
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+  (() => {
+    const root = document.getElementById(id);
+    if (!root) return;
+
+    const TIMELINE = [
+      {
+        year: '2003',
+        tag: 'L\'ispirazione originaria',
+        title: 'Nasce Wiring: elettronica accessibile ai creativi',
+        desc: 'All\'Interaction Design Institute Ivrea (IDII), lo studente colombiano Hernando Barragán sviluppa Wiring come tesi di master sotto la supervisione di Massimo Banzi e Casey Reas. L\'obiettivo è creare una scheda e un ambiente di programmazione così intuitivi da permettere a designer e artisti di costruire prototipi elettronici senza conoscere l\'assembly.',
+        who: 'Hernando Barragán (tesi IDII, Ivrea)',
+        tech: 'Ambiente semplice con funzioni setup() e loop(), linguaggio C/C++ semplificato.',
+        impact: 'Introduce il modello software che ancora oggi usiamo in ogni sketch Arduino.'
+      },
+      {
+        year: '2005',
+        tag: 'La nascita a Ivrea',
+        title: 'Arduino all\'Interaction Design Institute Ivrea',
+        desc: 'Per rendere il laboratorio accessibile a tutti gli studenti (i kit dell\'epoca costavano oltre 100 dollari), un team di cinque ricercatori e tecnici crea una scheda più economica, collegabile al PC e pronta all\'uso. Il nome arriva dal bar "Arduino" di Ivrea frequentato dal gruppo, a sua volta intitolato al re medievale Arduino d\'Ivrea.',
+        who: 'M. Banzi, D. Cuartielles, T. Igoe, G. Martino, D. Mellis',
+        tech: 'Microcontrollore AVR economico, bootloader precaricato e costo intorno ai 30 €.',
+        impact: 'Trasforma l\'elettronica programmabile da nicchia ingegneristica a strumento di classe.'
+      },
+      {
+        year: '2006',
+        tag: 'La scelta rivoluzionaria',
+        title: 'Schemi liberi: esplode l\'Open Source Hardware',
+        desc: 'Il team decide di pubblicare online gli schemi elettrici, i file del circuito stampato (PCB) e il codice dell\'IDE con licenza open source. Chiunque nel mondo può studiare la scheda, migliorarla, costruire varianti compatibili e condividere librerie pronte per sensori e motori.',
+        who: 'Community mondiale di studenti, docenti e maker',
+        tech: 'Schemi elettrici aperti (Creative Commons) + IDE e librerie Open Source.',
+        impact: 'Nasce un ecosistema sterminato di guide, progetti e componenti compatibili a basso costo.'
+      },
+      {
+        year: '2010',
+        tag: 'Lo standard di riferimento',
+        title: 'Arriva Arduino UNO: il formato che conquista i laboratori',
+        desc: 'Viene presentata Arduino UNO con microcontrollore ATmega328P a 16 MHz e interfaccia USB integrata senza più bisogno di porte seriali obsolete. La disposizione dei pin (14 digitali, 6 PWM, 6 analogici) diventa uno standard talmente solido da restare invariato per oltre un decennio.',
+        who: 'Team Arduino & laboratori scolastici/universitari',
+        tech: 'ATmega328P (32 KB Flash, 2 KB SRAM), collegamento diretto USB plug-and-play.',
+        impact: 'Permette di riutilizzare per anni gli stessi schemi, shield e lezioni in tutto il mondo.'
+      },
+      {
+        year: 'Oggi',
+        tag: 'Ecosistema moderno',
+        title: 'Arduino UNO R3, schede compatibili e Arduino IDE 2',
+        desc: 'Grazie alla filosofia Open Source Hardware, accanto alla scheda originale esistono oggi tantissime schede 100% compatibili UNO R3, elettricamente e logicamente identiche, utilizzate nei kit scolastici di tutto il mondo. Arduino IDE 2.x e simulatori come Tinkercad rendono l\'apprendimento immediato sia in aula sia a casa.',
+        who: 'Milioni di studenti, scuole tecniche e laboratori di prototipazione',
+        tech: 'Compatibilità pin-to-pin UNO R3, porte USB-B o USB-C, IDE 2 moderno e simulazione online.',
+        impact: 'Ogni studente può progettare sistemi IoT, automazione e robotica con un budget minimo.'
+      }
+    ];
+
+    const SCENARIOS = [
+      {
+        title: 'Termostato automatico per una serra scolastica',
+        req: 'Sensore temperatura + ventola · acceso 24/7 a batteria',
+        desc: 'Il sistema deve leggere la temperatura ogni secondo e accendere una ventola di raffreddamento appena supera i 28 °C, consumando pochissima energia.',
+        answer: 'mcu',
+        reason: 'È un compito dedicato, ripetitivo e in tempo reale: Arduino UNO si avvia in meno di un secondo, legge il sensore direttamente dai pin analogici e consuma pochissima corrente senza bisogno di un sistema operativo.'
+      },
+      {
+        title: 'Postazione per videoconferenza e streaming video 4K',
+        req: 'Webcam HD · compressione video · browser e rete Wi-Fi',
+        desc: 'Il dispositivo deve acquisire audio e video ad alta definizione, comprimerli in tempo reale e inviarli su Internet gestendo finestre e applicazioni.',
+        answer: 'mpu',
+        reason: 'Servono gigabyte di RAM, una CPU multi-core (e GPU) e un sistema operativo completo: un microcontrollore a 8 bit con 2 KB di SRAM non potrebbe mai elaborare flussi video o eseguire un browser.'
+      },
+      {
+        title: 'Sbarra automatica di un parcheggio con sensore',
+        req: 'Sensore di prossimità + servomotore + semaforo LED',
+        desc: 'Quando un\'auto si avvicina entro 30 cm, la sbarra si alza, il LED passa da rosso a verde e dopo 5 secondi la sbarra si richiude in sicurezza.',
+        answer: 'mcu',
+        reason: 'È l\'esempio classico di controllo embedded: pochi ingressi e uscite fisiche, tempi certi (real-time) e affidabilità immediata. Arduino UNO pilota sensori, LED e servomotori direttamente dai propri pin.'
+      },
+      {
+        title: 'Server web con database per prenotare i laboratori',
+        req: 'Database SQL · sito dinamico · decine di utenti simultanei',
+        desc: 'Il sistema deve memorizzare centinaia di prenotazioni su disco, gestire login sicuri HTTPS e rispondere contemporaneamente a molti smartphone e PC.',
+        answer: 'mpu',
+        reason: 'Gestire un database relazionale, connessioni crittografate HTTPS e traffico multi-utente richiede un microprocessore con sistema operativo (Linux/Windows), storage di massa e stack di rete completo.'
+      },
+      {
+        title: 'Allarme antintrusione per una porta con buzzer',
+        req: 'Contatto magnetico + buzzer sonoro + LED lampeggiante',
+        desc: 'Se la porta viene aperta mentre l\'allarme è attivo, il circuito fa suonare immediatamente un buzzer e accende un LED rosso finché non si preme il tasto di disattivazione.',
+        answer: 'mcu',
+        reason: 'Richiede reazione istantanea, massima semplicità e bassissimo consumo (può funzionare a batteria). Un PC o un Raspberry Pi sarebbe sprecato, lento ad avviarsi e troppo energivoro.'
+      },
+      {
+        title: 'Montaggio ed editing video di un documentario scolastico',
+        req: 'File da decine di GB · effetti grafici · esportazione MP4',
+        desc: 'Gli studenti devono tagliare clip in alta definizione, aggiungere titoli, musica e renderizzare il filmato finale.',
+        answer: 'mpu',
+        reason: 'L\'elaborazione multimediale pesante richiede archiviazione SSD ad alta velocità, molta RAM, processori a 64 bit e accelerazione grafica: è il territorio esclusivo di PC e sistemi a microprocessore.'
+      }
+    ];
+
+    // Tab switching
+    const tabBtns = Array.from(root.querySelectorAll('[data-tab]'));
+    const panels = Array.from(root.querySelectorAll('[data-panel]'));
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        tabBtns.forEach((b) => {
+          const on = b.dataset.tab === target;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        panels.forEach((p) => {
+          p.classList.toggle('is-hidden', p.dataset.panel !== target);
+        });
+      });
+    });
+
+    // Tab 1: Timeline
+    let stepIdx = 0;
+    const nodes = Array.from(root.querySelectorAll('.asm-node'));
+    const fYear = root.querySelector('[data-field="year"]');
+    const fTag = root.querySelector('[data-field="tag"]');
+    const fTitle = root.querySelector('[data-field="title"]');
+    const fDesc = root.querySelector('[data-field="desc"]');
+    const fWho = root.querySelector('[data-field="who"]');
+    const fTech = root.querySelector('[data-field="tech"]');
+    const fImpact = root.querySelector('[data-field="impact"]');
+    const fCounter = root.querySelector('[data-field="counter"]');
+    const btnPrev = root.querySelector('[data-nav="prev"]');
+    const btnNext = root.querySelector('[data-nav="next"]');
+
+    function renderStep(idx) {
+      stepIdx = (idx + TIMELINE.length) % TIMELINE.length;
+      const item = TIMELINE[stepIdx];
+      nodes.forEach((n, i) => {
+        const active = i === stepIdx;
+        n.classList.toggle('is-active', active);
+        n.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      if (fYear) fYear.textContent = item.year;
+      if (fTag) fTag.textContent = item.tag;
+      if (fTitle) fTitle.textContent = item.title;
+      if (fDesc) fDesc.textContent = item.desc;
+      if (fWho) fWho.textContent = item.who;
+      if (fTech) fTech.textContent = item.tech;
+      if (fImpact) fImpact.textContent = item.impact;
+      if (fCounter) fCounter.textContent = `Tappa ${stepIdx + 1} di ${TIMELINE.length}`;
+    }
+
+    nodes.forEach((n) => n.addEventListener('click', () => renderStep(Number(n.dataset.step))));
+    if (btnPrev) btnPrev.addEventListener('click', () => renderStep(stepIdx - 1));
+    if (btnNext) btnNext.addEventListener('click', () => renderStep(stepIdx + 1));
+    renderStep(0);
+
+    // Tab 2: Quiz
+    let qIdx = 0;
+    const answers = new Array(SCENARIOS.length).fill(null);
+    const dots = Array.from(root.querySelectorAll('.asm-dot'));
+    const choiceBtns = Array.from(root.querySelectorAll('[data-choice]'));
+    const qCat = root.querySelector('[data-field="q-cat"]');
+    const qReq = root.querySelector('[data-field="q-req"]');
+    const qTitle = root.querySelector('[data-field="q-title"]');
+    const qDesc = root.querySelector('[data-field="q-desc"]');
+    const scoreEl = root.querySelector('[data-field="score"]');
+    const progressEl = root.querySelector('[data-field="q-progress"]');
+    const fbBox = root.querySelector('[data-el="feedback"]');
+    const fbStatus = root.querySelector('[data-field="fb-status"]');
+    const fbBadge = root.querySelector('[data-field="fb-badge"]');
+    const fbReason = root.querySelector('[data-field="fb-reason"]');
+    const btnQPrev = root.querySelector('[data-qnav="prev"]');
+    const btnQNext = root.querySelector('[data-qnav="next"]');
+    const btnReset = root.querySelector('[data-action="reset-quiz"]');
+
+    function renderQuiz() {
+      const sc = SCENARIOS[qIdx];
+      const chosen = answers[qIdx];
+      let correctCount = 0;
+      let answeredCount = 0;
+
+      answers.forEach((ans, i) => {
+        if (ans !== null) {
+          answeredCount++;
+          if (ans === SCENARIOS[i].answer) correctCount++;
+        }
+      });
+
+      if (scoreEl) scoreEl.textContent = `Punteggio: ${correctCount} / ${SCENARIOS.length}`;
+      if (progressEl) progressEl.textContent = `Risposti: ${answeredCount} / ${SCENARIOS.length}`;
+      if (qCat) qCat.textContent = `Scenario ${qIdx + 1} di ${SCENARIOS.length}`;
+      if (qReq) qReq.textContent = sc.req;
+      if (qTitle) qTitle.textContent = sc.title;
+      if (qDesc) qDesc.textContent = sc.desc;
+
+      dots.forEach((d, i) => {
+        d.classList.toggle('is-current', i === qIdx);
+        d.classList.toggle('is-ok', answers[i] !== null && answers[i] === SCENARIOS[i].answer);
+        d.classList.toggle('is-err', answers[i] !== null && answers[i] !== SCENARIOS[i].answer);
+      });
+
+      choiceBtns.forEach((b) => {
+        const val = b.dataset.choice;
+        b.classList.remove('is-correct', 'is-wrong');
+        if (chosen !== null) {
+          if (val === sc.answer) b.classList.add('is-correct');
+          else if (val === chosen) b.classList.add('is-wrong');
+        }
+      });
+
+      if (fbBox) {
+        if (chosen === null) {
+          fbBox.classList.add('is-hidden');
+          fbBox.classList.remove('is-ok', 'is-err');
+        } else {
+          const isOk = chosen === sc.answer;
+          fbBox.classList.remove('is-hidden', 'is-ok', 'is-err');
+          fbBox.classList.add(isOk ? 'is-ok' : 'is-err');
+          if (fbStatus) fbStatus.textContent = isOk ? 'Scelta corretta!' : 'Attenzione: scelta non ottimale';
+          if (fbBadge) fbBadge.textContent = sc.answer === 'mcu' ? 'Risposta: Arduino UNO (MCU)' : 'Risposta: PC / Raspberry Pi (MPU)';
+          if (fbReason) fbReason.textContent = sc.reason;
+        }
+      }
+    }
+
+    dots.forEach((d) => d.addEventListener('click', () => { qIdx = Number(d.dataset.q); renderQuiz(); }));
+    choiceBtns.forEach((b) => b.addEventListener('click', () => {
+      answers[qIdx] = b.dataset.choice;
+      renderQuiz();
+    }));
+    if (btnQPrev) btnQPrev.addEventListener('click', () => { qIdx = (qIdx - 1 + SCENARIOS.length) % SCENARIOS.length; renderQuiz(); });
+    if (btnQNext) btnQNext.addEventListener('click', () => { qIdx = (qIdx + 1) % SCENARIOS.length; renderQuiz(); });
+    if (btnReset) btnReset.addEventListener('click', () => {
+      answers.fill(null);
+      qIdx = 0;
+      renderQuiz();
+    });
+
+    renderQuiz();
+  })();
+</script>

@@ -1,6 +1,6 @@
 ---
-title: "1.3 Grandezze Elettriche e Multimetro"
-description: "Identificazione dei resistori con il codice colori, caratteristiche metrologiche del multimetro, misure di tensione, corrente e metodo volt-amperometrico."
+title: "1.3 Grandezze Elettriche, Multimetro e Tinkercad Circuits"
+description: "Identificazione dei resistori con il codice colori, caratteristiche metrologiche del multimetro, misure di tensione, corrente, metodo volt-amperometrico e simulazione virtuale su Tinkercad Circuits."
 ---
 
 import ResistoreMultimetroSim from '/src/components/lim/ResistoreMultimetroSim.astro';
@@ -9,7 +9,7 @@ import ResistoreMultimetroSim from '/src/components/lim/ResistoreMultimetroSim.a
 
 Dopo aver studiato le leggi che governano tensione, corrente e resistenza, è il momento di capire come identificare i componenti reali sul banco di lavoro e come misurare correttamente le grandezze elettriche senza danneggiare gli strumenti.
 
-In questa lezione impareremo a decifrare il **codice dei colori dei resistori**, analizzeremo le caratteristiche metrologiche fondamentali del **multimetro** (portata, sensibilità e precisione) e studieremo le regole di collegamento in sicurezza per voltmetro, amperometro, ohmmetro e **metodo volt-amperometrico**.
+In questa lezione impareremo a decifrare il **codice dei colori dei resistori**, analizzeremo le caratteristiche metrologiche fondamentali del **multimetro** (portata, sensibilità e precisione), studieremo le regole di collegamento in sicurezza per voltmetro, amperometro, ohmmetro e **metodo volt-amperometrico**, e introdurremo **Tinkercad Circuits** come nostro ambiente di simulazione virtuale.
 
 ---
 
@@ -96,8 +96,23 @@ Poiché gli strumenti reali non sono ideali — l'amperometro possiede una picco
 ![Misura della resistenza con voltmetro a monte](/info_reti_seconda/immagini/volt_monte.jpg)
 *Figura 9: Collegamento con voltmetro a monte (ideale per alte resistenze).*
 
+#### 5. Simulare Prima di Montare: Tinkercad Circuits
+
+Prima di impugnare cavi, batterie e componenti reali sul banco di laboratorio, i progettisti elettronici verificano sempre i propri circuiti in un **simulatore**. Durante l'intero anno scolastico utilizzeremo **Tinkercad Circuits** (piattaforma web gratuita di Autodesk accessibile direttamente dal browser) come nostro **laboratorio virtuale di Fase 1**, sia per i circuiti elettrici di questo modulo sia per tutti i progetti con **Arduino** del modulo successivo.
+
+Lavorare prima su Tinkercad Circuits offre vantaggi didattici ed operativi decisivi:
+
+*   **Codice colori dei resistori in tempo reale:** impostando un valore in Ohm (`Ω`, `kΩ`, `MΩ`), il resistore virtuale aggiorna istantaneamente le proprie bande colorate, aiutandoti a verificare subito la lettura del componente fisico.
+*   **Misure con il multimetro senza rischi:** puoi esercitarti a collegare **voltmetro (in parallelo)**, **amperometro (in serie)** e **ohmmetro (a circuito scollegato)** senza correre il rischio di bruciare il fusibile di un multimetro reale.
+*   **Controllo sicuro di polarità e limiti di corrente:** prima di alimentare un LED o un diodo sul banco reale, il simulatore segnala immediatamente eventuali sovracorrenti o cortocircuiti con icone di avviso visive, evitando di danneggiare componenti reali o la scheda Arduino.
+
+In ogni attività pratica del corso seguiremo sempre lo stesso **flusso di lavoro in 2 fasi**:
+
+1.  **Fase 1 — Progetta e verifica su Tinkercad:** assembla il circuito sulla breadboard virtuale, avvia la simulazione, esegui le misure con il multimetro virtuale e correggi ogni eventuale errore fino a ottenere il comportamento atteso.
+2.  **Fase 2 — Costruisci sul banco reale:** solo dopo aver validato il progetto in simulazione, replica il cablaggio con i componenti fisici del kit, ripeti le misurazioni con il multimetro reale e confronta i dati reali con quelli teorici e simulati.
+
 :::tip[Idea chiave]
-Ricorda la coppia vincente del banco di laboratorio: **Voltmetro in PARALLELO** (senza aprire il circuito) e **Amperometro in SERIE** (aprendo il ramo). Per l'**Ohmmetro**, invece, il componente va sempre **staccato e spento**!
+Ricorda la coppia vincente del banco di laboratorio: **Voltmetro in PARALLELO** (senza aprire il circuito) e **Amperometro in SERIE** (aprendo il ramo). Per l'**Ohmmetro**, invece, il componente va sempre **staccato e spento**! E prima di cablare sul banco reale, **simula sempre su Tinkercad Circuits**.
 :::
 
 :::caution[Errore tipico in verifica]
@@ -105,7 +120,9 @@ Collegare un **amperometro in parallelo** ai capi di una batteria o di un carico
 :::
 
 :::tip[Collegamento con il Laboratorio]
-Metti alla prova il multimetro sul campo nell'attività pratica: [Verifica sperimentale della Legge di Ohm](/info_reti_seconda/progetti/elettronica/01-leggeohm/).
+Metti subito alla prova il codice colori, il multimetro e la simulazione virtuale nelle due esperienze pratiche collegate:
+* [Lab 1.1 — Primi passi su Tinkercad: Resistori e Multimetro](/info_reti_seconda/lezioni/01-elettricita-e-circuiti/lab/01-tinkercad-multimetro/)
+* [Lab 1.2 — Verifica della Legge di Ohm e LED](/info_reti_seconda/lezioni/01-elettricita-e-circuiti/lab/02-legge-di-ohm/)
 :::
 
 ### Mettiti alla prova (Domande Flash)
@@ -133,6 +150,7 @@ Metti alla prova il multimetro sul campo nell'attività pratica: [Verifica speri
 *   **Caratteristiche Metrologiche:** Ogni strumento è definito da **portata** (fondo scala), **sensibilità** (minima variazione leggibile) e **precisione** (vicinanza al valore vero).
 *   **Regole d'oro del Multimetro:** Il **Voltmetro** si collega sempre in **parallelo**; l'**Amperometro** si collega sempre in **serie**; l'**Ohmmetro** si usa solo a componente scollegato e privo di tensione.
 *   **Metodo Volt-Amperometrico:** Calcola `R = V / I` su circuiti attivi; si usa il **voltmetro a valle** per basse resistenze e il **voltmetro a monte** per alte resistenze.
+*   **Flusso Tinkercad → Banco Reale:** Ogni esperienza pratica parte dalla simulazione virtuale su **Tinkercad Circuits** (Fase 1) per verificare collegamenti, codice colori e misure in sicurezza prima del montaggio fisico su breadboard (Fase 2).
 
 ---
 
@@ -144,5 +162,6 @@ Metti alla prova il multimetro sul campo nell'attività pratica: [Verifica speri
 *   **Portata (Fondo Scala):** L'intervallo massimo di valori che uno strumento può misurare con una determinata impostazione del selettore.
 *   **Precisione:** Grado di vicinanza tra il valore misurato dallo strumento e il valore reale della grandezza fisica.
 *   **Sensibilità:** La più piccola variazione della grandezza che lo strumento è in grado di rilevare e mostrare.
+*   **Tinkercad Circuits:** Ambiente web di simulazione elettronica utilizzato come laboratorio virtuale (Fase 1) per progettare circuiti, verificare il codice colori dei resistori, provare misure con il multimetro e testare cablaggi breadboard/Arduino prima del montaggio reale.
 *   **Tolleranza:** Scostamento massimo percentuale garantito dal costruttore tra il valore reale di un componente e il suo valore nominale.
 *   **Voltmetro:** Strumento di misura o modalità del multimetro utilizzata per misurare la differenza di potenziale (tensione). Si collega sempre in parallelo.

@@ -1,0 +1,200 @@
+---
+title: "2.5 Ingressi Digitali: Pulsanti, Interruttori e Pull-Up / Pull-Down"
+description: "Lettura di segnali digitali con digitalRead(), pulsanti a 4 pin, interruttori a slitta, sensori di vibrazione, problema dell'ingresso flottante e resistori di Pull-Down, Pull-Up e INPUT_PULLUP."
+---
+
+import ArduinoBoardFocus from '/src/components/lim/ArduinoBoardFocus.astro';
+import PullUpDownSim from '/src/components/lim/PullUpDownSim.astro';
+
+### Introduzione
+
+Finora Arduino si è limitato a eseguire sequenze prestabilite: accendere LED, farli sfumare o far suonare un buzzer secondo un copione fisso scritto nel codice. Perché un sistema diventi realmente **interattivo**, però, deve essere capace di **ascoltare** ciò che accade all'esterno: la pressione di un tasto, lo spostamento di una levetta o una vibrazione meccanica.
+
+In questa lezione studiamo gli **ingressi digitali** letti tramite la funzione `digitalRead()`. Scopriremo come sono costruiti internamente i tre dispositivi di contatto del nostro kit di laboratorio (**pulsante momentaneo**, **interruttore a slitta** e **sensore di vibrazione**) e affronteremo uno dei fenomeni più insidiosi dell'elettronica digitale: l'**ingresso flottante**, risolvendolo sia via hardware (**Pull-Down** e **Pull-Up**) sia via software grazie alla comodissima modalità **`INPUT_PULLUP`**.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Leggere il Mondo in Binario: Pulsanti, Switch a Slitta e Sensori di Vibrazione
+
+Un pin di Arduino configurato come ingresso digitale (`INPUT`) misura la tensione applicata al morsetto e la traduce in uno dei due soli stati possibili: **`HIGH`** (quando la tensione supera circa `3,0 V`) oppure **`LOW`** (quando scende sotto circa `1,5 V`). Tutti i dispositivi elettromeccanici a contatto semplice svolgono la stessa funzione elettrica: **aprono o chiudono un circuito**. Ciò che cambia è il modo fisico in cui il contatto viene azionato:
+
+*   **Pulsante momentaneo (*tactile push button* a 4 pin):** Chiude il contatto **solo mentre lo tieni premuto**; appena rilasci il dito, una piccola molla interna riapre immediatamente il circuito. Sebbene abbia **4 piedini**, i contatti elettrici sono in realtà soltanto due coppie: i due pin su un lato (`1A–1B`) sono già uniti internamente da una lamella metallica, così come i due sul lato opposto (`2A–2B`). Per evitare cortocircuiti involontari sulla breadboard, il pulsante va montato **a cavallo del canale isolante centrale**, collegando i fili su due lati opposti (oppure su due piedini in diagonale).
+*   **Interruttore a slitta (*slide switch* a 3 pin):** È un selettore **bistabile** (mantiene la posizione in cui lo lasci, proprio come l'interruttore della luce di casa). Dispone di 3 piedini: il pin centrale è il **Comune (`COM`)**, che viene collegato elettricamente al pin di sinistra oppure a quello di destra a seconda della posizione del cursore. Usato come semplice ingresso digitale, si utilizzano il pin centrale e uno dei due pin laterali.
+*   **Sensore di vibrazione (*vibration switch*):** All'interno di un minuscolo cilindro metallico contiene un perno centrale rigido circondato da una molla elicoidale sottilissima. A riposo la molla non tocca il perno (circuito aperto); quando il dispositivo subisce un urto o una scossa, la molla oscilla toccando ripetutamente il perno centrale e chiudendo il contatto per brevi istanti.
+
+Osserva sulla scheda **Arduino UNO** quali pin si utilizzano per gli **ingressi digitali** (e la differenza di cablaggio tra resistore esterno e `INPUT_PULLUP`):
+
+<ArduinoBoardFocus mode="digital-input" />
+
+<figure class="schema-svg">
+  <svg viewBox="0 0 760 272" width="760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Anatomia interna del pulsante a 4 pin, dell'interruttore a slitta a 3 pin e del sensore di vibrazione">
+  <rect x="16" y="16" width="228" height="240" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.8" />
+  <text x="130" y="40" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13.5" font-weight="800" fill="var(--diag-accent)">1. Pulsante (4 pin)</text>
+  <text x="130" y="57" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="var(--diag-muted)">Contatto momentaneo</text>
+  <rect x="86" y="76" width="88" height="84" rx="10" fill="var(--diag-surface-2)" stroke="var(--diag-text)" stroke-width="2" />
+  <line x1="68" y1="96" x2="96" y2="96" stroke="var(--diag-accent)" stroke-width="3" />
+  <line x1="68" y1="140" x2="96" y2="140" stroke="var(--diag-accent)" stroke-width="3" />
+  <line x1="96" y1="96" x2="96" y2="140" stroke="var(--diag-accent)" stroke-width="3.5" />
+  <line x1="164" y1="96" x2="192" y2="96" stroke="var(--diag-amber)" stroke-width="3" />
+  <line x1="164" y1="140" x2="192" y2="140" stroke="var(--diag-amber)" stroke-width="3" />
+  <line x1="164" y1="96" x2="164" y2="140" stroke="var(--diag-amber)" stroke-width="3.5" />
+  <line x1="98" y1="118" x2="162" y2="118" stroke="var(--diag-muted)" stroke-width="2" stroke-dasharray="4 3" />
+  <circle cx="130" cy="118" r="18" fill="#1e293b" stroke="var(--diag-text)" stroke-width="1.8" />
+  <text x="58" y="100" text-anchor="end" font-family="monospace" font-size="10.5" font-weight="800" fill="var(--diag-accent)">1A</text>
+  <text x="58" y="144" text-anchor="end" font-family="monospace" font-size="10.5" font-weight="800" fill="var(--diag-accent)">1B</text>
+  <text x="202" y="100" text-anchor="start" font-family="monospace" font-size="10.5" font-weight="800" fill="var(--diag-amber)">2A</text>
+  <text x="202" y="144" text-anchor="start" font-family="monospace" font-size="10.5" font-weight="800" fill="var(--diag-amber)">2B</text>
+  <text x="130" y="192" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-text)">1A–1B uniti · 2A–2B uniti</text>
+  <text x="130" y="212" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="var(--diag-muted)">Premendo chiude 1 ↔ 2</text>
+  <text x="130" y="232" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="var(--diag-muted)">Monta a cavallo del solco</text>
+  <rect x="266" y="16" width="228" height="240" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.8" />
+  <text x="380" y="40" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13.5" font-weight="800" fill="var(--diag-accent)">2. Switch a slitta (3 pin)</text>
+  <text x="380" y="57" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="var(--diag-muted)">Contatto stabile ON / OFF</text>
+  <rect x="330" y="72" width="32" height="16" rx="4" fill="var(--diag-accent)" />
+  <rect x="316" y="88" width="128" height="44" rx="8" fill="var(--diag-surface-2)" stroke="var(--diag-text)" stroke-width="2" />
+  <line x1="340" y1="112" x2="380" y2="112" stroke="var(--diag-accent)" stroke-width="4" stroke-linecap="round" />
+  <circle cx="340" cy="112" r="4" fill="var(--diag-accent)" />
+  <circle cx="380" cy="112" r="4" fill="var(--diag-accent)" />
+  <circle cx="420" cy="112" r="4" fill="var(--diag-muted)" />
+  <line x1="340" y1="132" x2="340" y2="160" stroke="var(--diag-accent)" stroke-width="3" />
+  <line x1="380" y1="132" x2="380" y2="160" stroke="var(--diag-accent)" stroke-width="3" />
+  <line x1="420" y1="132" x2="420" y2="160" stroke="var(--diag-muted)" stroke-width="3" />
+  <text x="340" y="177" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="var(--diag-accent)">Pin 1</text>
+  <text x="380" y="177" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="var(--diag-text)">COM</text>
+  <text x="420" y="177" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="var(--diag-muted)">Pin 2</text>
+  <text x="380" y="204" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="var(--diag-text)">COM al centro</text>
+  <text x="380" y="222" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="var(--diag-muted)">Unisce COM a Pin 1 o Pin 2</text>
+  <text x="380" y="240" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="var(--diag-muted)">Resta fisso nella posizione</text>
+  <rect x="516" y="16" width="228" height="240" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.8" />
+  <text x="630" y="40" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13.5" font-weight="800" fill="var(--diag-accent)">3. Sensore di vibrazione</text>
+  <text x="630" y="57" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="var(--diag-muted)">Chiusura meccanica a urto</text>
+  <rect x="564" y="84" width="132" height="52" rx="12" fill="var(--diag-surface-2)" stroke="var(--diag-text)" stroke-width="2" />
+  <line x1="578" y1="110" x2="672" y2="110" stroke="var(--diag-amber)" stroke-width="3.5" stroke-linecap="round" />
+  <path d="M 594 96 Q 604 88 614 96 T 634 96 T 654 96 T 672 96" fill="none" stroke="var(--diag-accent)" stroke-width="2.4" />
+  <path d="M 594 124 Q 604 132 614 124 T 634 124 T 654 124 T 672 124" fill="none" stroke="var(--diag-accent)" stroke-width="2.4" />
+  <line x1="600" y1="136" x2="600" y2="160" stroke="var(--diag-amber)" stroke-width="3" />
+  <line x1="660" y1="136" x2="660" y2="160" stroke="var(--diag-accent)" stroke-width="3" />
+  <text x="600" y="177" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="var(--diag-amber)">Perno</text>
+  <text x="660" y="177" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="var(--diag-accent)">Molla</text>
+  <text x="630" y="204" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="var(--diag-text)">A riposo: circuito aperto</text>
+  <text x="630" y="222" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="var(--diag-muted)">Con scossa: molla tocca perno</text>
+  <text x="630" y="240" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="var(--diag-muted)">Stesso circuito di un pulsante</text>
+  </svg>
+  <figcaption>Anatomia interna dei tre dispositivi di ingresso digitale: nonostante la meccanica diversa, elettricamente si comportano tutti come un contatto aperto/chiuso.</figcaption>
+</figure>
+
+#### 2. Il Problema dell'Ingresso Flottante (*Floating*)
+
+Immagina di collegare un pulsante direttamente tra `+5 V` e il pin digitale `2` di Arduino, senza aggiungere nessun altro componente. Quando premi il pulsante, i `5 V` arrivano al pin `2` e `digitalRead(2)` legge correttamente `HIGH`. Ma cosa accade nell'istante in cui **rilasci** il pulsante?
+
+Molti principianti pensano che un pin scollegato legga automaticamente `0 V` (`LOW`). In realtà **non è affatto così**! Un pin configurato come `INPUT` ha una resistenza interna altissima (decine di Megaohm): quando il pulsante è aperto, il filo collegato al pin `2` resta letteralmente "appeso nel vuoto" — si dice che è **flottante** (*floating*). In queste condizioni quel pezzetto di filo metallico si comporta come una vera **antenna radio**, captando i disturbi elettromagnetici dell'aula (lampade, cavi elettrici, smartphone, perfino la carica statica della tua mano che si avvicina). Il risultato è disastroso: `digitalRead(2)` oscilla casualmente tra `HIGH` e `LOW` facendo impazzire il programma!
+
+#### 3. Soluzioni Hardware: Resistori di Pull-Down e Pull-Up (`10 kΩ`)
+
+Per eliminare l'incertezza dell'ingresso flottante dobbiamo "ancorare" il pin a una tensione certa quando il contatto è aperto, usando un resistore di valore elevato (tipicamente **`10 kΩ`**) che lasci passare una corrente piccolissima (`0,5 mA`) evitando cortocircuiti tra `+5 V` e `GND`:
+
+1.  **Resistore di Pull-Down (`10 kΩ` verso `GND`):** Il pulsante è collegato tra `+5 V` e il pin `2`; il resistore da `10 kΩ` collega il pin `2` a `GND`.
+    *   A riposo (pulsante aperto), il resistore "tira giù" (*pull-down*) il pin verso `0 V` → Arduino legge stabilmente **`LOW`**.
+    *   Quando premi il pulsante, il percorso diretto verso `+5 V` vince sul resistore da `10 kΩ` → Arduino legge stabilmente **`HIGH`** (**logica diretta**).
+2.  **Resistore di Pull-Up (`10 kΩ` verso `+5 V`):** Il resistore collega il pin `2` a `+5 V`; il pulsante collega il pin `2` a `GND`.
+    *   A riposo, il resistore "tira su" (*pull-up*) il pin verso `5 V` → Arduino legge stabilmente **`HIGH`**.
+    *   Quando premi il pulsante, il pin viene collegato direttamente a massa (`0 V`) → Arduino legge stabilmente **`LOW`** (**logica invertita**).
+
+#### 4. La Soluzione Software: `INPUT_PULLUP` e Logica Invertita
+
+I progettisti del microcontrollore di Arduino UNO hanno inserito un piccolo regalo all'interno del chip stesso: **ogni pin digitale dispone già di un resistore di pull-up interno da circa `20 kΩ`** collegato internamente a `+5 V`, attivabile con una sola riga di codice!
+
+Scrivendo nel `setup()`:
+
+```cpp
+pinMode(2, INPUT_PULLUP);
+```
+
+non serve più alcun resistore esterno sulla breadboard: basta collegare il pulsante (oppure lo switch a slitta o il sensore di vibrazione) direttamente tra il **pin `2`** e **`GND`**. L'unica attenzione da avere nello sketch è ricordare la **logica invertita**:
+
+| Configurazione | Collegamento del contatto | Stato a riposo (aperto) | Stato premuto (chiuso) | Resistore esterno |
+| :--- | :--- | :--- | :--- | :--- |
+| **Flottante (Errore)** | Tra `+5 V` e Pin | Casuale (`HIGH`/`LOW`) | `HIGH` | Nessuno (sbagliato!) |
+| **Pull-Down esterna** | Tra `+5 V` e Pin | `LOW` (`0 V`) | `HIGH` (`5 V`) — *logica diretta* | `10 kΩ` verso `GND` |
+| **Pull-Up esterna** | Tra Pin e `GND` | `HIGH` (`5 V`) | `LOW` (`0 V`) — *logica invertita* | `10 kΩ` verso `+5 V` |
+| **`INPUT_PULLUP`** | Tra Pin e `GND` | `HIGH` (`5 V`) | `LOW` (`0 V`) — *logica invertita* | **Nessuno** (`~20 kΩ` interno) |
+
+```cpp
+// Esempio pulito con INPUT_PULLUP: accende il LED sul pin 13 quando il pulsante su D2 è premuto
+const int PIN_BTN = 2;
+const int PIN_LED = 13;
+
+void setup() {
+  pinMode(PIN_BTN, INPUT_PULLUP); // Attiva il resistore di pull-up interno (~20 kOhm)
+  pinMode(PIN_LED, OUTPUT);
+}
+
+void loop() {
+  int stato = digitalRead(PIN_BTN);
+
+  if (stato == LOW) {             // Logica invertita: premuto = LOW!
+    digitalWrite(PIN_LED, HIGH);
+  } else {
+    digitalWrite(PIN_LED, LOW);
+  }
+}
+```
+
+Prova tutte e quattro le configurazioni nel simulatore interattivo qui sotto, cambiando anche il **dispositivo di ingresso** (`Pulsante`, `Switch a slitta` e `Sensore di vibrazione`) per constatare che lo schema elettrico è identico per tutti e tre!
+
+<PullUpDownSim />
+
+:::tip[Idea chiave]
+Un ingresso digitale non deve **mai** restare scollegato (*floating*). La configurazione **`INPUT_PULLUP`** è la scelta preferita in laboratorio perché elimina il resistore esterno dalla breadboard: basta ricordare che lavora in **logica invertita** (**riposo = `HIGH`**, **premuto/chiuso = `LOW`**).
+:::
+
+:::caution[Errore tipico in verifica]
+Due errori molto comuni con i pulsanti:
+1. Usare `pinMode(2, INPUT_PULLUP)` ma poi scrivere nel codice `if (digitalRead(2) == HIGH)` aspettandosi che l'azione parta alla pressione: in realtà con `INPUT_PULLUP` il codice si attiva a riposo e si ferma quando premi!
+2. Usare un resistore troppo piccolo (es. `100 Ω`) al posto di `10 kΩ` per il pull-down/pull-up: quando si chiude il pulsante si spreca molta corrente inutile (`50 mA` invece di `0,5 mA`).
+:::
+
+:::tip[Esperienza di Laboratorio]
+Confronta dal vivo ingresso flottante, Pull-Down da `10 kΩ` e `INPUT_PULLUP` (con pulsante, switch a slitta e sensore di vibrazione) nella scheda [Lab 2.3 — Pulsante Sicuro: Flottante, Pull-Down e INPUT_PULLUP](/info_reti_seconda/lezioni/02-arduino/lab/03-pulsanti-pullup/).
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Perché un pulsante da breadboard ha 4 piedini anche se svolge la funzione di un semplice interruttore a 2 contatti, e come va posizionato?</summary>
+  <p>I 4 piedini garantiscono stabilità meccanica sulla breadboard e sono uniti internamente a coppie lungo i due lati. Va montato <strong>a cavallo del canale centrale</strong> della breadboard, prelevando il segnale da due lati opposti (o in diagonale) affinché il pulsante non risulti sempre chiuso.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Se configuro un pin con <code>pinMode(4, INPUT_PULLUP)</code> devo collegare l'altro capo del pulsante al pin <code>+5 V</code> di Arduino.</summary>
+  <p><strong>Falso.</strong> Con <code>INPUT_PULLUP</code> il pin è già tirato internamente a <code>+5 V</code>: collegando il pulsante a <code>+5 V</code> il pin leggerebbe sempre <code>HIGH</code>. L'altro capo del pulsante va collegato obbligatoriamente a <strong><code>GND</code></strong>.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Un circuito con sensore di vibrazione collegato tra <code>+5 V</code> e il pin <code>3</code> (senza resistore, con <code>pinMode(3, INPUT)</code>) fa scattare l'allarme anche quando il banco è perfettamente immobile. Qual è la causa e come risolvi senza aggiungere resistori?</summary>
+  <p>Il pin <code>3</code> è <strong>flottante</strong> e capta disturbi elettromagnetici come un'antenna. Per risolvere senza resistori esterni basta spostare il cavo da <code>+5 V</code> a <strong><code>GND</code></strong>, impostare <code>pinMode(3, INPUT_PULLUP)</code> e rilevare l'urto quando <code>digitalRead(3) == LOW</code>.</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **Lettura digitale (`digitalRead`):** Restituisce solo `HIGH` (`~5 V`) o `LOW` (`~0 V`) a partire da contatti meccanici come pulsanti, switch a slitta e sensori di vibrazione.
+*   **Anatomia del pulsante a 4 pin:** Le coppie di piedini sullo stesso lato sono già cortocircuitate internamente; va montato a cavallo della scanalatura centrale della breadboard.
+*   **Ingresso flottante (*floating*):** Un pin `INPUT` scollegato agisce come un'antenna e produce letture casuali e inaffidabili.
+*   **Pull-Down vs Pull-Up (`10 kΩ`):** Il pull-down ancora il pin a `GND` (logica diretta: premuto = `HIGH`); il pull-up lo ancora a `+5 V` (logica invertita: premuto = `LOW`).
+*   **`INPUT_PULLUP`:** Attiva via software il resistore interno da `~20 kΩ` verso `+5 V`; semplifica il cablaggio (pulsante tra pin e `GND`), richiedendo controlli su `LOW`.
+
+---
+
+### Glossario
+
+*   **`digitalRead(pin)`:** Funzione Arduino che legge lo stato logico di un pin digitale configurato come ingresso, restituendo `HIGH` oppure `LOW`.
+*   **Ingresso Flottante (*Floating*):** Stato elettrico indeterminato di un pin di ingresso non collegato né a `+5 V` né a `GND`, esposto ai disturbi elettromagnetici ambientali.
+*   **`INPUT_PULLUP`:** Modalità di configurazione di `pinMode()` che attiva un resistore interno verso `+5 V` (`~20 kΩ`), imponendo la logica invertita.
+*   **Interruttore a Slitta (*Slide Switch*):** Commutatore meccanico a 3 terminali (`COM` al centro) che mantiene stabilmente la posizione selezionata.
+*   **Logica Invertita (Attivo Basso):** Convenzione in cui l'attivazione fisica del dispositivo (es. pressione di un tasto) corrisponde al livello logico `LOW` (`0 V`).
+*   **Resistore di Pull-Down / Pull-Up:** Resistore (tipicamente `10 kΩ`) collegato rispettivamente verso `GND` o verso `+5 V` per fissare uno stato logico stabile quando il contatto è aperto.
+*   **Sensore di Vibrazione:** Interruttore meccanico miniaturizzato la cui molla interna tocca un perno centrale durante urti o scosse, chiudendo brevemente il circuito.

@@ -1,0 +1,123 @@
+---
+title: "1.8 Il Relè Elettromeccanico e il Diodo di Flyback"
+description: "Principio elettromagnetico del relè, isolamento galvanico, contatti SPDT (COM, NC, NO), protezione con diodo di flyback e piedinatura del relè HK4100F."
+---
+
+import ReleFlybackSim from '/src/components/lim/ReleFlybackSim.astro';
+
+### Introduzione
+
+Un pin di Arduino o di un microcontrollore fornisce al massimo `5 V` e poche decine di milliampere: abbastanza per accendere un piccolo LED, ma del tutto insufficiente (e pericolosissimo!) per comandare direttamente una lampada domestica a `230 V` o un motore ad alta potenza. Come fa allora un piccolo circuito elettronico a controllare in sicurezza carichi potenti?
+
+La risposta è il **relè elettromeccanico**: un vero e proprio "interruttore controllato elettricamente" che garantisce **isolamento galvanico** tra circuito di comando e circuito di carico. In questa lezione analizzeremo l'anatomia del relè, il significato dei suoi contatti (`COM`, `NC`, `NO`), il ruolo vitale del **diodo di flyback** allo spegnimento e la piedinatura del modello didattico **HK4100F**.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Cos'è un Relè? Il Principio di Funzionamento
+
+Un **relè elettromeccanico** sfrutta un principio fisico elementare ma estremamente potente: l'**elettromagnetismo**. Il cuore del relè è costituito da una **bobina** (un avvolgimento di filo di rame attorno a un nucleo ferromagnetico). Quando una corrente elettrica fluisce attraverso questa bobina, essa si comporta a tutti gli effetti come un elettromagnete, generando un campo magnetico.
+
+Questo campo magnetico produce una forza di attrazione che agisce su una parte meccanica mobile chiamata **ancora** (o armatura). Il movimento dell'ancora sposta una serie di contatti elettrici, che aprono o chiudono il circuito di carico. Quando la corrente nella bobina viene interrotta, il campo magnetico scompare e una molla di richiamo riporta istantaneamente l'ancora e i contatti nella loro posizione di riposo.
+
+La vera forza di questo meccanismo risiede nel concetto di **isolamento galvanico**: la completa separazione fisica ed elettrica tra il circuito di controllo e quello di carico. Il segnale a bassa potenza che alimenta la bobina non possiede alcun collegamento elettrico diretto con la corrente che attraversa i contatti: il ponte tra i due circuiti è puramente magnetico e meccanico. Ciò permette di pilotare carichi ad alta tensione (come una lampada a `230 V`) utilizzando un segnale a `5 V` proveniente da Arduino, proteggendo il delicato circuito di controllo.
+
+#### 2. Anatomia di un Relè: Componenti e Terminologia
+
+Per comprendere a fondo il funzionamento del relè occorre conoscerne le parti e la terminologia standard:
+
+*   **Bobina (Pin 5–8):** è la sezione di controllo. Ai suoi terminali (spesso indicati come `A1` e `A2`) viene applicata la tensione di comando per creare il campo magnetico.
+*   **Contatti Elettrici:** rappresentano la sezione di potenza, dedicata al circuito di carico. In un relè deviatore sono tre e si distinguono per il loro stato a riposo (bobina spenta):
+    *   **COM (Comune — Pin 1–12):** terminale centrale sempre connesso al circuito di carico, che si collega alternativamente a uno degli altri due contatti.
+    *   **NO (Normalmente Aperto — Pin 7):** in condizioni di riposo è scollegato da `COM`; si chiude, lasciando passare corrente, solo quando la bobina viene eccitata.
+    *   **NC (Normalmente Chiuso — Pin 6):** in condizioni di riposo è collegato a `COM`; si apre, interrompendo la corrente, quando la bobina viene eccitata.
+
+![Schema interno contatti relè](/info_reti_seconda/immagini/schema_rele.png)
+*Figura 1: Schema interno dei contatti e della bobina di un relè.*
+
+![Foto relè HK4100F](/info_reti_seconda/immagini/foto_rele.png)
+*Figura 2: Aspetto fisico del relè HK4100F.*
+
+La terminologia tecnica delle configurazioni di contatto si basa su **Polo (*Pole*)**, che indica il numero di circuiti indipendenti controllabili, e **Tiro (*Throw*)**, che indica il numero di vie d'uscita commutabili. Il relè **HK4100F** presenta una configurazione **SPDT** (*Single Pole, Double Throw*, nota anche come *1 Form C*): un singolo contatto comune (`COM`) commutabile tra due uscite (`NC` e `NO`).
+
+#### 3. Richiamo sul Diodo e Ruolo del Diodo di Flyback
+
+Come visto nella lezione `1.6`, il **diodo** agisce come una valvola a senso unico: conduce corrente in **polarizzazione diretta** (tensione positiva all'Anodo superiore a `~0,7 V` per il silicio) e si comporta come un interruttore aperto in **polarizzazione inversa**.
+
+![Polarizzazione del diodo](/info_reti_seconda/immagini/diodo_polarizzazione.png)
+*Figura 3: Comportamento del diodo in polarizzazione diretta e inversa.*
+
+##### Il Diodo di Flyback: Protezione Essenziale per la Bobina
+
+La bobina di un relè è a tutti gli effetti un **induttore** e, quando è attraversata da corrente, immagazzina energia nel proprio campo magnetico. Nel momento in cui interrompiamo bruscamente l'alimentazione della bobina (aprendo un pulsante o spegnendo un transistor), il rapido collasso del campo magnetico genera un violentissimo picco di extratensione di polarità opposta, noto come **tensione di flyback** (facilmente decine di Volt negativi!). Senza protezione, questo picco può distruggere istantaneamente transistor e pin del microcontrollore.
+
+Per proteggere il circuito si collega sempre un **diodo di flyback** (o di ricircolo) **in parallelo alla bobina ma con polarità inversa** (Catodo verso il `+`, Anodo verso il `−`/transistor):
+
+*   **Durante il normale funzionamento (bobina eccitata):** il diodo è polarizzato **inversamente**, quindi non conduce e non interferisce minimamente.
+*   **Allo spegnimento della bobina:** la tensione di flyback ha polarità opposta all'alimentazione e polarizza **direttamente** il diodo, offrendo un percorso chiuso a bassa resistenza in cui la corrente indotta ricircola dissipando l'energia magnetica in totale sicurezza (limitando la sovratensione a circa `−0,7 V`).
+
+<ReleFlybackSim />
+
+#### 4. Il Relè HK4100F: Analisi del Componente e Datasheet
+
+Il relè **HK4100F** è un modello compatto molto diffuso in ambito didattico: la sua bobina opera a **`5 V DC`** ed è in grado di commutare carichi fino a **`3 A`** (`250 V AC` oppure `30 V DC`).
+
+Un dettaglio importante per chi lo utilizza su breadboard riguarda la piedinatura: sebbene un relè SPDT richieda concettualmente solo 5 terminali, l'HK4100F possiede **6 pin**. Consultando il datasheet ufficiale si scopre che il pin **`COM` è sdoppiato** (Pin 1 e Pin 12) sia per agevolare connessioni multiple sia per garantire una migliore stabilità meccanica del componente.
+
+| Funzione Logica | Descrizione | Piedinatura (vista dal basso) |
+| :--- | :--- | :--- |
+| **Bobina (COIL)** | Terminali per l'alimentazione della bobina (`5 V DC`) | Pin 5 e 8 |
+| **Comune (COM)** | Terminale comune del circuito di carico | Pin 1 e 12 |
+| **Normalmente Aperto (NO)** | Terminale di carico che si chiude attivando il relè | Pin 7 |
+| **Normalmente Chiuso (NC)** | Terminale di carico che risulta chiuso a riposo | Pin 6 |
+| **Pin Addizionale** | Pin sdoppiato di `COM` per stabilità meccanica o connessione aggiuntiva | Pin 12 o 1 |
+
+:::tip[Idea chiave]
+Il relè separa il **comando** (bassa tensione, es. `5 V`) dalla **potenza** (alta tensione, es. `230 V`) grazie all'isolamento galvanico. Ogni volta che piloti una bobina con elettronica digitale, il **diodo di flyback in antiparallelo** è obbligatorio per proteggere transistor e microcontrollore allo spegnimento!
+:::
+
+:::caution[Errore tipico in verifica]
+Attenzione al verso del **diodo di flyback**! Deve essere montato **in parallelo inverso (antiparallelo)** rispetto all'alimentazione della bobina (fascetta del Catodo sul `+`). Se lo monti al contrario (in polarizzazione diretta rispetto ai `5 V`), quando accendi il relè il diodo crea un cortocircuito diretto sull'alimentazione e la bobina non si eccita!
+:::
+
+:::tip[Collegamento con il Laboratorio]
+Sperimenta la simulazione e il cablaggio reale del relè HK4100F nell'attività pratica: [Lab 1.4 — Il Relè su Breadboard con Flyback](/info_reti_seconda/lezioni/01-elettricita-e-circuiti/lab/04-rele-breadboard/).
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> In un relè SPDT non alimentato (bobina spenta), quali due contatti sono elettricamente collegati tra loro?</summary>
+  <p>A riposo sono collegati <strong>COM (Comune)</strong> e <strong>NC (Normalmente Chiuso)</strong>. Il contatto <strong>NO (Normalmente Aperto)</strong> resta isolato finché la bobina non viene eccitata.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Il diodo di flyback conduce corrente durante tutto il tempo in cui la bobina del relè è eccitata.</summary>
+  <p><strong>Falso.</strong> Mentre la bobina è alimentata, il diodo di flyback è in <strong>polarizzazione inversa</strong> e resta bloccato. Entra in conduzione solo per un breve istante al momento dello <strong>spegnimento</strong> per scaricare il picco induttivo.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Uno studente collega una lampada tra <code>COM</code> e <code>NC</code> con l'obiettivo di tenerla spenta a riposo e accenderla solo quando preme il pulsante del relè. Cosa succede in realtà?</summary>
+  <p>Succede esattamente l'opposto! Collegata su <code>NC</code> (Normalmente Chiuso), la lampada resta <strong>accesa a riposo</strong> e si spegne quando si eccita il relè. Per accenderla solo a relè attivo occorre collegarla tra <strong>COM e NO</strong>.</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **Funzione del Relè:** Interruttore elettromeccanico che sfrutta una bobina a bassa potenza per commutare carichi ad alta tensione o corrente.
+*   **Isolamento Galvanico:** Separazione elettrica totale tra stadio di comando e stadio di carico; il trasferimento del comando avviene tramite campo magnetico e movimento meccanico dell'ancora.
+*   **Contatti SPDT:** Un terminale **COM** commuta tra **NC** (chiuso a riposo) e **NO** (chiuso a bobina eccitata).
+*   **Diodo di Flyback:** Collegato in parallelo inverso alla bobina, scarica in sicurezza il picco di extratensione inversa generato dal collasso del campo magnetico allo spegnimento.
+*   **Lettura del Datasheet (HK4100F):** Essenziale per riconoscere la piedinatura reale, incluso il doppio pin `COM` (1 e 12) pensato per stabilità meccanica su breadboard.
+
+---
+
+### Glossario
+
+*   **Isolamento galvanico:** Principio progettuale secondo cui due circuiti interagiscono senza alcun percorso conduttivo diretto tra loro, garantendo sicurezza tra bassa e alta tensione.
+*   **Polarizzazione diretta:** Condizione in cui l'Anodo del diodo è a potenziale positivo rispetto al Catodo (almeno `~0,7 V` per il silicio), consentendo la conduzione di corrente.
+*   **Relè elettromeccanico:** Dispositivo dotato di bobina elettromagnetica e contatti meccanici mobili per aprire o chiudere un circuito di potenza mediante un segnale di comando.
+*   **SPDT (Single Pole, Double Throw):** Configurazione di commutazione dotata di un singolo ingresso comune (`COM`) deviabile su due possibili uscite (`NC` e `NO`).
+*   **Tensione di flyback:** Picco di extratensione inversa generato dal rapido collasso del campo magnetico in un induttore (come la bobina di un relè) all'interruzione brusca della corrente.

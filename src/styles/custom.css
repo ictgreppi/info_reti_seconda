@@ -174,16 +174,25 @@ main {
 
 /* Tabelle da manuale: intestazione tinta, righe alternate e numeri allineati */
 .sl-markdown-content table {
-  display: block;
+  display: table;
   width: 100%;
   max-width: 100%;
-  overflow-x: auto;
   border-collapse: separate;
   border-spacing: 0;
   border: 1px solid var(--paper-border);
   border-radius: 10px;
   background-color: var(--paper-card);
   font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+
+@media (max-width: 48rem) {
+  .sl-markdown-content table {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+  }
 }
 
 .sl-markdown-content thead th {

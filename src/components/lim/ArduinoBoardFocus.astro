@@ -1,0 +1,428 @@
+---
+interface Props {
+  mode: 'output-pwm' | 'digital-input' | 'analog-serial';
+}
+
+const { mode } = Astro.props;
+const id = 'lim-board-focus-' + Math.random().toString(36).slice(2, 8);
+
+const meta = {
+  'output-pwm': {
+    badge: 'Mappa Pin · Lezione 2.4',
+    title: 'Pin di Arduino UNO usati per Uscite Digitali e PWM',
+    sub: 'Osserva quali pin della scheda possono pilotare LED, Barra LED, Buzzer Attivo e i 3 canali PWM del LED RGB.',
+    filters: [
+      { key: 'all', label: 'Tutti i pin 2.4' },
+      { key: 'digital', label: 'Digitali OUTPUT (D2–D13)' },
+      { key: 'pwm', label: 'Solo PWM (~3,~5,~6,~9,~10,~11)' },
+      { key: 'rgb', label: 'Esempio LED RGB (~9,~10,~11 + GND)' },
+    ],
+  },
+  'digital-input': {
+    badge: 'Mappa Pin · Lezione 2.5',
+    title: 'Pin di Arduino UNO usati per Ingressi Digitali',
+    sub: 'Confronta i pin necessari per leggere pulsanti, switch a slitta e sensori di vibrazione con Pull-Down/Pull-Up o INPUT_PULLUP.',
+    filters: [
+      { key: 'all', label: 'Tutti i pin 2.5' },
+      { key: 'ext', label: 'Pull-Down / Pull-Up (5V + GND + D2)' },
+      { key: 'pullup', label: 'INPUT_PULLUP (solo GND + D2)' },
+      { key: 'avoid', label: 'Attenzione: D0 / D1 (RX-TX)' },
+    ],
+  },
+  'analog-serial': {
+    badge: 'Mappa Pin · Lezione 2.6',
+    title: 'Pin di Arduino UNO usati per Ingressi Analogici e Seriale',
+    sub: 'Individua i 6 pin ADC (A0–A5), l\'alimentazione del partitore (5V e GND) e il canale USB / Seriale (TX–RX).',
+    filters: [
+      { key: 'all', label: 'Tutti i pin 2.6' },
+      { key: 'analog', label: 'Ingressi Analogici (A0–A5)' },
+      { key: 'divider', label: 'Partitore (5V + GND + A0)' },
+      { key: 'serial', label: 'Monitor Seriale (USB + TX/RX)' },
+    ],
+  },
+}[mode];
+
+const digitalPins = [
+  { id: 'D13', label: '13', x: 256, pwm: false },
+  { id: 'D12', label: '12', x: 283, pwm: false },
+  { id: 'D11', label: '~11', x: 310, pwm: true },
+  { id: 'D10', label: '~10', x: 337, pwm: true },
+  { id: 'D9', label: '~9', x: 364, pwm: true },
+  { id: 'D8', label: '8', x: 391, pwm: false },
+  { id: 'D7', label: '7', x: 432, pwm: false },
+  { id: 'D6', label: '~6', x: 459, pwm: true },
+  { id: 'D5', label: '~5', x: 486, pwm: true },
+  { id: 'D4', label: '4', x: 513, pwm: false },
+  { id: 'D3', label: '~3', x: 540, pwm: true },
+  { id: 'D2', label: '2', x: 567, pwm: false },
+  { id: 'D1', label: '1', x: 594, pwm: false },
+  { id: 'D0', label: '0', x: 621, pwm: false },
+];
+
+const powerPins = [
+  { id: 'P33', label: '3.3V', x: 244 },
+  { id: 'P5V', label: '5V', x: 280 },
+  { id: 'PGND1', label: 'GND', x: 316 },
+  { id: 'PGND2', label: 'GND', x: 352 },
+  { id: 'PVIN', label: 'Vin', x: 388 },
+];
+
+const analogPins = [
+  { id: 'A0', label: 'A0', x: 452 },
+  { id: 'A1', label: 'A1', x: 480 },
+  { id: 'A2', label: 'A2', x: 508 },
+  { id: 'A3', label: 'A3', x: 536 },
+  { id: 'A4', label: 'A4', x: 564 },
+  { id: 'A5', label: 'A5', x: 592 },
+];
+---
+
+<div class="widget-lim not-content no-print" id={id} data-mode={mode}>
+  <div class="abf-header">
+    <div>
+      <span class="abf-badge">{meta.badge}</span>
+      <h4 class="abf-title">{meta.title}</h4>
+    </div>
+    <p class="abf-sub">{meta.sub}</p>
+  </div>
+
+  <div class="abf-filters" role="tablist" aria-label="Evidenziazione pin sulla scheda Arduino UNO">
+    {meta.filters.map((f, idx) => (
+      <button
+        type="button"
+        class={idx === 0 ? 'abf-btn is-active' : 'abf-btn'}
+        data-filter={f.key}
+      >
+        {f.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="abf-stage">
+    <svg viewBox="0 0 676 382" class="abf-svg" role="img" aria-label={`Scheda Arduino UNO con evidenziazione pin per ${meta.title}`}>
+      <!-- PCB Arduino UNO -->
+      <path d="M 66 24 L 626 24 L 654 52 L 654 334 L 626 360 L 66 360 Z" fill="#0c4f5c" stroke="#167c8f" stroke-width="2.5" />
+
+      <!-- Porta USB -->
+      <g data-pin="USB">
+        <rect x="20" y="64" width="76" height="68" rx="6" fill="#94a3b8" stroke="#475569" stroke-width="2" />
+        <text x="58" y="96" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="#0f172a">USB</text>
+        <text x="58" y="112" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#1e293b">PC / 5V</text>
+        <rect data-halo="USB" x="15" y="59" width="86" height="78" rx="9" fill="none" stroke="#38bdf8" stroke-width="3.2" opacity="0" />
+      </g>
+
+      <!-- Jack DC -->
+      <rect x="24" y="256" width="72" height="58" rx="6" fill="#1e293b" stroke="#475569" stroke-width="2" />
+      <text x="60" y="282" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#cbd5e1">JACK DC</text>
+      <text x="60" y="298" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#94a3b8">7–12 V</text>
+
+      <!-- Pulsante Reset -->
+      <rect x="112" y="42" width="38" height="28" rx="5" fill="#334155" stroke="#94a3b8" stroke-width="1.4" />
+      <circle cx="131" cy="56" r="7.5" fill="#ef4444" />
+      <text x="131" y="84" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#cbd5e1">RESET</text>
+
+      <!-- Header GND top + Pin Digitali 13..0 -->
+      <rect x="192" y="34" width="446" height="44" rx="5" fill="#0f172a" stroke="#334155" stroke-width="1.4" />
+      <text x="438" y="96" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#e2e8f0">
+        DIGITAL (PWM ~)
+      </text>
+
+      <!-- GND superiore -->
+      <g data-pin="DGND">
+        <rect x="204" y="42" width="22" height="16" rx="3" fill="#1e293b" stroke="#64748b" stroke-width="1.2" />
+        <text x="215" y="72" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#cbd5e1">GND</text>
+        <rect data-halo="DGND" x="199" y="37" width="32" height="41" rx="5" fill="none" stroke="#38bdf8" stroke-width="2.6" opacity="0" />
+      </g>
+
+      {digitalPins.map((p) => (
+        <g data-pin={p.id}>
+          <rect x={p.x - 9} y="42" width="18" height="16" rx="3" fill="#1e293b" stroke="#64748b" stroke-width="1.2" />
+          <text x={p.x} y="72" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill={p.pwm ? '#fde68a' : '#f8fafc'}>
+            {p.label}
+          </text>
+          <rect data-halo={p.id} x={p.x - 12} y="37" width="24" height="41" rx="5" fill="none" stroke="#00e676" stroke-width="2.6" opacity="0" />
+        </g>
+      ))}
+
+      <!-- Etichette TX / RX vicino a D1 / D0 -->
+      <text x="594" y="108" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#94a3b8">TX</text>
+      <text x="621" y="108" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#94a3b8">RX</text>
+
+      <!-- Logo Arduino UNO centrale + LED TX/RX/L -->
+      <g data-pin="TXRX_LED">
+        <rect x="206" y="124" width="68" height="58" rx="7" fill="rgba(15,23,42,0.42)" stroke="#334155" stroke-width="1.2" />
+        <circle cx="222" cy="140" r="4.5" fill="#fbbf24" />
+        <text x="234" y="144" font-family="monospace" font-size="9.5" font-weight="700" fill="#f8fafc">L (13)</text>
+        <circle cx="222" cy="156" r="4.5" fill="#38bdf8" />
+        <text x="234" y="160" font-family="monospace" font-size="9.5" font-weight="700" fill="#f8fafc">TX</text>
+        <circle cx="222" cy="172" r="4.5" fill="#38bdf8" />
+        <text x="234" y="176" font-family="monospace" font-size="9.5" font-weight="700" fill="#f8fafc">RX</text>
+        <rect data-halo="TXRX_LED" x="202" y="120" width="76" height="66" rx="9" fill="none" stroke="#38bdf8" stroke-width="2.6" opacity="0" />
+      </g>
+
+      <text x="394" y="152" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" font-weight="900" fill="#ffffff" letter-spacing="1.5">ARDUINO UNO</text>
+      <text x="394" y="174" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#a7f3d0">ATmega328P · 5 V · 16 MHz</text>
+
+      <!-- Chip ATmega328P -->
+      <rect x="268" y="198" width="256" height="54" rx="6" fill="#0f172a" stroke="#334155" stroke-width="2" />
+      <text x="396" y="230" text-anchor="middle" font-family="monospace" font-size="13" font-weight="800" fill="#cbd5e1">ATmega328P-PU</text>
+
+      <!-- Header POWER (in basso a sinistra) -->
+      <text x="316" y="286" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#fca5a5">POWER</text>
+      <rect x="220" y="294" width="192" height="46" rx="5" fill="#0f172a" stroke="#334155" stroke-width="1.4" />
+      {powerPins.map((p) => (
+        <g data-pin={p.id}>
+          <rect x={p.x - 11} y="316" width="22" height="16" rx="3" fill="#1e293b" stroke="#64748b" stroke-width="1.2" />
+          <text x={p.x} y="310" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#f8fafc">
+            {p.label}
+          </text>
+          <rect data-halo={p.id} x={p.x - 15} y="297" width="30" height="40" rx="5" fill="none" stroke="#ef4444" stroke-width="2.6" opacity="0" />
+        </g>
+      ))}
+
+      <!-- Header ANALOG IN (in basso a destra) -->
+      <text x="522" y="286" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#86efac">ANALOG IN</text>
+      <rect x="432" y="294" width="180" height="46" rx="5" fill="#0f172a" stroke="#334155" stroke-width="1.4" />
+      {analogPins.map((p) => (
+        <g data-pin={p.id}>
+          <rect x={p.x - 9} y="316" width="18" height="16" rx="3" fill="#1e293b" stroke="#64748b" stroke-width="1.2" />
+          <text x={p.x} y="310" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#bbf7d0">
+            {p.label}
+          </text>
+          <rect data-halo={p.id} x={p.x - 13} y="297" width="26" height="40" rx="5" fill="none" stroke="#00e676" stroke-width="2.6" opacity="0" />
+        </g>
+      ))}
+    </svg>
+  </div>
+
+  <div class="abf-legend" data-el="legend"></div>
+</div>
+
+<style>
+  .abf-header {
+    margin-bottom: 0.8rem;
+  }
+  .abf-badge {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.18rem 0.58rem;
+    border-radius: 999px;
+    background: var(--diag-accent-soft);
+    color: var(--sl-color-accent);
+    border: 1px solid var(--diag-border);
+    margin-bottom: 0.3rem;
+  }
+  .abf-title {
+    margin: 0;
+    font-size: 1.08rem;
+    color: var(--sl-color-accent-high);
+  }
+  .abf-sub {
+    margin: 0.25rem 0 0;
+    font-size: 0.88rem;
+    color: var(--diag-muted, var(--sl-color-gray-2));
+  }
+  .abf-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.85rem;
+  }
+  .abf-btn {
+    min-height: 40px;
+    padding: 0.42rem 0.82rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    color: var(--sl-color-text);
+    font-size: 0.83rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .abf-btn:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent);
+  }
+  .abf-btn.is-active {
+    background: var(--sl-color-accent);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-bg);
+  }
+  .abf-stage {
+    border-radius: 12px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    padding: 0.65rem;
+    overflow-x: auto;
+  }
+  .abf-svg {
+    display: block;
+    width: 100%;
+    min-width: 520px;
+    height: auto;
+  }
+  .abf-legend {
+    margin-top: 0.8rem;
+    padding: 0.78rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--sl-color-text);
+  }
+</style>
+
+<script is:inline define:vars={{ id, mode }}>
+  (() => {
+    const root = document.getElementById(id);
+    if (!root) return;
+
+    const btns = Array.from(root.querySelectorAll('.abf-btn'));
+    const pinGroups = Array.from(root.querySelectorAll('[data-pin]'));
+    const legendEl = root.querySelector('[data-el="legend"]');
+
+    const D_SAFE = ['D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9', 'D10', 'D11', 'D12', 'D13'];
+    const D_PWM = ['D3', 'D5', 'D6', 'D9', 'D10', 'D11'];
+    const A_ALL = ['A0', 'A1', 'A2', 'A3', 'A4', 'A5'];
+    const GNDS = ['DGND', 'PGND1', 'PGND2'];
+
+    const presets = {
+      'output-pwm': {
+        all: {
+          highlights: [
+            ...D_SAFE.map((p) => ({ id: p, color: D_PWM.includes(p) ? '#fbbf24' : '#00e676' })),
+            ...GNDS.map((p) => ({ id: p, color: '#38bdf8' })),
+          ],
+          text: '<strong>Verde (D2–D13):</strong> pin usabili come uscite digitali <code>OUTPUT</code> (LED, Barra LED, Buzzer Attivo). &nbsp;|&nbsp; <strong>Ambra (~3, ~5, ~6, ~9, ~10, ~11):</strong> gli unici 6 pin che supportano anche il <strong>PWM</strong> (<code>analogWrite</code>). &nbsp;|&nbsp; <strong>Azzurro (GND):</strong> ritorno comune verso massa.',
+        },
+        digital: {
+          highlights: [
+            ...D_SAFE.map((p) => ({ id: p, color: '#00e676' })),
+            ...GNDS.map((p) => ({ id: p, color: '#38bdf8' })),
+          ],
+          text: '<strong>Uscite digitali pure (D2–D13):</strong> erogano <code>5 V</code> (<code>HIGH</code>) o <code>0 V</code> (<code>LOW</code>) per LED singoli, Barra LED (10 pin con resistori da 220 Ω) e Buzzer Attivo. Lasciamo liberi <code>D0/D1</code> perché usati dalla USB.',
+        },
+        pwm: {
+          highlights: [
+            ...D_PWM.map((p) => ({ id: p, color: '#fbbf24' })),
+            ...GNDS.map((p) => ({ id: p, color: '#38bdf8' })),
+          ],
+          text: '<strong>Solo i 6 pin PWM (~3, ~5, ~6, ~9, ~10, ~11):</strong> contrassegnati dalla tilde <code>~</code> sulla scheda, generano l\'onda quadra <code>analogWrite(pin, 0..255)</code> per variare la luminosità di un LED o miscelare i colori.',
+        },
+        rgb: {
+          highlights: [
+            { id: 'D9', color: '#ef4444' },
+            { id: 'D10', color: '#22c55e' },
+            { id: 'D11', color: '#3b82f6' },
+            ...GNDS.map((p) => ({ id: p, color: '#38bdf8' })),
+          ],
+          text: '<strong>Cablaggio tipico LED RGB (Catodo Comune):</strong> <code>~9</code> → Resistore 220 Ω → Rosso, <code>~10</code> → Resistore 220 Ω → Verde, <code>~11</code> → Resistore 220 Ω → Blu, e piedino più lungo collegato a <code>GND</code>.',
+        },
+      },
+      'digital-input': {
+        all: {
+          highlights: [
+            ...D_SAFE.map((p) => ({ id: p, color: p === 'D2' ? '#fbbf24' : '#00e676' })),
+            { id: 'P5V', color: '#ef4444' },
+            ...GNDS.map((p) => ({ id: p, color: '#38bdf8' })),
+          ],
+          text: '<strong>Verde / Ambra (D2–D13):</strong> pin configurabili come ingressi digitali <code>INPUT</code> o <code>INPUT_PULLUP</code> (qui <code>D2</code> è evidenziato come esempio). &nbsp;|&nbsp; <strong>Rosso (5V) e Azzurro (GND):</strong> livelli di riferimento usati con i resistori esterni Pull-Down / Pull-Up.',
+        },
+        ext: {
+          highlights: [
+            { id: 'D2', color: '#fbbf24' },
+            { id: 'P5V', color: '#ef4444' },
+            { id: 'PGND1', color: '#38bdf8' },
+          ],
+          text: '<strong>Con Pull-Down o Pull-Up esterni (10 kΩ):</strong> servono 3 collegamenti verso Arduino — <code>5V</code>, <code>GND</code> e il pin di lettura (es. <code>D2</code>) con <code>pinMode(2, INPUT)</code>.',
+        },
+        pullup: {
+          highlights: [
+            { id: 'D2', color: '#00e676' },
+            { id: 'PGND1', color: '#38bdf8' },
+          ],
+          text: '<strong>Con <code>INPUT_PULLUP</code> interna (20 kΩ):</strong> basta collegare il pulsante/switch tra <strong><code>D2</code> e <code>GND</code></strong>! Non serve portare i <code>5V</code> né aggiungere un resistore sulla breadboard (ricorda la logica invertita: premuto = <code>LOW</code>).',
+        },
+        avoid: {
+          highlights: [
+            { id: 'D0', color: '#ef4444' },
+            { id: 'D1', color: '#ef4444' },
+            { id: 'USB', color: '#38bdf8' },
+          ],
+          text: '<strong>Perché evitare D0 (RX) e D1 (TX):</strong> sono collegati direttamente alla porta USB per il caricamento degli sketch e il Monitor Seriale. Collegarci un pulsante può bloccare l\'upload o falsare le letture!',
+        },
+      },
+      'analog-serial': {
+        all: {
+          highlights: [
+            ...A_ALL.map((p) => ({ id: p, color: p === 'A0' ? '#fbbf24' : '#00e676' })),
+            { id: 'P5V', color: '#ef4444' },
+            { id: 'PGND1', color: '#38bdf8' },
+            { id: 'USB', color: '#38bdf8' },
+            { id: 'TXRX_LED', color: '#38bdf8' },
+          ],
+          text: '<strong>Verde / Ambra (A0–A5):</strong> i 6 ingressi analogici collegati all\'ADC a 10 bit (<code>0–1023</code>). &nbsp;|&nbsp; <strong>Rosso (5V) + Azzurro (GND):</strong> alimentano il partitore di tensione (Potenziometro, LDR, Termistore). &nbsp;|&nbsp; <strong>USB + TX/RX:</strong> canale del Monitor Seriale.',
+        },
+        analog: {
+          highlights: A_ALL.map((p) => ({ id: p, color: p === 'A0' ? '#fbbf24' : '#00e676' })),
+          text: '<strong>Fila ANALOG IN (A0–A5):</strong> sono gli unici pin di Arduino UNO collegati al convertitore ADC interno a 10 bit (<code>analogRead(A0)</code>). Misurano tensioni continue tra <code>0 V</code> e <code>5 V</code>.',
+        },
+        divider: {
+          highlights: [
+            { id: 'A0', color: '#fbbf24' },
+            { id: 'P5V', color: '#ef4444' },
+            { id: 'PGND1', color: '#38bdf8' },
+          ],
+          text: '<strong>Cablaggio del Partitore di Tensione:</strong> <code>5V</code> in alto al sensore/potenziometro, <code>GND</code> in basso, e il nodo intermedio portato su <strong><code>A0</code></strong> per leggere <code>V_out</code>.',
+        },
+        serial: {
+          highlights: [
+            { id: 'USB', color: '#38bdf8' },
+            { id: 'TXRX_LED', color: '#38bdf8' },
+            { id: 'D0', color: '#fbbf24' },
+            { id: 'D1', color: '#fbbf24' },
+          ],
+          text: '<strong>Monitor Seriale (9600 baud):</strong> i dati viaggiano via <strong>USB</strong> sfruttando internamente i pin <code>D0 (RX)</code> e <code>D1 (TX)</code>; quando Arduino stampa sul PC vedi lampeggiare il LED <code>TX</code> sulla scheda!',
+        },
+      },
+    };
+
+    function applyFilter(key) {
+      const cfg = presets[mode]?.[key];
+      if (!cfg) return;
+
+      const map = new Map(cfg.highlights.map((h) => [h.id, h.color]));
+      pinGroups.forEach((g) => {
+        const pid = g.getAttribute('data-pin');
+        const halo = g.querySelector(`[data-halo="${pid}"]`);
+        if (map.has(pid)) {
+          g.style.opacity = '1';
+          if (halo) {
+            halo.setAttribute('stroke', map.get(pid));
+            halo.setAttribute('opacity', '1');
+          }
+        } else {
+          g.style.opacity = '0.28';
+          if (halo) halo.setAttribute('opacity', '0');
+        }
+      });
+
+      if (legendEl) legendEl.innerHTML = cfg.text;
+    }
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        btns.forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        applyFilter(btn.dataset.filter);
+      });
+    });
+
+    applyFilter('all');
+  })();
+</script>

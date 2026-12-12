@@ -1,0 +1,198 @@
+---
+title: "2.3 Alimentazione su Breadboard, Arduino IDE 2 e Primo Test Blink"
+description: "Richiamo sulla breadboard, modulo di alimentazione da breadboard (3,3 V / 5 V) e massa comune, configurazione di Arduino IDE 2.x, Tinkercad e primo test Blink."
+---
+
+import BlinkBreadboardSim from '/src/components/lim/BlinkBreadboardSim.astro';
+
+### Introduzione
+
+Ora che conosciamo l'anatomia di **Arduino UNO** e le regole di sicurezza elettrica, ci manca il ponte operativo per trasformare una scheda ferma sul banco in un vero circuito funzionante. Come si collegano rapidamente resistori, LED e sensori senza usare il saldatore? Come si alimenta in modo ordinato una breadboard piena di componenti? E quali passaggi servono su **Arduino IDE 2.x** per scrivere, verificare e caricare il primo test sulla scheda?
+
+In questa lezione vediamo come alimentare in modo ordinato una breadboard insieme ad **Arduino UNO** tramite il **modulo di alimentazione da breadboard**, come orientarsi in **Arduino IDE 2** (affiancato a **Tinkercad Circuits**) e come eseguire il nostro primissimo test hardware: il celebre **Blink**.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Richiamo Rapido sulla Breadboard e il Modulo di Alimentazione (`3,3 V` / `5 V`)
+
+Abbiamo già studiato l'architettura interna della breadboard a 800 punti (rail orizzontali `+`/`−`, colonne verticali `a–e` / `f–j`, solco centrale isolante e cavi jumper `M–M`, `F–M`, `F–F`) nella lezione [1.4 La Breadboard e i Collegamenti Senza Saldature](/info_reti_seconda/lezioni/01-elettricita-e-circuiti/04-breadboard/). Se hai dubbi su quali fori siano uniti tra loro, ripassa rapidamente la breadboard interattiva di quella pagina!
+
+Quando un progetto Arduino cresce e ospita più LED, buzzer o sensori contemporaneamente, conviene spesso usare il **modulo di alimentazione da breadboard** presente nel nostro kit di laboratorio.
+
+Questo modulo compatto si incastra direttamente all'estremità della breadboard, inserendo i propri pin nei rail `+` e `−` superiori e inferiori (facendo sempre combaciare il simbolo `+` del modulo con la linea rossa della breadboard!). Le sue caratteristiche principali sono:
+
+* **Ingresso di alimentazione:** un connettore Jack DC (dove collegare la batteria da `9 V` con adattatore o un alimentatore da `7–12 V`) e spesso una porta USB ausiliaria;
+* **Pulsante `ON/OFF` e LED verde:** consentono di togliere e ridare corrente all'intera breadboard con un solo clic mentre modifichi i fili;
+* **Selettori a ponticello (jumper gialli) indipendenti:** uno per il rail superiore e uno per il rail inferiore; spostando il ponticello scegli se ogni lato deve erogare **`5 V`**, **`3,3 V`** oppure restare su **`OFF`** (spento).
+
+**Regola fondamentale della massa comune:** Se alimenti alcuni componenti con il modulo da breadboard e li comandi tramite i pin di Arduino UNO (alimentato da USB), devi sempre collegare insieme il **`GND` di Arduino** e la linea **`−` (`GND`) della breadboard** con un filo nero/blu. Senza un riferimento `0 V` condiviso, i segnali digitali non hanno un percorso di ritorno e il circuito non funziona!
+
+<figure class="schema-svg">
+  <svg viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schema del modulo di alimentazione da breadboard con selettori 3.3V, OFF e 5V collegato ai rail laterali della breadboard">
+    <rect x="18" y="68" width="150" height="142" rx="10" fill="var(--diag-surface)" stroke="var(--diag-amber)" stroke-width="1.8" />
+    <text x="93" y="96" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="800" fill="var(--diag-amber)">Sorgente Esterna</text>
+    <text x="93" y="122" text-anchor="middle" font-family="monospace" font-size="11" fill="var(--diag-text)">Batteria 9 V</text>
+    <text x="93" y="142" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="var(--diag-muted)">oppure alimentatore</text>
+    <text x="93" y="164" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="var(--diag-text)">Jack DC 7–12 V</text>
+    <text x="93" y="188" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--diag-muted)">(spina 5,5 × 2,1 mm)</text>
+    <line x1="168" y1="139" x2="202" y2="139" stroke="var(--diag-amber)" stroke-width="2.2" />
+    <polygon points="198,133 198,145 208,139" fill="var(--diag-amber)" />
+    <rect x="208" y="24" width="252" height="232" rx="12" fill="var(--diag-surface-2)" stroke="var(--diag-accent)" stroke-width="2" />
+    <text x="334" y="49" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="var(--diag-accent)">Modulo Alimentazione Breadboard</text>
+    <rect x="226" y="62" width="216" height="34" rx="7" fill="var(--diag-bg)" stroke="var(--diag-border)" stroke-width="1.4" />
+    <text x="334" y="83" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-text)">Tasto ON/OFF  ·  LED Verde OK</text>
+    <rect x="226" y="108" width="216" height="46" rx="7" fill="var(--diag-bg)" stroke="var(--diag-rose)" stroke-width="1.4" />
+    <text x="334" y="126" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="var(--diag-muted)">Ponticello Rail Superiore</text>
+    <text x="334" y="144" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="var(--diag-accent)">[ 5 V ]   |   OFF   |   3,3 V</text>
+    <rect x="226" y="164" width="216" height="46" rx="7" fill="var(--diag-bg)" stroke="var(--diag-amber)" stroke-width="1.4" />
+    <text x="334" y="182" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="var(--diag-muted)">Ponticello Rail Inferiore</text>
+    <text x="334" y="200" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="var(--diag-amber)">5 V   |   OFF   |   [ 3,3 V ]</text>
+    <text x="334" y="236" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="var(--diag-muted)">Allinea sempre + con rosso e − con blu!</text>
+    <line x1="460" y1="84" x2="498" y2="84" stroke="var(--diag-rose)" stroke-width="2.4" />
+    <polygon points="494,78 494,90 504,84" fill="var(--diag-rose)" />
+    <line x1="460" y1="196" x2="498" y2="196" stroke="var(--diag-amber)" stroke-width="2.4" />
+    <polygon points="494,190 494,202 504,196" fill="var(--diag-amber)" />
+    <rect x="504" y="24" width="238" height="232" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.8" />
+    <text x="623" y="49" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="var(--diag-text)">Breadboard 800 Punti</text>
+    <rect x="520" y="62" width="206" height="44" rx="7" fill="var(--diag-rose-soft)" stroke="var(--diag-rose)" stroke-width="1.3" />
+    <text x="623" y="80" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="var(--diag-rose)">Rail + Rosso (5 V orizzontale)</text>
+    <text x="623" y="97" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--diag-text)">Rail − Blu (GND 0 V)</text>
+    <rect x="520" y="118" width="206" height="46" rx="7" fill="var(--diag-bg)" stroke="var(--diag-border)" stroke-width="1.3" />
+    <text x="623" y="137" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-accent)">Colonne verticali a–e / f–j</text>
+    <text x="623" y="154" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="var(--diag-muted)">Separate dal canale centrale</text>
+    <rect x="520" y="176" width="206" height="44" rx="7" fill="var(--diag-amber-soft)" stroke="var(--diag-amber)" stroke-width="1.3" />
+    <text x="623" y="194" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="var(--diag-amber)">Rail + Rosso (3,3 V o 5 V)</text>
+    <text x="623" y="211" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--diag-text)">Rail − Blu (GND 0 V)</text>
+    <text x="623" y="242" text-anchor="middle" font-family="monospace" font-size="9.8" font-weight="700" fill="var(--diag-accent)">Unisci GND a GND di Arduino!</text>
+  </svg>
+  <figcaption>Figura 1: Collegamento del modulo di alimentazione da breadboard (3,3 V / OFF / 5 V) ai rail laterali della breadboard a 800 punti.</figcaption>
+</figure>
+
+#### 2. Arduino IDE 2.x e Tinkercad come Palestra Virtuale
+
+Per dialogare con Arduino UNO sul computer usiamo **Arduino IDE 2.x**, l'ambiente di sviluppo gratuito e moderno compatibile con Windows, macOS e Linux. Prima di scrivere una sola riga di codice, basta conoscere i cinque elementi essenziali della sua interfaccia:
+
+1. **Selettore Scheda e Porta Seriale:** menu a tendina in alto dove selezioni **`Arduino UNO`** e la porta di comunicazione assegnata dal sistema operativo (es. **`COM3`** su Windows, oppure `/dev/ttyACM0` / `/dev/ttyUSB0` su Linux).
+2. **Pulsante `✓` Verifica (*Verify*):** avvia il compilatore sul PC per controllare che il codice non contenga errori di sintassi e mostra quanta memoria Flash e SRAM occupa lo sketch. **Non invia nulla alla scheda.**
+3. **Pulsante `→` Carica (*Upload*):** compila lo sketch e, se non ci sono errori, lo trasferisce via USB nella memoria Flash di Arduino UNO (vedrai lampeggiare i LED `TX` e `RX` sulla scheda). Da quel momento lo sketch parte subito!
+4. **Gestore Librerie e importazione `.ZIP`:** accessibile dalla barra laterale sinistra, permette di installare con un clic le librerie ufficiali per sensori e display; per librerie scaricate manualmente si usa il menu `Sketch → #include libreria → Aggiungi libreria da file .ZIP`.
+5. **Console Output ed Errori (+ Monitor Seriale):** il pannello inferiore mostra l'esito della compilazione, gli eventuali errori di riga (in rosso) e lo spazio di memoria utilizzato; in alto a destra si apre invece il **Monitor Seriale** per leggere i messaggi inviati da Arduino.
+
+:::note[Driver seriali USB su Windows (`CH340`)]
+Le schede Arduino UNO originali sono riconosciute automaticamente da Windows. Alcune **schede compatibili UNO R3** utilizzano invece un chip di interfaccia USB-seriale molto diffuso chiamato **`CH340`** (o `CH340G`): se collegando la scheda al PC non compare alcuna porta `COM` in Arduino IDE 2, basta installare una sola volta il driver **CH340** per Windows (e riavviare l'IDE) affinché la porta seriale appaia regolarmente.
+:::
+
+<figure class="schema-svg">
+  <svg viewBox="0 0 760 326" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mappa dell'interfaccia di Arduino IDE 2 con pulsanti Verifica e Carica, selettore scheda e porta COM, barra laterale librerie, editor sketch e console output">
+    <rect x="18" y="18" width="724" height="290" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="2" />
+    <rect x="18" y="18" width="724" height="48" rx="12" fill="var(--diag-surface-2)" />
+    <line x1="18" y1="66" x2="742" y2="66" stroke="var(--diag-border)" stroke-width="1.5" />
+    <circle cx="46" cy="42" r="14" fill="var(--diag-bg)" stroke="var(--diag-accent)" stroke-width="1.8" />
+    <text x="46" y="47" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="800" fill="var(--diag-accent)">✓</text>
+    <text x="68" y="46" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="var(--diag-text)">Verifica</text>
+    <circle cx="144" cy="42" r="14" fill="var(--diag-accent)" />
+    <text x="144" y="47" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="900" fill="var(--diag-bg)">→</text>
+    <text x="166" y="46" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="var(--diag-accent)">Carica</text>
+    <rect x="234" y="27" width="276" height="30" rx="7" fill="var(--diag-bg)" stroke="var(--diag-border)" stroke-width="1.4" />
+    <text x="372" y="46" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="var(--diag-text)">Scheda: Arduino UNO · COM3 ▾</text>
+    <rect x="586" y="27" width="142" height="30" rx="7" fill="var(--diag-accent-soft)" stroke="var(--diag-accent)" stroke-width="1.4" />
+    <text x="657" y="46" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="var(--diag-accent)">Monitor Seriale</text>
+    <line x1="158" y1="66" x2="158" y2="308" stroke="var(--diag-border)" stroke-width="1.5" />
+    <rect x="28" y="78" width="120" height="40" rx="7" fill="var(--diag-bg)" stroke="var(--diag-border)" stroke-width="1.2" />
+    <text x="88" y="102" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="var(--diag-text)">Sketchbook</text>
+    <rect x="28" y="128" width="120" height="40" rx="7" fill="var(--diag-bg)" stroke="var(--diag-border)" stroke-width="1.2" />
+    <text x="88" y="152" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="var(--diag-text)">Gestore Schede</text>
+    <rect x="28" y="178" width="120" height="48" rx="7" fill="var(--diag-accent-soft)" stroke="var(--diag-accent)" stroke-width="1.4" />
+    <text x="88" y="199" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="var(--diag-accent)">Gestore Librerie</text>
+    <text x="88" y="216" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--diag-muted)">+ importa .ZIP</text>
+    <rect x="28" y="236" width="120" height="40" rx="7" fill="var(--diag-bg)" stroke="var(--diag-border)" stroke-width="1.2" />
+    <text x="88" y="260" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="var(--diag-text)">Ricerca / Debug</text>
+    <rect x="170" y="76" width="558" height="132" rx="8" fill="var(--diag-bg)" stroke="var(--diag-border)" stroke-width="1.4" />
+    <rect x="170" y="76" width="132" height="24" rx="6" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.2" />
+    <text x="236" y="92" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-accent)">Blink.ino</text>
+    <text x="186" y="122" font-family="monospace" font-size="11.5" fill="var(--diag-text)">void setup() &#123; pinMode(13, OUTPUT); &#125;</text>
+    <text x="186" y="144" font-family="monospace" font-size="11.5" fill="var(--diag-text)">void loop() &#123;</text>
+    <text x="186" y="166" font-family="monospace" font-size="11.5" fill="var(--diag-accent)">  digitalWrite(13, HIGH);  delay(1000);</text>
+    <text x="186" y="188" font-family="monospace" font-size="11.5" fill="var(--diag-muted)">  digitalWrite(13, LOW);   delay(1000); &#125;</text>
+    <rect x="170" y="218" width="558" height="78" rx="8" fill="var(--diag-surface-2)" stroke="var(--diag-accent)" stroke-width="1.4" />
+    <text x="186" y="238" font-family="monospace" font-size="10.5" font-weight="800" fill="var(--diag-accent)">CONSOLE OUTPUT / ERRORI</text>
+    <text x="186" y="260" font-family="monospace" font-size="10.5" fill="var(--diag-text)">Lo sketch usa 924 byte (2%) di Flash (max 32256 byte).</text>
+    <text x="186" y="280" font-family="monospace" font-size="10.5" fill="var(--diag-muted)">Variabili globali: 9 byte (0%) di SRAM · Caricamento completato!</text>
+  </svg>
+  <figcaption>Figura 2: Mappa dei comandi principali di Arduino IDE 2.x — barra strumenti (Verifica, Carica, Scheda/COM), Gestore Librerie, editor e console di output.</figcaption>
+</figure>
+
+**Tinkercad Circuits come palestra virtuale:** prima di montare un circuito nuovo sul banco reale — oppure per esercitarsi da casa senza il kit fisico — possiamo usare **Tinkercad Circuits** direttamente nel browser. Offre una scheda Arduino UNO virtuale, breadboard, resistori, LED, sensori e persino un multimetro simulato: se sbagli un collegamento e bruci un LED virtuale, ti avvisa subito con un'icona di allarme senza alcun costo!
+
+#### 3. Il Primo Test Hardware: Blink (LED Integrato e LED Esterno)
+
+Come verificare che cavo USB, driver, porta `COM` e scheda funzionino perfettamente? Con il classico test **`Blink`** (disponibile pronto in Arduino IDE 2 da `File → Esempi → 01.Basics → Blink`), l'equivalente dell'*"Hello World!"* nell'elettronica programmabile.
+
+Il test si svolge in due passi progressivi:
+
+1. **Test 1 — LED integrato `L` (`D13`):** senza collegare alcun filo esterno, carichiamo `Blink` sulla scheda. Il piccolo LED giallo **`L`** saldato sulla scheda (collegato internamente al pin `D13`) inizia a lampeggiare acceso `1 secondo` / spento `1 secondo`. Questo conferma subito che scheda, cavo USB e IDE comunicano senza errori.
+2. **Test 2 — LED esterno su breadboard:** scolleghiamo la USB, montiamo su breadboard un **resistore da `220 Ω`** in serie a un **LED rosso** (`Anodo +` verso il resistore collegato a `D13`, `Catodo −` collegato al rail `GND` unito al `GND` di Arduino) e ricolleghiamo la USB. Grazie alla Legge di Ohm del Modulo 1, la corrente vale `I = (5 V − 2 V) / 220 Ω ≈ 13,6 mA`: sicura per il pin e luminosa per il LED!
+
+Senza anticipare il Modulo 3 di programmazione vera e propria, notiamo semplicemente lo **scheletro minimo** di ogni sketch Arduino:
+
+* **`setup()`** viene eseguito **una sola volta** all'accensione o al reset (qui dice ad Arduino che il pin `13` lavorerà come uscita);
+* **`loop()`** viene ripetuto **all'infinito** finché la scheda resta alimentata (qui alterna `5 V` e `0 V` sul pin `13` con due pause).
+
+Prova ora il flusso completo di **Arduino IDE 2** nel simulatore interattivo qui sotto: clicca **`✓ Verifica`**, poi **`→ Carica`**, modifica i tempi di lampeggio e attiva **"Mostra piste interne"** per vedere i collegamenti nascosti sotto la breadboard!
+
+<BlinkBreadboardSim />
+
+:::tip[Idea chiave]
+Prima di cercare errori nel codice, esegui sempre la sequenza di controllo hardware: **1) Scheda e porta `COM` selezionate correttamente**, **2) `✓ Verifica` senza errori**, **3) `→ Carica` completato**, **4) Polarità del LED e collegamento `GND` ricontrollati sulla breadboard**.
+:::
+
+:::caution[Errore tipico in verifica]
+Due errori classici con breadboard e IDE: inserire **entrambi i piedini di un resistore o di un LED nella stessa colonna verticale** (cortocircuitando il componente, perché i 5 fori della colonna sono collegati tra loro!) e cliccare solo **`✓ Verifica`** chiedendosi perché Arduino continui a eseguire il programma vecchio (bisogna sempre cliccare **`→ Carica`** per aggiornare la memoria Flash!).
+:::
+
+:::tip[Esperienza di Laboratorio]
+Metti subito in pratica breadboard, Tinkercad e Arduino IDE 2 nella scheda [Lab 2.1 — Primo Circuito Arduino: Doppio Blink e Semaforo](/info_reti_seconda/lezioni/02-arduino/lab/01-doppio-blink-semaforo/): simulerai prima il circuito virtuale e poi monterai il tuo semaforo reale sul banco.
+:::
+
+---
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Qual è la differenza operativa tra il pulsante <code>✓ Verifica</code> e il pulsante <code>→ Carica</code> in Arduino IDE 2?</summary>
+  <p><strong>Verifica</strong> compila il codice sul computer controllando la sintassi e lo spazio di memoria senza toccare la scheda. <strong>Carica</strong> compila lo sketch e lo trasferisce tramite cavo USB nella memoria Flash di Arduino UNO, avviandone subito l'esecuzione.</p>
+</details>
+
+<details>
+  <summary><strong>2. Trova l'errore sulla breadboard:</strong> Uno studente monta un resistore da 220 Ω inserendo un terminale nel foro <code>b12</code> e l'altro terminale nel foro <code>d12</code>. Perché il resistore viene completamente "saltato" dalla corrente?</summary>
+  <p>Perché i fori da <code>a12</code> a <code>e12</code> appartengono alla <strong>stessa colonna verticale</strong> e sono collegati internamente da un'unica barretta metallica! Per collegare correttamente un resistore occorre inserire i due terminali su <strong>colonne diverse</strong> (es. <code>b12</code> e <code>b16</code>) oppure a cavallo del canale centrale.</p>
+</details>
+
+<details>
+  <summary><strong>3. Vero o Falso:</strong> Se alimento una breadboard con il modulo di alimentazione esterno a 5 V e comando un LED da un pin di Arduino UNO alimentato via USB, non serve collegare il <code>GND</code> di Arduino al rail <code>−</code> della breadboard.</summary>
+  <p><strong>Falso.</strong> È sempre obbligatorio unire i riferimenti <strong><code>GND</code> (massa comune)</strong> tra Arduino e il modulo di alimentazione, altrimenti la corrente non può chiudere il circuito di ritorno.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Breadboard a 800 punti:** Rail laterali `+`/`−` collegati in orizzontale (attenzione all'eventuale interruzione centrale), colonne centrali `a–e` e `f–j` collegate verticalmente a gruppi di 5 fori e separate dal canale centrale isolante.
+* **Cavi jumper:** Disponibili nei formati `M–M`, `F–M` e `F–F`; per ordine e sicurezza si usano rosso per il positivo, nero/blu per `GND` e altri colori per i segnali.
+* **Modulo di alimentazione da breadboard:** Alimenta i rail laterali a `3,3 V`, `OFF` o `5 V` indipendentemente tramite ponticelli, con tasto `ON/OFF`; quando lavora con Arduino va sempre condiviso il `GND`.
+* **Arduino IDE 2.x e Tinkercad:** In IDE 2 si scelgono Scheda e Porta `COM` (con driver `CH340` su Windows per alcune schede compatibili), si controlla il codice con `✓ Verifica` e lo si invia alla scheda con `→ Carica`; Tinkercad consente di simulare i circuiti in sicurezza prima del banco reale.
+* **Primo test Blink:** Verifica l'intera catena PC → USB → Arduino UNO prima sul LED integrato `L` (`D13`) e poi su un LED esterno con resistore da `220 Ω` (`I ≈ 13,6 mA`).
+
+---
+
+### Glossario
+
+* **Breadboard:** Basetta sperimentale forata che consente di assemblare e modificare circuiti elettronici temporanei senza saldature grazie a piste metalliche interne.
+* **Cavo Jumper:** Cavetto flessibile pre-terminato con connettori maschio (`M`) o femmina (`F`) usato per i collegamenti su breadboard e schede a microcontrollore.
+* **Driver `CH340`:** Software di sistema necessario su alcuni computer Windows per riconoscere la porta seriale `COM` delle schede compatibili UNO R3 dotate del chip interfaccia USB-seriale CH340.
+* **Massa Comune (`GND` condiviso):** Collegamento elettrico diretto tra i poli negativi (`0 V`) di due sorgenti o schede diverse, indispensabile affinché i segnali elettrici abbiano un riferimento comune.
+* **Modulo di alimentazione da breadboard:** Piccola scheda regolatrice che si innesta direttamente sui rail laterali della breadboard per fornire `3,3 V` o `5 V` stabilizzati a partire da una batteria da `9 V` o un alimentatore `7–12 V`.
+* **Porta Seriale (`COM`):** Canale di comunicazione virtuale tramite USB attraverso il quale Arduino IDE 2 carica gli sketch sulla scheda e scambia dati con il Monitor Seriale.
+* **Tinkercad Circuits:** Piattaforma web gratuita di simulazione elettronica che permette di disegnare circuiti su breadboard e simulare Arduino UNO prima del montaggio reale.

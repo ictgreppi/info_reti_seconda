@@ -1,0 +1,509 @@
+---
+const id = 'lim-bb-explorer-' + Math.random().toString(36).slice(2, 8);
+const cols = Array.from({ length: 17 }, (_, i) => i + 1);
+const topRows = ['a', 'b', 'c', 'd', 'e'];
+const botRows = ['f', 'g', 'h', 'i', 'j'];
+const colX = (c: number) => 68 + (c - 1) * 32;
+const topRowY = (idx: number) => 116 + idx * 20;
+const botRowY = (idx: number) => 252 + idx * 20;
+---
+
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="bbx-header">
+    <div>
+      <span class="bbx-badge">Breadboard Interattiva LIM</span>
+      <h4 class="bbx-title">Esplora le Piste Metalliche Interne della Breadboard</h4>
+    </div>
+    <p class="bbx-sub">
+      Tocca o clicca <strong>qualsiasi foro</strong> (rail <code>+</code>/<code>−</code> o colonne <code>a–e</code> / <code>f–j</code>) per illuminare i fori collegati elettricamente sotto la plastica.
+    </p>
+  </div>
+
+  <div class="bbx-toolbar" role="group" aria-label="Modalità rapide breadboard">
+    <button type="button" class="bbx-btn" data-act="xray" aria-pressed="false">🔍 Raggi X (tutte le piste)</button>
+    <button type="button" class="bbx-btn" data-act="rails">⚡ Rail + / − (Orizzontali)</button>
+    <button type="button" class="bbx-btn" data-act="channel">🧱 Colonne + Solco Centrale</button>
+    <button type="button" class="bbx-btn" data-act="short">⚠️ Errore Cortocircuito vs OK</button>
+    <button type="button" class="bbx-btn bbx-btn-reset" data-act="reset">↺ Pulisci</button>
+  </div>
+
+  <div class="bbx-stage">
+    <svg viewBox="0 0 656 436" class="bbx-svg" role="img" aria-label="Breadboard interattiva con piste interne orizzontali sui rail e verticali nelle colonne a-e e f-j">
+      <!-- Corpo breadboard -->
+      <rect x="18" y="18" width="620" height="400" rx="14" class="bbx-body" />
+
+      <!-- Bande rail superiore -->
+      <line x1="56" y1="34" x2="594" y2="34" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round" />
+      <text x="38" y="52" text-anchor="middle" font-family="monospace" font-size="14" font-weight="800" fill="#ef4444">+</text>
+      <text x="616" y="52" text-anchor="middle" font-family="monospace" font-size="14" font-weight="800" fill="#ef4444">+</text>
+
+      <line x1="56" y1="82" x2="594" y2="82" stroke="#3b82f6" stroke-width="2.6" stroke-linecap="round" />
+      <text x="38" y="72" text-anchor="middle" font-family="monospace" font-size="15" font-weight="800" fill="#3b82f6">−</text>
+      <text x="616" y="72" text-anchor="middle" font-family="monospace" font-size="15" font-weight="800" fill="#3b82f6">−</text>
+
+      <!-- Piste interne RAGGI X (nascoste di default) -->
+      <g data-layer="xray" opacity="0" class="bbx-fade">
+        <rect x="60" y="42" width="528" height="12" rx="6" fill="rgba(239,68,68,0.34)" stroke="#ef4444" stroke-width="1.4" />
+        <rect x="60" y="62" width="528" height="12" rx="6" fill="rgba(59,130,246,0.34)" stroke="#3b82f6" stroke-width="1.4" />
+        <rect x="60" y="370" width="528" height="12" rx="6" fill="rgba(239,68,68,0.34)" stroke="#ef4444" stroke-width="1.4" />
+        <rect x="60" y="390" width="528" height="12" rx="6" fill="rgba(59,130,246,0.34)" stroke="#3b82f6" stroke-width="1.4" />
+        {cols.map((c) => (
+          <>
+            <rect x={colX(c) - 6} y="109" width="12" height="94" rx="6" fill="rgba(16,185,129,0.28)" stroke="#10b981" stroke-width="1.2" />
+            <rect x={colX(c) - 6} y="245" width="12" height="94" rx="6" fill="rgba(16,185,129,0.28)" stroke="#10b981" stroke-width="1.2" />
+          </>
+        ))}
+      </g>
+
+      <!-- Pista attiva selezionata (dinamica via JS) -->
+      <g data-layer="active-tracks"></g>
+
+      <!-- Solco / canale centrale isolante -->
+      <rect x="44" y="212" width="568" height="24" rx="5" class="bbx-trench" />
+      <text x="328" y="228" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" class="bbx-trench-txt">
+        CANALE CENTRALE ISOLANTE (separa a–e da f–j)
+      </text>
+
+      <!-- Numeri colonne in alto e in basso -->
+      {cols.map((c) => (
+        <>
+          <text x={colX(c)} y="100" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" class="bbx-coord">{c}</text>
+          <text x={colX(c)} y="354" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" class="bbx-coord">{c}</text>
+        </>
+      ))}
+
+      <!-- Lettere righe a-e e f-j -->
+      {topRows.map((r, idx) => (
+        <>
+          <text x="38" y={topRowY(idx) + 4} text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" class="bbx-coord">{r}</text>
+          <text x="616" y={topRowY(idx) + 4} text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" class="bbx-coord">{r}</text>
+        </>
+      ))}
+      {botRows.map((r, idx) => (
+        <>
+          <text x="38" y={botRowY(idx) + 4} text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" class="bbx-coord">{r}</text>
+          <text x="616" y={botRowY(idx) + 4} text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" class="bbx-coord">{r}</text>
+        </>
+      ))}
+
+      <!-- Bande rail inferiore -->
+      <line x1="56" y1="364" x2="594" y2="364" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round" />
+      <text x="38" y="380" text-anchor="middle" font-family="monospace" font-size="14" font-weight="800" fill="#ef4444">+</text>
+      <text x="616" y="380" text-anchor="middle" font-family="monospace" font-size="14" font-weight="800" fill="#ef4444">+</text>
+
+      <line x1="56" y1="408" x2="594" y2="408" stroke="#3b82f6" stroke-width="2.6" stroke-linecap="round" />
+      <text x="38" y="400" text-anchor="middle" font-family="monospace" font-size="15" font-weight="800" fill="#3b82f6">−</text>
+      <text x="616" y="400" text-anchor="middle" font-family="monospace" font-size="15" font-weight="800" fill="#3b82f6">−</text>
+
+      <!-- Fori cliccabili: Rail superiore + e - -->
+      {cols.map((c) => (
+        <>
+          <circle cx={colX(c)} cy="48" r="5" class="bbx-hole" data-zone="rail-top-plus" data-col={c} data-label={`Rail + superiore (pos. ${c})`} />
+          <circle cx={colX(c)} cy="68" r="5" class="bbx-hole" data-zone="rail-top-minus" data-col={c} data-label={`Rail − superiore (pos. ${c})`} />
+        </>
+      ))}
+
+      <!-- Fori cliccabili: Area a-e -->
+      {cols.map((c) =>
+        topRows.map((r, idx) => (
+          <circle
+            cx={colX(c)}
+            cy={topRowY(idx)}
+            r="5"
+            class="bbx-hole"
+            data-zone={`col-top-${c}`}
+            data-col={c}
+            data-row={r}
+            data-label={`Colonna ${c} · Riga ${r}`}
+          />
+        ))
+      )}
+
+      <!-- Fori cliccabili: Area f-j -->
+      {cols.map((c) =>
+        botRows.map((r, idx) => (
+          <circle
+            cx={colX(c)}
+            cy={botRowY(idx)}
+            r="5"
+            class="bbx-hole"
+            data-zone={`col-bot-${c}`}
+            data-col={c}
+            data-row={r}
+            data-label={`Colonna ${c} · Riga ${r}`}
+          />
+        ))
+      )}
+
+      <!-- Fori cliccabili: Rail inferiore + e - -->
+      {cols.map((c) => (
+        <>
+          <circle cx={colX(c)} cy="376" r="5" class="bbx-hole" data-zone="rail-bot-plus" data-col={c} data-label={`Rail + inferiore (pos. ${c})`} />
+          <circle cx={colX(c)} cy="396" r="5" class="bbx-hole" data-zone="rail-bot-minus" data-col={c} data-label={`Rail − inferiore (pos. ${c})`} />
+        </>
+      ))}
+
+      <!-- Overlay dimostrativo: Cortocircuito vs Montaggio Corretto -->
+      <g data-layer="short-demo" opacity="0" pointer-events="none" class="bbx-fade">
+        <!-- SBAGLIATO: Resistore su col 4 (4b e 4d = stessa pista!) -->
+        <rect x={colX(4) - 8} y="108" width="16" height="96" rx="7" fill="rgba(239,68,68,0.35)" stroke="#ef4444" stroke-width="2" />
+        <line x1={colX(4)} y1={topRowY(1)} x2={colX(4)} y2={topRowY(3)} stroke="#f59e0b" stroke-width="3" />
+        <rect x={colX(4) - 8} y={topRowY(1) + 7} width="16" height="26" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="2" />
+        <rect x="64" y="142" width="142" height="44" rx="8" fill="#450a0a" stroke="#ef4444" stroke-width="1.8" />
+        <text x="135" y="160" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#fecaca">SBAGLIATO (4b–4d)</text>
+        <text x="135" y="177" text-anchor="middle" font-family="monospace" font-size="10" fill="#fca5a5">Stessa colonna = CORTO!</text>
+
+        <!-- CORRETTO: Resistore tra col 12c e col 15c -->
+        <rect x={colX(12) - 8} y="108" width="16" height="96" rx="7" fill="rgba(16,185,129,0.28)" stroke="#10b981" stroke-width="1.8" />
+        <rect x={colX(15) - 8} y="108" width="16" height="96" rx="7" fill="rgba(16,185,129,0.28)" stroke="#10b981" stroke-width="1.8" />
+        <line x1={colX(12)} y1={topRowY(2)} x2={colX(15)} y2={topRowY(2)} stroke="#94a3b8" stroke-width="3.2" />
+        <rect x={colX(12) + 26} y={topRowY(2) - 9} width="44" height="18" rx="4" fill="#fde68a" stroke="#b45309" stroke-width="2" />
+        <rect x="378" y="264" width="176" height="44" rx="8" fill="#052e16" stroke="#22c55e" stroke-width="1.8" />
+        <text x="466" y="282" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#bbf7d0">CORRETTO (12c → 15c)</text>
+        <text x="466" y="299" text-anchor="middle" font-family="monospace" font-size="10" fill="#86efac">2 colonne diverse = OK!</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="bbx-info" data-el="info">
+    <div class="bbx-info-row">
+      <span class="bbx-info-pill" data-el="sel-pill">Nessun foro selezionato</span>
+      <span class="bbx-info-nodes" data-el="sel-nodes">Clicca un foro qualsiasi sopra la breadboard oppure scegli un pulsante rapido in alto.</span>
+    </div>
+    <p class="bbx-info-tip" data-el="sel-tip">
+      <strong>Ricorda:</strong> i rail esterni collegano i fori in <strong>orizzontale</strong>, mentre i 5 fori <code>a–e</code> e <code>f–j</code> collegano in <strong>verticale</strong> ma sono separati dal canale centrale.
+    </p>
+  </div>
+</div>
+
+<style>
+  .bbx-header {
+    margin-bottom: 0.85rem;
+  }
+  .bbx-badge {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.18rem 0.58rem;
+    border-radius: 999px;
+    background: var(--diag-accent-soft);
+    color: var(--sl-color-accent);
+    border: 1px solid var(--diag-border);
+    margin-bottom: 0.3rem;
+  }
+  .bbx-title {
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--sl-color-accent-high);
+  }
+  .bbx-sub {
+    margin: 0.28rem 0 0;
+    font-size: 0.9rem;
+    color: var(--diag-muted, var(--sl-color-gray-2));
+  }
+  .bbx-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.9rem;
+  }
+  .bbx-btn {
+    min-height: 40px;
+    padding: 0.45rem 0.8rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    color: var(--sl-color-text);
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .bbx-btn:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-accent);
+  }
+  .bbx-btn.is-active {
+    background: var(--sl-color-accent);
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-bg);
+  }
+  .bbx-stage {
+    border-radius: 12px;
+    border: 1px solid var(--diag-border);
+    background: var(--sl-color-bg);
+    padding: 0.65rem;
+    overflow-x: auto;
+  }
+  .bbx-svg {
+    display: block;
+    width: 100%;
+    min-width: 540px;
+    height: auto;
+    user-select: none;
+  }
+  .bbx-body {
+    fill: #f8fafc;
+    stroke: #94a3b8;
+    stroke-width: 2;
+  }
+  .bbx-trench {
+    fill: #e2e8f0;
+    stroke: #cbd5e1;
+    stroke-width: 1.2;
+  }
+  .bbx-trench-txt {
+    fill: #475569;
+  }
+  .bbx-coord {
+    fill: #334155;
+  }
+  .bbx-hole {
+    fill: #1e293b;
+    stroke: #64748b;
+    stroke-width: 1.1;
+    cursor: pointer;
+    transition: r 0.12s ease, fill 0.12s ease, stroke 0.12s ease;
+  }
+  .bbx-hole:hover {
+    fill: #059669;
+    stroke: #064e3b;
+  }
+  .bbx-hole.is-linked {
+    fill: #10b981;
+    stroke: #064e3b;
+    stroke-width: 1.6;
+  }
+  .bbx-hole.is-linked-red {
+    fill: #ef4444;
+    stroke: #7f1d1d;
+    stroke-width: 1.6;
+  }
+  .bbx-hole.is-linked-blue {
+    fill: #2563eb;
+    stroke: #1e3a8a;
+    stroke-width: 1.6;
+  }
+  .bbx-hole.is-selected {
+    fill: #f59e0b !important;
+    stroke: #78350f !important;
+    stroke-width: 2.2 !important;
+  }
+  .bbx-fade {
+    transition: opacity 0.2s ease;
+  }
+  .bbx-info {
+    margin-top: 0.85rem;
+    padding: 0.8rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+  }
+  .bbx-info-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    margin-bottom: 0.4rem;
+  }
+  .bbx-info-pill {
+    display: inline-block;
+    padding: 0.18rem 0.6rem;
+    border-radius: 999px;
+    background: var(--sl-color-accent);
+    color: var(--sl-color-bg);
+    font-family: var(--sl-font-mono);
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+  .bbx-info-nodes {
+    font-family: var(--sl-font-mono);
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--sl-color-accent-high);
+  }
+  .bbx-info-tip {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.48;
+    color: var(--sl-color-text);
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+  (() => {
+    const root = document.getElementById(id);
+    if (!root) return;
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const holes = Array.from(root.querySelectorAll('.bbx-hole'));
+    const activeLayer = root.querySelector('[data-layer="active-tracks"]');
+    const xrayLayer = root.querySelector('[data-layer="xray"]');
+    const shortLayer = root.querySelector('[data-layer="short-demo"]');
+    const selPill = root.querySelector('[data-el="sel-pill"]');
+    const selNodes = root.querySelector('[data-el="sel-nodes"]');
+    const selTip = root.querySelector('[data-el="sel-tip"]');
+    const btnXray = root.querySelector('[data-act="xray"]');
+    const btnRails = root.querySelector('[data-act="rails"]');
+    const btnChannel = root.querySelector('[data-act="channel"]');
+    const btnShort = root.querySelector('[data-act="short"]');
+    const btnReset = root.querySelector('[data-act="reset"]');
+
+    let xrayOn = false;
+    let shortOn = false;
+
+    const colX = (c) => 68 + (c - 1) * 32;
+
+    function clearHighlights() {
+      if (activeLayer) activeLayer.innerHTML = '';
+      holes.forEach((h) => {
+        h.classList.remove('is-linked', 'is-linked-red', 'is-linked-blue', 'is-selected');
+      });
+      [btnRails, btnChannel, btnShort].forEach((b) => b && b.classList.remove('is-active'));
+      if (shortLayer) shortLayer.setAttribute('opacity', '0');
+      shortOn = false;
+    }
+
+    function addTrack(x, y, w, h, fill, stroke) {
+      if (!activeLayer) return;
+      const r = document.createElementNS(svgNS, 'rect');
+      r.setAttribute('x', String(x));
+      r.setAttribute('y', String(y));
+      r.setAttribute('width', String(w));
+      r.setAttribute('height', String(h));
+      r.setAttribute('rx', '6');
+      r.setAttribute('fill', fill);
+      r.setAttribute('stroke', stroke);
+      r.setAttribute('stroke-width', '2');
+      activeLayer.appendChild(r);
+    }
+
+    function selectZone(zone, clickedHole) {
+      clearHighlights();
+      const group = holes.filter((h) => h.dataset.zone === zone);
+
+      if (zone === 'rail-top-plus' || zone === 'rail-bot-plus') {
+        const y = zone === 'rail-top-plus' ? 42 : 370;
+        addTrack(60, y, 528, 12, 'rgba(239,68,68,0.34)', '#ef4444');
+        group.forEach((h) => h.classList.add('is-linked-red'));
+        if (clickedHole) clickedHole.classList.add('is-selected');
+        const side = zone === 'rail-top-plus' ? 'superiore' : 'inferiore';
+        selPill.textContent = clickedHole ? clickedHole.dataset.label : `Rail + ${side}`;
+        selNodes.textContent = `Tutti i 17 fori lungo il rail + ${side} sono un unico conduttore orizzontale!`;
+        selTip.innerHTML = '<strong>Uso tipico:</strong> distribuisce <strong>+5 V</strong> (o +3,3 V) a tutto il circuito. Nota: il rail superiore e quello inferiore sono <em>separati</em> finché non li unisci con un ponticello rosso.';
+      } else if (zone === 'rail-top-minus' || zone === 'rail-bot-minus') {
+        const y = zone === 'rail-top-minus' ? 62 : 390;
+        addTrack(60, y, 528, 12, 'rgba(59,130,246,0.34)', '#3b82f6');
+        group.forEach((h) => h.classList.add('is-linked-blue'));
+        if (clickedHole) clickedHole.classList.add('is-selected');
+        const side = zone === 'rail-top-minus' ? 'superiore' : 'inferiore';
+        selPill.textContent = clickedHole ? clickedHole.dataset.label : `Rail − ${side}`;
+        selNodes.textContent = `Tutti i 17 fori lungo il rail − ${side} sono uniti in orizzontale (Massa GND).`;
+        selTip.innerHTML = '<strong>Uso tipico:</strong> linea di riferimento <strong>GND (0 V)</strong>. Collegala sempre al pin <code>GND</code> di Arduino UNO con un cavo nero o blu.';
+      } else if (zone.startsWith('col-top-') || zone.startsWith('col-bot-')) {
+        const isTop = zone.startsWith('col-top-');
+        const col = Number(zone.split('-')[2]);
+        const y = isTop ? 109 : 245;
+        addTrack(colX(col) - 7, y, 14, 94, 'rgba(0,230,118,0.32)', '#00e676');
+        group.forEach((h) => h.classList.add('is-linked'));
+        if (clickedHole) clickedHole.classList.add('is-selected');
+        const list = isTop
+          ? `${col}a · ${col}b · ${col}c · ${col}d · ${col}e`
+          : `${col}f · ${col}g · ${col}h · ${col}i · ${col}j`;
+        const other = isTop ? `${col}f–${col}j` : `${col}a–${col}e`;
+        selPill.textContent = clickedHole ? clickedHole.dataset.label : `Colonna ${col}`;
+        selNodes.textContent = `Fori collegati insieme: ${list}`;
+        selTip.innerHTML = `<strong>Isolamento:</strong> questi 5 fori formano un solo nodo verticale. Non sono collegati né alle colonne adiacenti (${col - 1} / ${col + 1}) né a <code>${other}</code> oltre il <strong>canale centrale</strong>.`;
+      }
+    }
+
+    holes.forEach((hole) => {
+      hole.addEventListener('click', () => {
+        selectZone(hole.dataset.zone, hole);
+      });
+    });
+
+    if (btnXray) {
+      btnXray.addEventListener('click', () => {
+        xrayOn = !xrayOn;
+        btnXray.classList.toggle('is-active', xrayOn);
+        btnXray.setAttribute('aria-pressed', String(xrayOn));
+        if (xrayLayer) xrayLayer.setAttribute('opacity', xrayOn ? '1' : '0');
+      });
+    }
+
+    if (btnRails) {
+      btnRails.addEventListener('click', () => {
+        clearHighlights();
+        btnRails.classList.add('is-active');
+        addTrack(60, 42, 528, 12, 'rgba(239,68,68,0.36)', '#ef4444');
+        addTrack(60, 62, 528, 12, 'rgba(59,130,246,0.36)', '#3b82f6');
+        addTrack(60, 370, 528, 12, 'rgba(239,68,68,0.36)', '#ef4444');
+        addTrack(60, 390, 528, 12, 'rgba(59,130,246,0.36)', '#3b82f6');
+        holes.forEach((h) => {
+          if (h.dataset.zone?.endsWith('-plus')) h.classList.add('is-linked-red');
+          if (h.dataset.zone?.endsWith('-minus')) h.classList.add('is-linked-blue');
+        });
+        selPill.textContent = 'Rail di Alimentazione (+ / −)';
+        selNodes.textContent = '4 bus orizzontali indipendenti: +5 V (rosso) e GND (blu) sopra e sotto.';
+        selTip.innerHTML = '<strong>Attenzione:</strong> su molte breadboard lunghe (800 punti) i rail si interrompono a metà (dopo 25 fori): controlla se la riga rossa/blu si spezza al centro!';
+      });
+    }
+
+    if (btnChannel) {
+      btnChannel.addEventListener('click', () => {
+        clearHighlights();
+        btnChannel.classList.add('is-active');
+        addTrack(colX(6) - 7, 109, 14, 94, 'rgba(0,230,118,0.36)', '#00e676');
+        addTrack(colX(6) - 7, 245, 14, 94, 'rgba(251,191,36,0.36)', '#f59e0b');
+        holes.forEach((h) => {
+          if (h.dataset.zone === 'col-top-6' || h.dataset.zone === 'col-bot-6') {
+            h.classList.add('is-linked');
+          }
+        });
+        selPill.textContent = 'Colonna 6: Sopra vs Sotto';
+        selNodes.textContent = '6a–6e (verde) e 6f–6j (ambra) sono DUE NODI SEPARATI!';
+        selTip.innerHTML = '<strong>Canale centrale isolante:</strong> è progettato per montare pulsanti a 4 pin, integrati DIP o relè "a cavallo" senza cortocircuitare i pin opposti.';
+      });
+    }
+
+    if (btnShort) {
+      btnShort.addEventListener('click', () => {
+        const next = !shortOn;
+        clearHighlights();
+        shortOn = next;
+        if (shortOn) {
+          btnShort.classList.add('is-active');
+          if (shortLayer) shortLayer.setAttribute('opacity', '1');
+          selPill.textContent = 'Errore tipico vs Montaggio corretto';
+          selNodes.textContent = 'Colonna 4: piedini in cortocircuito! · Colonne 12 → 15: collegato correttamente.';
+          selTip.innerHTML = '<strong>Regola d\'oro:</strong> non inserire <em>mai</em> entrambi i piedini di un resistore o di un LED nella stessa colonna verticale da 5 fori, altrimenti la barra metallica sotto li cortocircuita!';
+        } else {
+          selPill.textContent = 'Nessun foro selezionato';
+          selNodes.textContent = 'Clicca un foro qualsiasi sopra la breadboard oppure scegli un pulsante rapido in alto.';
+        }
+      });
+    }
+
+    if (btnReset) {
+      btnReset.addEventListener('click', () => {
+        clearHighlights();
+        xrayOn = false;
+        if (btnXray) {
+          btnXray.classList.remove('is-active');
+          btnXray.setAttribute('aria-pressed', 'false');
+        }
+        if (xrayLayer) xrayLayer.setAttribute('opacity', '0');
+        selPill.textContent = 'Nessun foro selezionato';
+        selNodes.textContent = 'Clicca un foro qualsiasi sopra la breadboard oppure scegli un pulsante rapido in alto.';
+        selTip.innerHTML = '<strong>Ricorda:</strong> i rail esterni collegano i fori in <strong>orizzontale</strong>, mentre i 5 fori <code>a–e</code> e <code>f–j</code> collegano in <strong>verticale</strong> ma sono separati dal canale centrale.';
+      });
+    }
+
+    // Stato iniziale didattico: colonna 8 superiore evidenziata
+    const initHole = holes.find((h) => h.dataset.zone === 'col-top-8' && h.dataset.row === 'c');
+    if (initHole) selectZone('col-top-8', initHole);
+  })();
+</script>

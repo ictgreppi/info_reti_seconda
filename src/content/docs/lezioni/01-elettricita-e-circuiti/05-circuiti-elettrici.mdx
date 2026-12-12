@@ -1,0 +1,158 @@
+---
+title: "1.5 Circuiti Elettrici"
+description: "Struttura e topologia dei circuiti elettrici (nodi, rami, maglie), collegamenti in serie, parallelo e misti, calcolo della resistenza equivalente."
+---
+
+import SerieParalleloSim from '/src/components/lim/SerieParalleloSim.astro';
+
+### Introduzione
+
+Fino a questo momento abbiamo considerato singoli resistori collegati a un generatore. Nella realtà, però, ogni dispositivo elettronico — dalle luci di una casa alla scheda madre di un computer — combina decine o migliaia di componenti in percorsi articolati.
+
+In questa lezione definiamo le componenti essenziali e il linguaggio della **topologia circuitale** (nodi, rami e maglie) e analizziamo in dettaglio le tre configurazioni fondamentali di collegamento: **in serie**, **in parallelo** e **misto (serie-parallelo)**.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Generalità e Topologia dei Circuiti
+
+Un **circuito elettrico** è un percorso completo e chiuso che permette il flusso di corrente, includendo un generatore di tensione (come una batteria). I componenti fondamentali di un circuito base sono:
+
+*   Un **generatore** (es. una pila, che fornisce l'energia).
+*   Un **utilizzatore** o carico (es. una lampadina o un resistore, che trasforma l'energia elettrica in luce, calore o movimento).
+*   Dei **conduttori** (i fili che collegano tra loro i componenti).
+
+Possiamo distinguere due stati principali in cui può trovarsi un circuito:
+
+*   **Circuito chiuso:** percorso completo in cui la corrente fluisce liberamente, permettendo all'utilizzatore di funzionare (es. la lampadina si accende).
+*   **Circuito aperto:** percorso interrotto, che arresta istantaneamente il flusso di corrente. Un circuito può aprirsi volontariamente tramite un interruttore, oppure per un guasto come un filo spezzato o una lampadina fulminata.
+
+![Circuito Chiuso](/info_reti_seconda/immagini/circuito_chiuso_chiuso.jpg)
+![Circuito Aperto](/info_reti_seconda/immagini/circuito_chiuso_aperto.jpg)
+*Figure 1–2: Differenza tra un circuito chiuso (lampadina accesa) e un circuito aperto (interrotto dall'interruttore).*
+
+Per analizzare circuiti più articolati si utilizza un vocabolario topologico preciso:
+
+1.  **Nodo:** un punto di giunzione in cui convergono almeno **tre rami**.
+2.  **Ramo:** un tratto di circuito compreso tra due nodi, privo di diramazioni intermedie e percorso dalla stessa corrente.
+3.  **Maglia:** un qualsiasi percorso chiuso che si ottiene partendo da un nodo e ritornando allo stesso nodo attraversando rami diversi.
+
+![Nodo in un circuito](/info_reti_seconda/immagini/nodo.jpg)
+![Ramo in un circuito](/info_reti_seconda/immagini/ramo.jpg)
+![Maglia in un circuito](/info_reti_seconda/immagini/maglia.jpg)
+*Figure 3–5: Identificazione visiva di nodi, rami e maglie in un circuito elettrico.*
+
+#### 2. Collegamenti in Serie
+
+I componenti sono collegati in **serie** quando sono posti uno di seguito all'altro, creando un **unico percorso** per il flusso di corrente. Un classico esempio pratico è una vecchia stringa di luci di Natale, in cui ogni lampadina è collegata in serie con le successive.
+
+Le proprietà fondamentali del collegamento in serie sono:
+
+*   **Corrente:** la corrente che attraversa ogni singolo componente è **identica** in tutto il circuito (`I_tot = I_1 = I_2 = ...`).
+*   **Tensione:** la tensione totale del generatore si suddivide tra i vari componenti (`V_tot = V_1 + V_2 + ...`).
+*   **Resistenza Equivalente:** la resistenza totale del circuito è la semplice somma aritmetica delle singole resistenze:
+
+<div class="formula-box">
+  R<sub>eqs</sub> = R<sub>1</sub> + R<sub>2</sub> + ... + R<sub>n</sub>
+</div>
+
+**Esempio pratico (Il problema della serie):** Una conseguenza diretta di questo collegamento è che se un solo componente si guasta (es. una lampadina si fulmina), si crea un circuito aperto lungo l'unico percorso disponibile: la corrente si azzera ovunque e **tutti** gli altri componenti si spengono.
+
+![Circuito in Serie](/info_reti_seconda/immagini/circuito_serie.jpg)
+*Figura 6: Circuito con lampadine collegate in serie.*
+
+#### 3. Collegamenti in Parallelo
+
+I componenti sono collegati in **parallelo** quando sono connessi tra gli stessi due nodi, offrendo **più percorsi (rami) separati** alla corrente. Le prese elettriche delle nostre case sono collegate in parallelo: ogni elettrodomestico riceve la stessa tensione di rete (230 V) e funziona in modo del tutto indipendente dagli altri.
+
+Le proprietà fondamentali del collegamento in parallelo sono:
+
+*   **Tensione:** la tensione ai capi di tutti i componenti in parallelo è **la stessa** (`V_tot = V_1 = V_2 = ...`).
+*   **Corrente:** la corrente totale si suddivide tra i diversi rami (`I_tot = I_1 + I_2 + ...`).
+*   **Resistenza Equivalente:** la resistenza totale di un parallelo è **sempre inferiore** alla resistenza del singolo resistore più piccolo presente nel parallelo!
+
+**Analogia dell'autostrada:** Aggiungere un ramo in parallelo riduce l'ostacolo complessivo al flusso di corrente, proprio come aprire una nuova corsia su un'autostrada facilita il traffico e riduce la congestione complessiva.
+
+La formula generale per la resistenza equivalente in parallelo è:
+
+<div class="formula-box">
+  1 / R<sub>eqp</sub> = 1/R<sub>1</sub> + 1/R<sub>2</sub> + ... + 1/R<sub>n</sub>
+</div>
+
+Per il caso molto frequente di **soli due resistori**, la formula si semplifica nel celebre "prodotto diviso somma":
+
+<div class="formula-box">
+  R<sub>eqp</sub> = (R<sub>1</sub> · R<sub>2</sub>) / (R<sub>1</sub> + R<sub>2</sub>)
+</div>
+
+![Circuito in Parallelo](/info_reti_seconda/immagini/circuito_parallelo.jpg)
+*Figura 7: Circuito con lampadine collegate in parallelo.*
+
+| Grandezza | Collegamento in Serie | Collegamento in Parallelo |
+| :--- | :--- | :--- |
+| **Percorsi di corrente** | Unico percorso | Più rami indipendenti tra due nodi |
+| **Corrente (`I`)** | Uguale in tutti i componenti | Si divide tra i rami (`I_tot = I_1 + I_2 + ...`) |
+| **Tensione (`V`)** | Si divide (`V_tot = V_1 + V_2 + ...`) | Uguale ai capi di tutti i rami |
+| **Resistenza Equivalente** | Aumenta sempre (`R_eq > max(R_i)`) | Diminuisce sempre (`R_eq < min(R_i)`) |
+| **Se un carico si apre** | Si spegne tutto il circuito | Gli altri rami continuano a funzionare |
+
+#### 4. Circuiti Misti (Serie-Parallelo)
+
+Un **circuito misto** combina sia tratti in serie sia gruppi di componenti in parallelo. Per risolverlo e calcolare la resistenza equivalente totale occorre procedere per gradi, **semplificando progressivamente** il circuito dall'interno verso l'esterno.
+
+**Strategia di risoluzione:** Si individua prima un piccolo blocco chiaramente in serie o in parallelo (es. un gruppo di rami in parallelo), lo si sostituisce con la sua resistenza equivalente, e si ripete il procedimento fino a ridurre l'intero circuito a un unico resistore `R_eq` collegato al generatore.
+
+*Esempio:* In un circuito con quattro lampadine `L1`, `L2`, `L3` e `L4`, in cui `L2` e `L3` sono in parallelo tra loro e questo blocco è in serie con `L1` e `L4`, si calcola dapprima `R_23 = (R_2 · R_3) / (R_2 + R_3)` e successivamente si sommano le serie: `R_eq = R_1 + R_23 + R_4`.
+
+<SerieParalleloSim />
+
+:::tip[Idea chiave]
+In **serie** è costante la **corrente** e la resistenza equivalente è sempre più grande della resistenza maggiore. In **parallelo** è costante la **tensione** e la resistenza equivalente è sempre più piccola della resistenza minore!
+:::
+
+:::caution[Errore tipico in verifica]
+Nel calcolo del parallelo con la formula dei reciproci (`1/R_eq = 1/R_1 + 1/R_2`), l'errore più frequente è dimenticare di **invertire il risultato finale**! Se ottieni `1/R_eq = 0,02`, la resistenza equivalente NON è `0,02 Ω`, bensì `R_eq = 1 / 0,02 = 50 Ω`.
+:::
+
+:::tip[Collegamento con il Laboratorio]
+Esercitati passo-passo sul calcolo e sulla misura delle reti resistive nella guida di laboratorio: [Lab 1.3 — Calcolo e Misura della Resistenza Equivalente](/info_reti_seconda/lezioni/01-elettricita-e-circuiti/lab/03-calcolo-req/).
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Qual è la resistenza equivalente di due resistori identici da 100 Ω collegati in parallelo?</summary>
+  <p>Applicando <code>R_eq = (100 · 100) / (100 + 100) = 10000 / 200 = 50 Ω</code>. In generale, due resistori uguali in parallelo dimezzano esattamente il loro valore!</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Aggiungendo un nuovo resistore in parallelo a un circuito già esistente, la resistenza equivalente totale aumenta.</summary>
+  <p><strong>Falso.</strong> Aggiungere un ramo in parallelo apre una nuova "corsia" per la corrente, quindi la resistenza equivalente <strong>diminuisce</strong> e la corrente totale erogata dal generatore aumenta.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Uno studente calcola il parallelo tra un resistore da 10 Ω e uno da 90 Ω e scrive come risultato <code>R_eq = 12 Ω</code>. Come puoi accorgerti a colpo d'occhio che è sbagliato?</summary>
+  <p>La resistenza equivalente di un parallelo deve essere <strong>sempre strettamente minore del resistore più piccolo</strong> (cioè minore di 10 Ω). Infatti <code>(10 · 90) / (10 + 90) = 900 / 100 = 9 Ω</code>.</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **Topologia di base:** Il **nodo** è il punto in cui convergono almeno 3 rami; il **ramo** è il percorso tra due nodi; la **maglia** è un anello chiuso.
+*   **Circuito aperto e chiuso:** La corrente scorre solo in un circuito chiuso; qualunque interruzione apre il circuito e blocca il flusso nel ramo interessato.
+*   **Circuito in Serie:** Unico percorso per la corrente (`I` uguale ovunque); le tensioni e le resistenze si sommano (`R_eqs = R_1 + R_2 + ...`); se un componente si guasta, tutto si spegne.
+*   **Circuito in Parallelo:** Più percorsi indipendenti (`V` uguale su ogni ramo); le correnti si sommano e la resistenza equivalente diminuisce sempre (`1/R_eqp = 1/R_1 + 1/R_2 + ...`).
+*   **Circuiti Misti:** Si risolvono per riduzioni successive, semplificando di volta in volta i sotto-blocchi in parallelo e in serie.
+
+---
+
+### Glossario
+
+*   **Circuito aperto:** Percorso elettrico interrotto che impedisce il passaggio della corrente.
+*   **Circuito chiuso:** Percorso continuo e completo che consente alla corrente di circolare dal generatore attraverso il carico.
+*   **Maglia:** Qualsiasi percorso chiuso all'interno di una rete elettrica che parte da un nodo e ritorna allo stesso nodo.
+*   **Nodo:** Punto di congiunzione di un circuito in cui convergono tre o più rami.
+*   **Ramo:** Tratto di circuito compreso tra due nodi consecutivi, attraversato dalla medesima corrente.
+*   **Resistenza Equivalente (R_eq):** Valore di un singolo resistore teorico che, sostituito a un'intera rete di resistori, assorbe esattamente la stessa corrente totale a parità di tensione applicata.

@@ -1,0 +1,158 @@
+---
+title: "2.2 Anatomia di Arduino UNO e Sicurezza Elettrica"
+description: "Il microcontrollore ATmega328P e le sue memorie, i circuiti di alimentazione, i pin digitali, PWM e analogici, i LED di stato e le 5 regole d'oro della sicurezza elettrica."
+---
+
+import ArduinoPinoutExplorer from '/src/components/lim/ArduinoPinoutExplorer.astro';
+
+### Introduzione
+
+Prendere in mano una scheda **Arduino UNO** (o una delle nostre schede compatibili UNO R3 di laboratorio) per la prima volta può mettere un po' di soggezione: connettori metallici, file ordinate di pin numerati, un lungo chip nero centrale e minuscoli LED colorati. Eppure ogni singolo centimetro della scheda ha un ruolo preciso e logico.
+
+Conoscere l'anatomia della scheda non serve solo a montare circuiti funzionanti, ma soprattutto a **lavorare in sicurezza**: un collegamento sbagliato o una tensione eccessiva possono danneggiare il microcontrollore in una frazione di secondo. In questa lezione analizzeremo il "cervello" **ATmega328P**, il sistema di alimentazione, le famiglie di pin e le **5 Regole d'Oro** da rispettare sempre sul banco di laboratorio.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Il Cervello della Scheda: ATmega328P e le Tre Memorie
+
+Il protagonista assoluto di Arduino UNO è il microcontrollore **ATmega328P**, un circuito integrato a **8 bit** della famiglia AVR (sull'originale spesso montato in formato rettangolare estraibile DIP-28, sulle schede compatibili talvolta in formato compatto SMD quadrato, ma del tutto equivalente dal punto di vista elettrico e funzionale).
+
+Il chip è scandito da un oscillatore al quarzo da **`16 MHz`**, che genera `16 milioni` di impulsi di clock al secondo permettendo di eseguire milioni di istruzioni elementari in un battito di ciglia. All'interno dello stesso chip convivono **tre memorie distinte**, ciascuna con un compito preciso:
+
+| Memoria | Capacità | Tipo | A cosa serve |
+| :--- | :--- | :--- | :--- |
+| **Flash** | `32 KB` (di cui `0,5 KB` per il bootloader) | **Non volatile** | Conserva in modo permanente lo sketch caricato, anche quando stacchi l'alimentazione |
+| **SRAM** | `2 KB` | **Volatile** | Contiene le variabili e i dati temporanei durante l'esecuzione del programma; si azzera al reset o allo spegnimento |
+| **EEPROM** | `1 KB` | **Non volatile** | Piccola memoria permanente scrivibile dal programma per salvare impostazioni o contatori (es. punteggio record) |
+
+Basta confrontare `2 KB` di SRAM con gli `8` o `16 GB` di RAM di uno smartphone per capire quanto sia essenziale ed efficiente il mondo dei microcontrollori.
+
+#### 2. Alimentazione e Catena di Tensione
+
+Una scheda Arduino UNO funziona internamente a **`5 V`** in corrente continua (DC), ma può essere alimentata in laboratorio attraverso diverse porte:
+
+1. **Porta USB (`5 V`):** connettore **USB Type-B** sull'originale (oppure **USB-C** su molte schede compatibili UNO R3 moderne). Fornisce `5 V` già regolati dal PC ed è protetta da un **fusibile autoripristinante** (*polyfuse*) da circa `500 mA`, che interrompe temporaneamente la corrente in caso di sovraccarico per proteggere il computer.
+2. **Jack DC cilindrico (`7–12 V` consigliati):** permette di alimentare la scheda senza PC, usando una batteria da `9 V` con adattatore o un alimentatore da parete (polo positivo al centro). La tensione di ingresso entra nel **regolatore lineare di bordo**, che la abbassa e la stabilizza a `5 V`. **Attenzione:** sotto i `7 V` il regolatore non riesce a stabilizzare correttamente i `5 V`; sopra i `12 V` scalda molto, e il **limite assoluto è `20 V`** (oltre il quale la scheda si brucia!).
+3. **Pin della fascia `POWER`:**
+   * **`Vin`:** collegato all'ingresso del regolatore (stesse regole del Jack DC: `7–12 V` consigliati);
+   * **`5V`:** uscita stabilizzata a `5 V` per alimentare sensori e circuiti sulla breadboard;
+   * **`3.3V`:** uscita stabilizzata a `3,3 V` generata da un secondo regolatore (corrente massima circa `50 mA`), indispensabile per moduli a bassa tensione;
+   * **`GND` (Ground):** riferimento di massa (`0 V`). Sulla scheda ci sono più pin `GND` (tutti collegati elettricamente tra loro);
+   * **`AREF` (Analog Reference):** pin opzionale che consente di impostare una tensione di riferimento esterna (diversa dai `5 V` standard) per il convertitore analogico-digitale.
+
+<figure class="schema-svg">
+  <svg viewBox="0 0 760 286" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schema della catena di alimentazione sicura di Arduino UNO da USB 5V o Jack DC 7-12V fino alle uscite 5V, 3.3V e massa comune GND">
+    <rect x="18" y="22" width="186" height="78" rx="10" fill="var(--diag-surface)" stroke="var(--diag-accent)" stroke-width="1.8" />
+    <text x="111" y="45" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="800" fill="var(--diag-accent)">Porta USB (5 V)</text>
+    <text x="111" y="66" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--diag-text)">USB-B / USB-C da PC</text>
+    <text x="111" y="85" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--diag-muted)">Fusibile ~500 mA</text>
+    <rect x="18" y="128" width="186" height="88" rx="10" fill="var(--diag-surface)" stroke="var(--diag-amber)" stroke-width="1.8" />
+    <text x="111" y="151" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="800" fill="var(--diag-amber)">Jack DC / Pin Vin</text>
+    <text x="111" y="172" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-text)">Consigliati: 7–12 V</text>
+    <text x="111" y="191" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="var(--diag-rose)">Limite assoluto: 20 V</text>
+    <text x="111" y="207" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" fill="var(--diag-muted)">Polo positivo al centro</text>
+    <line x1="204" y1="172" x2="250" y2="172" stroke="var(--diag-amber)" stroke-width="2.2" />
+    <polygon points="246,166 246,178 256,172" fill="var(--diag-amber)" />
+    <rect x="256" y="128" width="176" height="88" rx="10" fill="var(--diag-amber-soft)" stroke="var(--diag-amber)" stroke-width="1.8" />
+    <text x="344" y="153" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="800" fill="var(--diag-text)">Regolatore 5 V</text>
+    <text x="344" y="175" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--diag-text)">7–12 V → 5,0 V DC</text>
+    <text x="344" y="196" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="var(--diag-muted)">Dissipa l'eccesso in calore</text>
+    <line x1="204" y1="61" x2="476" y2="61" stroke="var(--diag-accent)" stroke-width="2.2" />
+    <polygon points="472,55 472,67 482,61" fill="var(--diag-accent)" />
+    <path d="M 432 172 H 456 V 85 H 476" fill="none" stroke="var(--diag-amber)" stroke-width="2.2" />
+    <polygon points="472,79 472,91 482,85" fill="var(--diag-amber)" />
+    <rect x="482" y="22" width="260" height="90" rx="10" fill="var(--diag-green-soft)" stroke="var(--diag-green)" stroke-width="1.8" />
+    <text x="612" y="45" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="800" fill="var(--diag-accent)">Bus Stabilizzato 5 V</text>
+    <text x="612" y="68" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--diag-text)">→ ATmega328P (logica 5 V)</text>
+    <text x="612" y="90" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--diag-text)">→ Pin 5V + I/O (≤ 20 mA/pin)</text>
+    <line x1="612" y1="112" x2="612" y2="140" stroke="var(--diag-accent)" stroke-width="2" />
+    <polygon points="606,136 618,136 612,145" fill="var(--diag-accent)" />
+    <rect x="482" y="145" width="260" height="71" rx="10" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.8" />
+    <text x="612" y="170" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="var(--diag-text)">Regolatore 3,3 V → Pin 3.3V</text>
+    <text x="612" y="193" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--diag-muted)">Sensori a bassa tensione (max 50 mA)</text>
+    <rect x="18" y="236" width="724" height="32" rx="8" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.6" />
+    <text x="380" y="256" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="var(--diag-text)">Massa Comune GND (0 V) — Riferimento condiviso tra USB, Jack DC, Arduino e Breadboard</text>
+  </svg>
+  <figcaption>Figura 1: Catena di alimentazione sicura di Arduino UNO — ingresso diretto a 5 V via USB oppure 7–12 V via Jack DC / Vin attraverso il regolatore di bordo.</figcaption>
+</figure>
+
+#### 3. Pin di Ingresso/Uscita (I/O), LED di Bordo e Pulsante RESET
+
+Lungo i due bordi lunghi della scheda trovano posto le file di connettori femmina che mettono in comunicazione il microcontrollore con il mondo esterno:
+
+* **Pin Digitali (`0` – `13`):** 14 pin configurabili via software come ingressi (`INPUT`) o uscite (`OUTPUT`). Gestiscono due soli stati elettrici: **`LOW` (`0 V`)** e **`HIGH` (`5 V`)**. I pin **`0` (RX)** e **`1` (TX)** sono dedicati alla comunicazione seriale con il computer: meglio lasciarli liberi durante i normali montaggi per non disturbare il caricamento degli sketch!
+* **Pin PWM (`~3`, `~5`, `~6`, `~9`, `~10`, `~11`):** sono 6 pin digitali contrassegnati dal simbolo tilde (`~`). Grazie alla **modulazione a larghezza di impulso (PWM)**, accendono e spengono il pin centinaia di volte al secondo simulando una tensione media intermedia tra `0 V` e `5 V` (da `0` a `255`), ideale per regolare la luminosità dei LED o miscelare colori su un LED RGB.
+* **Pin Analogici (`A0` – `A5`):** 6 ingressi collegati al convertitore **ADC a 10 bit** interno all'ATmega328P. Trasformano una tensione continua tra `0 V` e `5 V` in un numero intero compreso tra **`0` e `1023`** (`2¹⁰ = 1024` livelli), come abbiamo studiato nel Modulo 1 (`1.5`).
+
+Sulla scheda sono inoltre saldati **4 piccoli LED di stato** e il pulsante **`RESET`**:
+
+* **`ON` (verde):** resta acceso fisso non appena la scheda riceve alimentazione corretta;
+* **`L` (giallo/arancione):** collegato internamente al pin **`D13`**, utilissimo per testare subito la scheda senza alcun circuito esterno;
+* **`TX` e `RX`:** lampeggiano velocemente quando la scheda trasmette (`TX`) o riceve (`RX`) dati via USB (durante il caricamento di uno sketch o l'uso del Monitor Seriale);
+* **Pulsante `RESET`:** riavvia istantaneamente l'esecuzione del programma dall'inizio, **senza cancellare** lo sketch memorizzato nella memoria Flash.
+
+Esplora ogni zona della scheda e metti alla prova i collegamenti critici nel simulatore interattivo qui sotto (usa il secondo tab per il **Test Sicurezza Elettrica**!).
+
+<ArduinoPinoutExplorer />
+
+#### 4. Le 5 Regole d'Oro della Sicurezza Elettrica in Laboratorio
+
+Arduino UNO è una scheda robusta, ma non indistruttibile. Prima di collegare qualsiasi filo sul banco di laboratorio, applica sempre queste cinque regole:
+
+1. **Mai applicare più di `5 V` sui pin di I/O:** sia i pin digitali (`0–13`) sia gli ingressi analogici (`A0–A5`) accettano tensioni comprese solo tra `0 V` e `5 V`. Collegare `9 V` o `12 V` a un pin danneggia istantaneamente il microcontrollore.
+2. **Rispettare il limite di corrente sui pin (`20 mA` consigliati / `40 mA` assoluti):** ogni pin può erogare o assorbire in sicurezza fino a **`20 mA`** (il limite distruttivo assoluto è `40 mA` per singolo pin e `200 mA` complessivi sull'intero chip). Un LED ha sempre bisogno del suo resistore limitatore (es. `220 Ω`), mentre carichi pesanti come motori o lampade vanno pilotati tramite transistor o relè con diodo di flyback.
+3. **Mai cortocircuitare `5V` e `GND`:** un filo diretto tra positivo e massa crea un percorso a resistenza quasi nulla (`I = V / R → ∞`), facendo scattare la protezione USB o bruciando il regolatore di tensione.
+4. **Mai superare `12 V` consigliati sul Jack DC o su `Vin`:** tensioni superiori surriscaldano il regolatore lineare, e superare il **limite assoluto di `20 V`** provoca guasti irreversibili.
+5. **Cablare sempre a scheda scollegata:** prima di inserire, spostare o rimuovere componenti e cavi jumper sulla breadboard, **stacca il cavo USB e la batteria/alimentatore**. Ricollega l'alimentazione solo dopo aver ricontrollato con cura tutti i fili!
+
+:::tip[Idea chiave]
+Ricorda il principio fondamentale dei pin di Arduino UNO: **i pin digitali sono "comandi" (segnali fino a `20 mA`), non "prese di potenza"**. Usali per accendere LED con resistore o inviare segnali di controllo, mai per alimentare direttamente motori o carichi pesanti.
+:::
+
+:::caution[Errore tipico in verifica]
+Due errori frequenti: credere che premere il pulsante **`RESET`** cancelli lo sketch dalla scheda (in realtà lo **riavvia** soltanto, perché lo sketch risiede nella memoria **Flash** non volatile), oppure confondere i **`20 mA` consigliati** per pin con i **`500 mA`** erogabili complessivamente dalla porta USB!
+:::
+
+---
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Se scollego Arduino UNO dalla porta USB e lo ricollego il giorno dopo, lo sketch caricato in precedenza è ancora presente? In quale delle tre memorie si trova?</summary>
+  <p><strong>Sì, è ancora presente</strong> e riparte automaticamente all'accensione, perché lo sketch viene memorizzato nella memoria <strong>Flash (32 KB)</strong>, che è di tipo <strong>non volatile</strong>. Solo le variabili nella <strong>SRAM (2 KB)</strong> si azzerano allo spegnimento.</p>
+</details>
+
+<details>
+  <summary><strong>2. Calcolo di sicurezza:</strong> Uno studente vuole collegare direttamente un piccolo motore DC da <code>5 V</code> che assorbe <code>350 mA</code> tra il pin <code>D9</code> e <code>GND</code>. Il collegamento è sicuro? Perché?</summary>
+  <p><strong>No, è pericoloso per la scheda.</strong> Un singolo pin di Arduino UNO supporta <code>20 mA</code> consigliati e al massimo <code>40 mA</code> assoluti: richiedere <code>350 mA</code> può bruciare lo stadio di uscita interno dell'ATmega328P. Serve un transistor o un relè con alimentazione separata.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Un compagno alimenta Arduino UNO tramite Jack DC con una batteria scarica da <code>4,5 V</code> e nota che i sensori collegati al pin <code>5V</code> danno letture instabili e sbagliate. Qual è il motivo?</summary>
+  <p>Il Jack DC entra nel regolatore di tensione di bordo, che richiede almeno <strong><code>7 V</code></strong> (range consigliato <code>7–12 V</code>) per riuscire a produrre in uscita una tensione stabile di <code>5,0 V</code>. Con <code>4,5 V</code> in ingresso, la tensione interna scende sotto i <code>5 V</code> nominali rendendo instabile tutta la scheda.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **ATmega328P (`16 MHz`):** È il cuore di Arduino UNO; integra `32 KB` di memoria **Flash** (sketch, non volatile), `2 KB` di **SRAM** (variabili, volatile) e `1 KB` di **EEPROM** (dati persistenti).
+* **Alimentazione sicura:** Via **USB** a `5 V` (protetta da fusibile `~500 mA`) oppure via **Jack DC / `Vin`** con **`7–12 V` consigliati** (limite assoluto `20 V`), stabilizzati internamente a `5 V` e `3,3 V` rispetto alla massa `GND`.
+* **Famiglie di pin:** `14` pin digitali (`0–13`), di cui `6` dotati di **PWM (`~3, ~5, ~6, ~9, ~10, ~11`)**, più `6` ingressi analogici (`A0–A5`) collegati all'ADC a 10 bit (`0–1023`).
+* **Indicatori e controllo:** I 4 LED di bordo (`ON`, `L` su `D13`, `TX`, `RX`) mostrano lo stato di alimentazione, uscita e traffico USB; il pulsante **`RESET`** riavvia lo sketch senza cancellarlo.
+* **5 Regole d'Oro:** Mai > `5 V` sui pin I/O, mai > `20 mA` consigliati (`40 mA` assoluti) per pin, mai corto `5V–GND`, mai > `12 V` sul Jack DC, cablare sempre a scheda scollegata.
+
+---
+
+### Glossario
+
+* **AREF (*Analog Reference*):** Pin di Arduino UNO che consente di fornire una tensione di riferimento esterna (inferiore o uguale a `5 V`) per tarare la scala del convertitore analogico-digitale.
+* **ATmega328P:** Microcontrollore a 8 bit con clock a `16 MHz` montato su Arduino UNO e sulle schede compatibili UNO R3.
+* **EEPROM:** Memoria non volatile interna al microcontrollore (`1 KB` su UNO) usata per conservare piccoli dati di configurazione anche a scheda spenta.
+* **Flash:** Memoria non volatile (`32 KB` su UNO) in cui viene scritto permanentemente lo sketch compilato.
+* **GND (*Ground*):** Riferimento comune di potenziale nullo (`0 V`) a cui devono essere collegati tutti i rami di ritorno del circuito.
+* **PWM (*Pulse Width Modulation*):** Tecnica di modulazione rapida tra `0 V` e `5 V` disponibile sui 6 pin contrassegnati da `~`, usata per simulare una potenza media variabile in uscita.
+* **Regolatore di tensione:** Componente elettronico che converte una tensione d'ingresso variabile (es. `7–12 V`) in una tensione d'uscita fissa e stabile (`5 V` o `3,3 V`).
+* **SRAM:** Memoria volatile ad accesso rapido (`2 KB` su UNO) in cui risiedono le variabili durante l'esecuzione del programma.

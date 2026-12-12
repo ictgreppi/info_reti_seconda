@@ -1,0 +1,593 @@
+---
+const id = 'lim-adcser-' + Math.random().toString(36).slice(2, 8);
+---
+
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="as-header">
+    <div>
+      <span class="as-badge">Laboratorio Interattivo LIM</span>
+      <h4 class="as-title">Partitore di Tensione, ADC a 10 bit (<code>A0</code>) e Monitor Seriale</h4>
+    </div>
+    <p class="as-sub">
+      Seleziona uno dei tre sensori analogici di laboratorio e varia la grandezza fisica per vedere come cambia il partitore di tensione, la lettura <code>analogRead(A0)</code> e l'output sul Monitor Seriale.
+    </p>
+  </div>
+
+  <!-- Selettore 3 sensori -->
+  <div class="as-tabs" role="tablist" aria-label="Sensore analogico">
+    <button type="button" class="as-tab is-active" data-sensor="pot">1. Potenziometro (10 kΩ)</button>
+    <button type="button" class="as-tab" data-sensor="ldr">2. Fotoresistenza (LDR + 10 kΩ)</button>
+    <button type="button" class="as-tab" data-sensor="ntc">3. Termistore (NTC 10 kΩ + 10 kΩ)</button>
+  </div>
+
+  <!-- Controllo grandezza fisica -->
+  <div class="as-control-card">
+    <div class="as-slider-head">
+      <span class="as-slider-lbl" data-out="slider-label">Rotazione manopola:</span>
+      <strong class="as-slider-val" data-out="slider-val">50%</strong>
+    </div>
+    <input type="range" min="0" max="100" step="1" value="50" data-input="sensor" class="as-range" aria-label="Valore fisico del sensore" />
+    <div class="as-slider-ends">
+      <span data-out="min-lbl">0% (inizio corsa)</span>
+      <span data-out="mid-lbl">50% (metà corsa)</span>
+      <span data-out="max-lbl">100% (fine corsa)</span>
+    </div>
+  </div>
+
+  <!-- Griglia principale: SVG Partitore + ADC & Monitor Seriale -->
+  <div class="as-grid">
+    <!-- Schema Partitore SVG -->
+    <div class="as-panel">
+      <div class="as-panel-head">
+        <span>Schema Partitore di Tensione</span>
+        <span class="as-pill" data-out="formula-pill">V_out = 2.50 V</span>
+      </div>
+      <svg viewBox="0 0 460 296" class="as-svg" role="img" aria-label="Schema del partitore di tensione collegato al pin analogico A0 di Arduino">
+        <!-- Rail +5V -->
+        <line x1="24" y1="34" x2="254" y2="34" stroke="var(--as-vcc)" stroke-width="3.5" stroke-linecap="round" />
+        <text x="24" y="22" font-family="monospace" font-size="13" font-weight="800" fill="var(--as-vcc)">+5 V</text>
+
+        <!-- Rail GND -->
+        <line x1="24" y1="262" x2="254" y2="262" stroke="var(--as-gnd)" stroke-width="3.5" stroke-linecap="round" />
+        <text x="24" y="282" font-family="monospace" font-size="13" font-weight="800" fill="var(--as-gnd)">GND (0 V)</text>
+
+        <!-- Ramo verticale del partitore (x=160) -->
+        <line x1="160" y1="34" x2="160" y2="62" stroke="var(--as-wire)" stroke-width="3" />
+        <line x1="160" y1="120" x2="160" y2="176" stroke="var(--as-wire)" stroke-width="3" />
+        <line x1="160" y1="234" x2="160" y2="262" stroke="var(--as-wire)" stroke-width="3" />
+
+        <!-- Resistore superiore R1 -->
+        <rect data-el="r1-box" x="144" y="62" width="32" height="58" rx="6" fill="#fde68a" stroke="#92400e" stroke-width="2" />
+        <text data-el="r1-name" x="132" y="84" text-anchor="end" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="currentColor">R₁ (sup.)</text>
+        <text data-el="r1-val" x="132" y="103" text-anchor="end" font-family="monospace" font-size="12" font-weight="800" fill="var(--as-accent)">5,00 kΩ</text>
+
+        <!-- Resistore inferiore R2 -->
+        <rect data-el="r2-box" x="144" y="176" width="32" height="58" rx="6" fill="#fde68a" stroke="#92400e" stroke-width="2" />
+        <text data-el="r2-name" x="132" y="198" text-anchor="end" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="currentColor">R₂ (inf.)</text>
+        <text data-el="r2-val" x="132" y="217" text-anchor="end" font-family="monospace" font-size="12" font-weight="800" fill="var(--as-accent)">5,00 kΩ</text>
+
+        <!-- Nodo centrale e filo verso A0 -->
+        <circle cx="160" cy="148" r="5.5" fill="var(--as-accent)" />
+        <line x1="160" y1="148" x2="278" y2="148" stroke="var(--as-accent)" stroke-width="3.5" />
+
+        <!-- Badge V_out (posizionato sopra il filo A0, zero sovrapposizioni) -->
+        <rect x="184" y="104" width="88" height="30" rx="7" fill="var(--as-screen-bg)" stroke="var(--as-accent)" stroke-width="1.6" />
+        <text data-el="svg-vout" x="228" y="123" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="var(--as-screen-txt)">2.50 V</text>
+
+        <!-- Blocco Arduino UNO -->
+        <rect x="292" y="34" width="152" height="228" rx="12" fill="#0d6e7d" stroke="#084c57" stroke-width="2.5" />
+        <text x="368" y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13.5" font-weight="800" fill="#ffffff">ARDUINO UNO</text>
+        <text x="368" y="81" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#bae6fd">ADC 10 bit</text>
+
+        <!-- Pin A0 -->
+        <rect x="278" y="134" width="44" height="28" rx="5" fill="#111827" stroke="#00e676" stroke-width="2" />
+        <text x="300" y="152" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="#f8fafc">A0</text>
+
+        <!-- Display lettura ADC interna -->
+        <rect x="308" y="180" width="120" height="64" rx="8" fill="#060b08" stroke="#00e676" stroke-width="1.5" />
+        <text x="368" y="200" text-anchor="middle" font-family="monospace" font-size="10" fill="#a7f3d0">analogRead(A0)</text>
+        <text data-el="svg-adc" x="368" y="229" text-anchor="middle" font-family="monospace" font-size="22" font-weight="800" fill="#00e676">512</text>
+      </svg>
+    </div>
+
+    <!-- Colonna destra: Barra ADC 10 bit + Monitor Seriale -->
+    <div class="as-right-col">
+      <!-- Barra 10-bit ADC -->
+      <div class="as-panel">
+        <div class="as-panel-head">
+          <span>Convertitore ADC (10 bit: 0 – 1023)</span>
+          <span class="as-pill">4,88 mV / step</span>
+        </div>
+        <div class="as-adc-nums">
+          <div class="as-stat">
+            <span class="as-stat-lbl">Valore ADC</span>
+            <strong class="as-stat-big" data-out="adc-num">512</strong>
+          </div>
+          <div class="as-stat">
+            <span class="as-stat-lbl">Tensione su A0</span>
+            <strong class="as-stat-big" data-out="volt-num">2.50 V</strong>
+          </div>
+        </div>
+        <div class="as-bar-track" aria-hidden="true">
+          <div class="as-bar-fill" data-el="adc-bar" style="width:50%;"></div>
+        </div>
+        <div class="as-bar-scale">
+          <span>0 (0,00 V)</span>
+          <span>512 (2,50 V)</span>
+          <span>1023 (5,00 V)</span>
+        </div>
+      </div>
+
+      <!-- Monitor Seriale 9600 baud -->
+      <div class="as-panel as-serial-panel">
+        <div class="as-serial-head">
+          <div class="as-serial-title">
+            <span class="as-led-dot" data-el="serial-dot"></span>
+            <span>Monitor Seriale (<code>9600 baud</code>)</span>
+          </div>
+          <div class="as-serial-actions">
+            <button type="button" class="as-mini-btn is-on" data-action="autoprint" aria-pressed="true">Auto-stampa: ON</button>
+            <button type="button" class="as-mini-btn" data-action="clear">Pulisci</button>
+          </div>
+        </div>
+        <div class="as-console" data-el="console" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .as-header {
+    margin-bottom: 0.8rem;
+  }
+  .as-badge {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: var(--diag-accent-soft);
+    color: var(--sl-color-accent);
+    margin-bottom: 0.3rem;
+  }
+  .as-title {
+    margin: 0;
+    font-size: 1.12rem;
+    color: var(--sl-color-accent-high);
+  }
+  .as-sub {
+    margin: 0.25rem 0 0;
+    font-size: 0.9rem;
+    color: var(--diag-muted);
+  }
+  .as-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.85rem;
+  }
+  .as-tab {
+    min-height: 40px;
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    color: var(--diag-text);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .as-tab:hover {
+    background: var(--diag-accent-soft);
+  }
+  .as-tab.is-active {
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+    border-color: var(--sl-color-accent);
+    font-weight: 700;
+  }
+  .as-control-card {
+    padding: 0.8rem 0.95rem;
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    margin-bottom: 0.9rem;
+  }
+  .as-slider-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.45rem;
+    font-size: 0.92rem;
+  }
+  .as-slider-lbl {
+    font-weight: 700;
+    color: var(--diag-text);
+  }
+  .as-slider-val {
+    font-family: var(--sl-font-mono);
+    font-size: 1rem;
+    color: var(--sl-color-accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .as-range {
+    width: 100%;
+    height: 8px;
+    accent-color: var(--sl-color-accent);
+    cursor: pointer;
+  }
+  .as-slider-ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--diag-muted);
+    margin-top: 0.3rem;
+  }
+  .as-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 0.9rem;
+    align-items: stretch;
+  }
+  @media (max-width: 880px) {
+    .as-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .as-right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .as-panel {
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .as-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--sl-color-accent-high);
+  }
+  .as-pill {
+    font-family: var(--sl-font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.16rem 0.5rem;
+    border-radius: 999px;
+    background: var(--diag-accent-soft);
+    color: var(--sl-color-accent);
+    border: 1px solid var(--diag-border);
+  }
+  .as-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    color: var(--diag-text);
+    --as-vcc: #f87171;
+    --as-gnd: #94a3b8;
+    --as-wire: #94a3b8;
+    --as-accent: #00e676;
+    --as-screen-bg: #060b08;
+    --as-screen-txt: #7dffb3;
+  }
+  :global(:root[data-theme='light']) .as-svg {
+    --as-vcc: #dc2626;
+    --as-gnd: #475569;
+    --as-wire: #64748b;
+    --as-accent: #0a6c3c;
+    --as-screen-bg: #ffffff;
+    --as-screen-txt: #063d22;
+  }
+  .as-adc-nums {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+  .as-stat {
+    padding: 0.5rem 0.7rem;
+    border-radius: 8px;
+    background: var(--diag-accent-soft);
+    border: 1px solid var(--diag-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .as-stat-lbl {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--diag-muted);
+  }
+  .as-stat-big {
+    font-family: var(--sl-font-mono);
+    font-size: 1.25rem;
+    color: var(--sl-color-accent-high);
+    font-variant-numeric: tabular-nums;
+  }
+  .as-bar-track {
+    width: 100%;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--diag-surface-2);
+    border: 1px solid var(--diag-border);
+    overflow: hidden;
+  }
+  .as-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--sl-color-accent), #22ff88);
+    transition: width 0.08s linear;
+  }
+  .as-bar-scale {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--sl-font-mono);
+    font-size: 0.74rem;
+    color: var(--diag-muted);
+  }
+  .as-serial-panel {
+    flex: 1 1 auto;
+  }
+  .as-serial-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+  }
+  .as-serial-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--sl-color-accent-high);
+  }
+  .as-led-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background: #00e676;
+    box-shadow: 0 0 8px rgba(0, 230, 118, 0.7);
+  }
+  .as-led-dot.is-off {
+    background: #64748b;
+    box-shadow: none;
+  }
+  .as-serial-actions {
+    display: flex;
+    gap: 0.35rem;
+  }
+  .as-mini-btn {
+    min-height: 32px !important;
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    border: 1px solid var(--diag-border);
+    background: transparent;
+    color: var(--diag-text);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .as-mini-btn:hover {
+    background: var(--diag-accent-soft);
+  }
+  .as-mini-btn.is-on {
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+    border-color: var(--sl-color-accent);
+  }
+  .as-console {
+    height: 148px;
+    overflow-y: auto;
+    padding: 0.6rem 0.75rem;
+    border-radius: 8px;
+    background: #040906;
+    color: #5effa8;
+    border: 1px solid var(--diag-border);
+    font-family: var(--sl-font-mono);
+    font-size: 0.79rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+  :global(:root[data-theme='light']) .as-console {
+    background: #0b1912;
+    color: #7dffb3;
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+  (() => {
+    const root = document.getElementById(id);
+    if (!root) return;
+
+    const tabs = Array.from(root.querySelectorAll('.as-tab'));
+    const slider = root.querySelector('[data-input="sensor"]');
+    const outSliderLbl = root.querySelector('[data-out="slider-label"]');
+    const outSliderVal = root.querySelector('[data-out="slider-val"]');
+    const outMin = root.querySelector('[data-out="min-lbl"]');
+    const outMid = root.querySelector('[data-out="mid-lbl"]');
+    const outMax = root.querySelector('[data-out="max-lbl"]');
+    const outFormulaPill = root.querySelector('[data-out="formula-pill"]');
+    const outAdcNum = root.querySelector('[data-out="adc-num"]');
+    const outVoltNum = root.querySelector('[data-out="volt-num"]');
+
+    const r1Name = root.querySelector('[data-el="r1-name"]');
+    const r1Val = root.querySelector('[data-el="r1-val"]');
+    const r2Name = root.querySelector('[data-el="r2-name"]');
+    const r2Val = root.querySelector('[data-el="r2-val"]');
+    const svgVout = root.querySelector('[data-el="svg-vout"]');
+    const svgAdc = root.querySelector('[data-el="svg-adc"]');
+    const adcBar = root.querySelector('[data-el="adc-bar"]');
+    const consoleEl = root.querySelector('[data-el="console"]');
+    const serialDot = root.querySelector('[data-el="serial-dot"]');
+    const autoBtn = root.querySelector('[data-action="autoprint"]');
+    const clearBtn = root.querySelector('[data-action="clear"]');
+
+    let sensor = 'pot'; // 'pot' | 'ldr' | 'ntc'
+    let autoPrint = true;
+    let lastState = { adc: 512, vout: 2.5, desc: 'Rot: 50%' };
+    let lineCount = 0;
+
+    function fmtOhm(ohms) {
+      if (ohms >= 1000) {
+        const k = ohms / 1000;
+        return `${k >= 10 ? k.toFixed(1) : k.toFixed(2)} kΩ`.replace('.', ',');
+      }
+      return `${Math.round(ohms)} Ω`;
+    }
+
+    function appendSerialLine() {
+      if (!consoleEl) return;
+      lineCount += 1;
+      const line = document.createElement('div');
+      line.textContent = `[#${String(lineCount).padStart(2, '0')}] ADC: ${String(lastState.adc).padStart(4, ' ')} | V: ${lastState.vout.toFixed(2)} V | ${lastState.desc}`;
+      consoleEl.appendChild(line);
+      while (consoleEl.children.length > 36) {
+        consoleEl.removeChild(consoleEl.firstChild);
+      }
+      consoleEl.scrollTop = consoleEl.scrollHeight;
+    }
+
+    function configureSensorUI() {
+      if (!slider) return;
+      if (sensor === 'pot') {
+        slider.min = '0';
+        slider.max = '100';
+        slider.step = '1';
+        slider.value = '50';
+        if (outSliderLbl) outSliderLbl.textContent = 'Rotazione potenziometro (10 kΩ):';
+        if (outMin) outMin.textContent = '0% (GND)';
+        if (outMid) outMid.textContent = '50% (metà)';
+        if (outMax) outMax.textContent = '100% (+5 V)';
+      } else if (sensor === 'ldr') {
+        slider.min = '0';
+        slider.max = '100';
+        slider.step = '1';
+        slider.value = '50';
+        if (outSliderLbl) outSliderLbl.textContent = 'Intensità luminosa sulla LDR:';
+        if (outMin) outMin.textContent = 'Buio (0%)';
+        if (outMid) outMid.textContent = 'Stanza (50%)';
+        if (outMax) outMax.textContent = 'Sole diretto (100%)';
+      } else {
+        slider.min = '0';
+        slider.max = '60';
+        slider.step = '1';
+        slider.value = '25';
+        if (outSliderLbl) outSliderLbl.textContent = 'Temperatura sul termistore NTC:';
+        if (outMin) outMin.textContent = '0 °C (freddo)';
+        if (outMid) outMid.textContent = '25 °C (ambiente)';
+        if (outMax) outMax.textContent = '60 °C (caldo)';
+      }
+    }
+
+    function render(logNow) {
+      const raw = Number(slider ? slider.value : 50);
+      let rTop = 5000;
+      let rBot = 5000;
+      let topLbl = 'R₁ (sup.)';
+      let botLbl = 'R₂ (inf.)';
+      let sliderText = '';
+      let desc = '';
+
+      if (sensor === 'pot') {
+        const frac = raw / 100;
+        rTop = 10000 * (1 - frac);
+        rBot = 10000 * frac;
+        topLbl = 'R₁ (pot. sup.)';
+        botLbl = 'R₂ (pot. inf.)';
+        sliderText = `${raw}%`;
+        desc = `Rot: ${raw}%`;
+      } else if (sensor === 'ldr') {
+        // Esponenziale realistica: 100 kOhm al buio (0%) -> 500 Ohm al sole (100%)
+        const frac = raw / 100;
+        rTop = 100000 * Math.pow(0.005, frac);
+        rBot = 10000;
+        topLbl = 'R₁ (LDR)';
+        botLbl = 'R₂ (fissa)';
+        const stato = raw < 20 ? 'Buio' : raw < 65 ? 'Interno' : 'Luce forte';
+        sliderText = `${raw}% (${stato})`;
+        desc = `Luce: ${raw}% (R_LDR=${fmtOhm(rTop)})`;
+      } else {
+        // Termistore NTC 10 kOhm @ 25 C, Beta = 3950 K
+        const tempC = raw;
+        const tK = tempC + 273.15;
+        rTop = 10000 * Math.exp(3950 * (1 / tK - 1 / 298.15));
+        rBot = 10000;
+        topLbl = 'R₁ (NTC)';
+        botLbl = 'R₂ (fissa)';
+        sliderText = `${tempC} °C`;
+        desc = `Temp: ${tempC} °C (R_NTC=${fmtOhm(rTop)})`;
+      }
+
+      const vout = 5.0 * (rBot / (rTop + rBot));
+      const adc = Math.min(1023, Math.max(0, Math.round((vout / 5.0) * 1023)));
+
+      lastState = { adc, vout, desc };
+
+      if (outSliderVal) outSliderVal.textContent = sliderText;
+      if (r1Name) r1Name.textContent = topLbl;
+      if (r2Name) r2Name.textContent = botLbl;
+      if (r1Val) r1Val.textContent = fmtOhm(rTop);
+      if (r2Val) r2Val.textContent = fmtOhm(rBot);
+      if (svgVout) svgVout.textContent = `${vout.toFixed(2)} V`;
+      if (svgAdc) svgAdc.textContent = String(adc);
+      if (outFormulaPill) outFormulaPill.textContent = `V_out = ${vout.toFixed(2)} V`;
+      if (outAdcNum) outAdcNum.textContent = String(adc);
+      if (outVoltNum) outVoltNum.textContent = `${vout.toFixed(2)} V`;
+      if (adcBar) adcBar.style.width = `${((adc / 1023) * 100).toFixed(1)}%`;
+
+      if (logNow) appendSerialLine();
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        sensor = tab.dataset.sensor || 'pot';
+        tabs.forEach((t) => t.classList.toggle('is-active', t === tab));
+        configureSensorUI();
+        render(true);
+      });
+    });
+
+    if (slider) {
+      slider.addEventListener('input', () => render(true));
+    }
+
+    if (autoBtn) {
+      autoBtn.addEventListener('click', () => {
+        autoPrint = !autoPrint;
+        autoBtn.classList.toggle('is-on', autoPrint);
+        autoBtn.setAttribute('aria-pressed', autoPrint ? 'true' : 'false');
+        autoBtn.textContent = autoPrint ? 'Auto-stampa: ON' : 'Auto-stampa: OFF';
+        if (serialDot) serialDot.classList.toggle('is-off', !autoPrint);
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        if (consoleEl) consoleEl.innerHTML = '';
+        lineCount = 0;
+      });
+    }
+
+    configureSensorUI();
+    render(true);
+
+    setInterval(() => {
+      if (autoPrint) appendSerialLine();
+    }, 1400);
+  })();
+</script>

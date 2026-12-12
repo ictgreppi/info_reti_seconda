@@ -1,0 +1,612 @@
+---
+const id = 'lim-rgbpwm-' + Math.random().toString(36).slice(2, 8);
+---
+
+<div class="widget-lim not-content no-print" id={id}>
+  <div class="rgb-header">
+    <div>
+      <span class="rgb-badge">Laboratorio Interattivo LIM</span>
+      <h4 class="rgb-title">Modulazione PWM e LED RGB a Catodo Comune</h4>
+    </div>
+    <p class="rgb-sub">
+      Regola il <strong>Duty Cycle</strong> (<code>0–255</code>) sui pin PWM <code>~9</code>, <code>~10</code> e <code>~11</code> per osservare la sintesi additiva dei colori e le tre onde quadre in tempo reale.
+    </p>
+  </div>
+
+  <!-- Preset rapidi -->
+  <div class="rgb-presets" role="group" aria-label="Colori preimpostati">
+    <button type="button" class="rgb-preset-btn" data-rgb="255,0,0"><span class="rgb-dot" style="background:#ef4444;"></span>Rosso</button>
+    <button type="button" class="rgb-preset-btn" data-rgb="0,255,0"><span class="rgb-dot" style="background:#22c55e;"></span>Verde</button>
+    <button type="button" class="rgb-preset-btn" data-rgb="0,0,255"><span class="rgb-dot" style="background:#3b82f6;"></span>Blu</button>
+    <button type="button" class="rgb-preset-btn" data-rgb="255,255,0"><span class="rgb-dot" style="background:#facc15;"></span>Giallo</button>
+    <button type="button" class="rgb-preset-btn" data-rgb="0,255,255"><span class="rgb-dot" style="background:#06b6d4;"></span>Ciano</button>
+    <button type="button" class="rgb-preset-btn" data-rgb="255,0,255"><span class="rgb-dot" style="background:#ec4899;"></span>Magenta</button>
+    <button type="button" class="rgb-preset-btn" data-rgb="255,255,255"><span class="rgb-dot" style="background:#f8fafc;"></span>Bianco</button>
+    <button type="button" class="rgb-preset-btn" data-rgb="0,0,0"><span class="rgb-dot" style="background:#1e293b;"></span>Spento</button>
+  </div>
+
+  <!-- 3 Slider canali R, G, B -->
+  <div class="rgb-sliders">
+    <label class="rgb-slider-card rgb-card-r">
+      <div class="rgb-slider-top">
+        <span class="rgb-ch-name">Rosso (<code>pin ~9</code>)</span>
+        <strong class="rgb-ch-val" data-out="r-val">204 (80%)</strong>
+      </div>
+      <input type="range" min="0" max="255" step="1" value="204" data-ch="r" class="rgb-range rgb-range-r" aria-label="Canale Rosso pin ~9" />
+    </label>
+
+    <label class="rgb-slider-card rgb-card-g">
+      <div class="rgb-slider-top">
+        <span class="rgb-ch-name">Verde (<code>pin ~10</code>)</span>
+        <strong class="rgb-ch-val" data-out="g-val">128 (50%)</strong>
+      </div>
+      <input type="range" min="0" max="255" step="1" value="128" data-ch="g" class="rgb-range rgb-range-g" aria-label="Canale Verde pin ~10" />
+    </label>
+
+    <label class="rgb-slider-card rgb-card-b">
+      <div class="rgb-slider-top">
+        <span class="rgb-ch-name">Blu (<code>pin ~11</code>)</span>
+        <strong class="rgb-ch-val" data-out="b-val">51 (20%)</strong>
+      </div>
+      <input type="range" min="0" max="255" step="1" value="51" data-ch="b" class="rgb-range rgb-range-b" aria-label="Canale Blu pin ~11" />
+    </label>
+  </div>
+
+  <!-- Area visuale: LED RGB + 3 tracce PWM -->
+  <div class="rgb-visual-grid">
+    <!-- (a) LED RGB a Catodo Comune -->
+    <div class="rgb-card">
+      <div class="rgb-card-head">
+        <span>LED RGB (Catodo Comune)</span>
+        <span class="rgb-pill" data-out="hex-badge">#CC8033</span>
+      </div>
+      <svg viewBox="0 0 320 272" class="rgb-svg" role="img" aria-label="LED RGB a catodo comune con 4 piedini e 3 resistori da 220 Ohm">
+        <defs>
+          <radialGradient id={`${id}-halo`} cx="50%" cy="48%" r="50%">
+            <stop offset="0%" data-el="halo-stop-0" stop-color="rgb(204,128,51)" stop-opacity="0.92" />
+            <stop offset="52%" data-el="halo-stop-1" stop-color="rgb(204,128,51)" stop-opacity="0.35" />
+            <stop offset="100%" data-el="halo-stop-2" stop-color="rgb(204,128,51)" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+
+        <!-- Alone luminoso -->
+        <circle data-el="led-halo" cx="160" cy="76" r="56" fill={`url(#${id}-halo)`} opacity="0.85" />
+
+        <!-- Cupola LED -->
+        <path data-el="led-dome" d="M 128 112 V 68 A 32 32 0 0 1 192 68 V 112 Z" fill="rgb(204,128,51)" stroke="var(--rgb-stroke)" stroke-width="2.2" />
+        <!-- Riflesso cupola -->
+        <path d="M 138 66 A 22 22 0 0 1 154 46" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="4" stroke-linecap="round" />
+        <!-- Base LED -->
+        <rect x="122" y="110" width="76" height="10" rx="4" fill="var(--rgb-base)" stroke="var(--rgb-stroke)" stroke-width="1.8" />
+
+        <!-- 4 Piedini + 3 Resistori da 220 Ohm (nessun filo attraversa testo) -->
+        <!-- Piedino 1: R (~9) -->
+        <polyline points="132,120 132,134 52,148 52,162" fill="none" stroke="var(--rgb-r)" stroke-width="3" stroke-linejoin="round" />
+        <rect x="41" y="162" width="22" height="36" rx="4" fill="#fde68a" stroke="#92400e" stroke-width="1.8" />
+        <line x1="45" y1="171" x2="59" y2="171" stroke="#dc2626" stroke-width="2.5" />
+        <line x1="45" y1="179" x2="59" y2="179" stroke="#dc2626" stroke-width="2.5" />
+        <line x1="45" y1="187" x2="59" y2="187" stroke="#78350f" stroke-width="2.5" />
+        <line x1="52" y1="198" x2="52" y2="214" stroke="var(--rgb-r)" stroke-width="3" />
+        <circle cx="52" cy="214" r="4" fill="var(--rgb-r)" />
+        <text x="52" y="234" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="var(--rgb-muted)">220 Ω</text>
+        <text x="52" y="252" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="var(--rgb-r)">~9 (R)</text>
+
+        <!-- Piedino 2: GND (catodo comune, più lungo) -->
+        <polyline points="150,120 150,136 124,148 124,210" fill="none" stroke="var(--rgb-gnd)" stroke-width="3.6" stroke-linejoin="round" />
+        <line x1="112" y1="210" x2="136" y2="210" stroke="var(--rgb-gnd)" stroke-width="2.5" stroke-linecap="round" />
+        <line x1="116" y1="215" x2="132" y2="215" stroke="var(--rgb-gnd)" stroke-width="2.2" stroke-linecap="round" />
+        <line x1="120" y1="220" x2="128" y2="220" stroke="var(--rgb-gnd)" stroke-width="2" stroke-linecap="round" />
+        <text x="124" y="236" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="var(--rgb-muted)">più lungo</text>
+        <text x="124" y="252" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="var(--rgb-gnd)">GND (−)</text>
+
+        <!-- Piedino 3: G (~10) -->
+        <polyline points="168,120 168,136 196,148 196,162" fill="none" stroke="var(--rgb-g)" stroke-width="3" stroke-linejoin="round" />
+        <rect x="185" y="162" width="22" height="36" rx="4" fill="#fde68a" stroke="#92400e" stroke-width="1.8" />
+        <line x1="189" y1="171" x2="203" y2="171" stroke="#dc2626" stroke-width="2.5" />
+        <line x1="189" y1="179" x2="203" y2="179" stroke="#dc2626" stroke-width="2.5" />
+        <line x1="189" y1="187" x2="203" y2="187" stroke="#78350f" stroke-width="2.5" />
+        <line x1="196" y1="198" x2="196" y2="214" stroke="var(--rgb-g)" stroke-width="3" />
+        <circle cx="196" cy="214" r="4" fill="var(--rgb-g)" />
+        <text x="196" y="234" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="var(--rgb-muted)">220 Ω</text>
+        <text x="196" y="252" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="var(--rgb-g)">~10 (G)</text>
+
+        <!-- Piedino 4: B (~11) -->
+        <polyline points="186,120 186,134 268,148 268,162" fill="none" stroke="var(--rgb-b)" stroke-width="3" stroke-linejoin="round" />
+        <rect x="257" y="162" width="22" height="36" rx="4" fill="#fde68a" stroke="#92400e" stroke-width="1.8" />
+        <line x1="261" y1="171" x2="275" y2="171" stroke="#dc2626" stroke-width="2.5" />
+        <line x1="261" y1="179" x2="275" y2="179" stroke="#dc2626" stroke-width="2.5" />
+        <line x1="261" y1="187" x2="275" y2="187" stroke="#78350f" stroke-width="2.5" />
+        <line x1="268" y1="198" x2="268" y2="214" stroke="var(--rgb-b)" stroke-width="3" />
+        <circle cx="268" cy="214" r="4" fill="var(--rgb-b)" />
+        <text x="268" y="234" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="var(--rgb-muted)">220 Ω</text>
+        <text x="268" y="252" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="var(--rgb-b)">~11 (B)</text>
+      </svg>
+    </div>
+
+    <!-- (b) 3 Tracce Onde Quadre PWM -->
+    <div class="rgb-card">
+      <div class="rgb-card-head">
+        <span>3 Segnali PWM (Frequenza fissa ~490 Hz)</span>
+        <span class="rgb-pill">Duty Cycle live</span>
+      </div>
+      <svg viewBox="0 0 460 272" class="rgb-svg" role="img" aria-label="Tre onde quadre PWM per i canali Rosso, Verde e Blu con Duty Cycle dinamico">
+        <!-- Linee verticali di separazione dei 3 periodi (x=76, 172, 268, 364) -->
+        <line x1="76" y1="18" x2="76" y2="238" stroke="currentColor" stroke-opacity="0.28" />
+        <line x1="172" y1="18" x2="172" y2="238" stroke="currentColor" stroke-opacity="0.16" stroke-dasharray="4 4" />
+        <line x1="268" y1="18" x2="268" y2="238" stroke="currentColor" stroke-opacity="0.16" stroke-dasharray="4 4" />
+        <line x1="364" y1="18" x2="364" y2="238" stroke="currentColor" stroke-opacity="0.16" stroke-dasharray="4 4" />
+
+        <!-- TRACCIA ROSSO (y=26..68) -->
+        <text x="16" y="44" font-family="monospace" font-size="12" font-weight="800" fill="var(--rgb-r)">~9 R</text>
+        <text x="70" y="31" text-anchor="end" font-family="monospace" font-size="9.5" fill="var(--rgb-muted)">5V</text>
+        <text x="70" y="70" text-anchor="end" font-family="monospace" font-size="9.5" fill="var(--rgb-muted)">0V</text>
+        <line x1="76" y1="26" x2="364" y2="26" stroke="currentColor" stroke-opacity="0.14" stroke-dasharray="3 3" />
+        <line x1="76" y1="68" x2="364" y2="68" stroke="currentColor" stroke-opacity="0.26" />
+        <g data-el="fill-r" fill="var(--rgb-r)" fill-opacity="0.18"></g>
+        <path data-el="wave-r" d="" fill="none" stroke="var(--rgb-r)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+        <rect x="374" y="28" width="70" height="38" rx="7" fill="var(--rgb-pill-bg)" stroke="var(--rgb-r)" stroke-width="1.5" />
+        <text data-el="badge-r-pct" x="409" y="44" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="var(--rgb-r)">80%</text>
+        <text data-el="badge-r-val" x="409" y="59" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--rgb-muted)">val 204</text>
+
+        <!-- TRACCIA VERDE (y=104..146) -->
+        <text x="16" y="122" font-family="monospace" font-size="12" font-weight="800" fill="var(--rgb-g)">~10 G</text>
+        <text x="70" y="109" text-anchor="end" font-family="monospace" font-size="9.5" fill="var(--rgb-muted)">5V</text>
+        <text x="70" y="148" text-anchor="end" font-family="monospace" font-size="9.5" fill="var(--rgb-muted)">0V</text>
+        <line x1="76" y1="104" x2="364" y2="104" stroke="currentColor" stroke-opacity="0.14" stroke-dasharray="3 3" />
+        <line x1="76" y1="146" x2="364" y2="146" stroke="currentColor" stroke-opacity="0.26" />
+        <g data-el="fill-g" fill="var(--rgb-g)" fill-opacity="0.18"></g>
+        <path data-el="wave-g" d="" fill="none" stroke="var(--rgb-g)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+        <rect x="374" y="106" width="70" height="38" rx="7" fill="var(--rgb-pill-bg)" stroke="var(--rgb-g)" stroke-width="1.5" />
+        <text data-el="badge-g-pct" x="409" y="122" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="var(--rgb-g)">50%</text>
+        <text data-el="badge-g-val" x="409" y="137" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--rgb-muted)">val 128</text>
+
+        <!-- TRACCIA BLU (y=182..224) -->
+        <text x="16" y="200" font-family="monospace" font-size="12" font-weight="800" fill="var(--rgb-b)">~11 B</text>
+        <text x="70" y="187" text-anchor="end" font-family="monospace" font-size="9.5" fill="var(--rgb-muted)">5V</text>
+        <text x="70" y="226" text-anchor="end" font-family="monospace" font-size="9.5" fill="var(--rgb-muted)">0V</text>
+        <line x1="76" y1="182" x2="364" y2="182" stroke="currentColor" stroke-opacity="0.14" stroke-dasharray="3 3" />
+        <line x1="76" y1="224" x2="364" y2="224" stroke="currentColor" stroke-opacity="0.26" />
+        <g data-el="fill-b" fill="var(--rgb-b)" fill-opacity="0.18"></g>
+        <path data-el="wave-b" d="" fill="none" stroke="var(--rgb-b)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+        <rect x="374" y="184" width="70" height="38" rx="7" fill="var(--rgb-pill-bg)" stroke="var(--rgb-b)" stroke-width="1.5" />
+        <text data-el="badge-b-pct" x="409" y="200" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="var(--rgb-b)">20%</text>
+        <text data-el="badge-b-val" x="409" y="215" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--rgb-muted)">val 51</text>
+
+        <!-- Etichette periodi -->
+        <text x="124" y="256" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--rgb-muted)">Periodo 1</text>
+        <text x="220" y="256" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--rgb-muted)">Periodo 2</text>
+        <text x="316" y="256" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--rgb-muted)">Periodo 3</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Pannello Codice C++ + Riepilogo Colore -->
+  <div class="rgb-bottom-grid">
+    <div class="rgb-swatch-box">
+      <div class="rgb-swatch" data-el="swatch"></div>
+      <div class="rgb-swatch-info">
+        <span class="rgb-stat-lbl">Colore risultante (Sintesi additiva)</span>
+        <strong class="rgb-swatch-val" data-out="rgb-text">rgb(204, 128, 51) · #CC8033</strong>
+        <span class="rgb-swatch-note" data-out="color-note">Miscela personalizzata di R, G e B.</span>
+      </div>
+    </div>
+
+    <div class="rgb-code-box">
+      <span class="rgb-stat-lbl">Istruzioni Arduino C++ in esecuzione</span>
+      <pre class="rgb-code" data-out="cpp-code">analogWrite(PIN_R, 204); // ~9  (80%)
+analogWrite(PIN_G, 128); // ~10 (50%)
+analogWrite(PIN_B, 51);  // ~11 (20%)</pre>
+    </div>
+  </div>
+</div>
+
+<style>
+  .rgb-header {
+    margin-bottom: 0.85rem;
+  }
+  .rgb-badge {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: var(--diag-accent-soft);
+    color: var(--sl-color-accent);
+    margin-bottom: 0.3rem;
+  }
+  .rgb-title {
+    margin: 0;
+    font-size: 1.12rem;
+    color: var(--sl-color-accent-high);
+  }
+  .rgb-sub {
+    margin: 0.25rem 0 0;
+    font-size: 0.9rem;
+    color: var(--diag-muted);
+  }
+  .rgb-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.9rem;
+  }
+  .rgb-preset-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    min-height: 40px;
+    padding: 0.4rem 0.78rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    color: var(--diag-text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .rgb-preset-btn:hover {
+    background: var(--diag-surface-2);
+    border-color: var(--sl-color-accent);
+  }
+  .rgb-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.55);
+    flex-shrink: 0;
+  }
+  .rgb-sliders {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 0.95rem;
+  }
+  @media (max-width: 780px) {
+    .rgb-sliders {
+      grid-template-columns: 1fr;
+    }
+  }
+  .rgb-slider-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.7rem 0.85rem;
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+  }
+  .rgb-slider-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    font-size: 0.86rem;
+  }
+  .rgb-ch-name {
+    font-weight: 700;
+    color: var(--diag-text);
+  }
+  .rgb-ch-val {
+    font-family: var(--sl-font-mono);
+    font-size: 0.86rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .rgb-card-r .rgb-ch-val { color: #f87171; }
+  .rgb-card-g .rgb-ch-val { color: #22ff88; }
+  .rgb-card-b .rgb-ch-val { color: #60a5fa; }
+  :global(:root[data-theme='light']) .rgb-card-r .rgb-ch-val { color: #dc2626; }
+  :global(:root[data-theme='light']) .rgb-card-g .rgb-ch-val { color: #15803d; }
+  :global(:root[data-theme='light']) .rgb-card-b .rgb-ch-val { color: #2563eb; }
+
+  .rgb-range {
+    width: 100%;
+    height: 8px;
+    cursor: pointer;
+  }
+  .rgb-range-r { accent-color: #ef4444; }
+  .rgb-range-g { accent-color: #22c55e; }
+  .rgb-range-b { accent-color: #3b82f6; }
+
+  .rgb-visual-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.38fr);
+    gap: 0.9rem;
+    margin-bottom: 0.9rem;
+  }
+  @media (max-width: 860px) {
+    .rgb-visual-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .rgb-card {
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .rgb-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--sl-color-accent-high);
+  }
+  .rgb-pill {
+    font-family: var(--sl-font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.16rem 0.5rem;
+    border-radius: 999px;
+    background: var(--diag-accent-soft);
+    color: var(--sl-color-accent);
+    border: 1px solid var(--diag-border);
+  }
+  .rgb-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    color: var(--diag-text);
+    --rgb-r: #f87171;
+    --rgb-g: #22ff88;
+    --rgb-b: #60a5fa;
+    --rgb-gnd: #94a3b8;
+    --rgb-muted: #9ec5ad;
+    --rgb-stroke: #cbd5e1;
+    --rgb-base: #1e293b;
+    --rgb-pill-bg: #060b08;
+  }
+  :global(:root[data-theme='light']) .rgb-svg {
+    --rgb-r: #dc2626;
+    --rgb-g: #15803d;
+    --rgb-b: #2563eb;
+    --rgb-gnd: #475569;
+    --rgb-muted: #456855;
+    --rgb-stroke: #334155;
+    --rgb-base: #cbd5e1;
+    --rgb-pill-bg: #ffffff;
+  }
+
+  .rgb-bottom-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.38fr);
+    gap: 0.9rem;
+    align-items: stretch;
+  }
+  @media (max-width: 860px) {
+    .rgb-bottom-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .rgb-swatch-box,
+  .rgb-code-box {
+    border-radius: 10px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+    padding: 0.75rem 0.9rem;
+  }
+  .rgb-swatch-box {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .rgb-swatch {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    border: 2px solid var(--diag-border);
+    flex-shrink: 0;
+  }
+  .rgb-swatch-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+  .rgb-stat-lbl {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--diag-muted);
+    margin-bottom: 0.2rem;
+  }
+  .rgb-swatch-val {
+    font-family: var(--sl-font-mono);
+    font-size: 0.92rem;
+    color: var(--sl-color-accent-high);
+  }
+  .rgb-swatch-note {
+    font-size: 0.82rem;
+    color: var(--diag-muted);
+  }
+  .rgb-code {
+    margin: 0;
+    padding: 0.55rem 0.75rem;
+    border-radius: 8px;
+    background: var(--paper-code-bg);
+    color: var(--paper-code-text);
+    border: 1px solid var(--diag-border);
+    font-family: var(--sl-font-mono);
+    font-size: 0.84rem;
+    line-height: 1.5;
+    overflow-x: auto;
+  }
+</style>
+
+<script is:inline define:vars={{ id }}>
+  (() => {
+    const root = document.getElementById(id);
+    if (!root) return;
+
+    const sliderR = root.querySelector('input[data-ch="r"]');
+    const sliderG = root.querySelector('input[data-ch="g"]');
+    const sliderB = root.querySelector('input[data-ch="b"]');
+    const presetBtns = Array.from(root.querySelectorAll('.rgb-preset-btn'));
+
+    const outR = root.querySelector('[data-out="r-val"]');
+    const outG = root.querySelector('[data-out="g-val"]');
+    const outB = root.querySelector('[data-out="b-val"]');
+    const outHexBadge = root.querySelector('[data-out="hex-badge"]');
+    const outRgbText = root.querySelector('[data-out="rgb-text"]');
+    const outColorNote = root.querySelector('[data-out="color-note"]');
+    const outCpp = root.querySelector('[data-out="cpp-code"]');
+
+    const ledDome = root.querySelector('[data-el="led-dome"]');
+    const ledHalo = root.querySelector('[data-el="led-halo"]');
+    const halo0 = root.querySelector('[data-el="halo-stop-0"]');
+    const halo1 = root.querySelector('[data-el="halo-stop-1"]');
+    const halo2 = root.querySelector('[data-el="halo-stop-2"]');
+    const swatch = root.querySelector('[data-el="swatch"]');
+
+    const tracks = [
+      { key: 'r', yTop: 26, yBot: 68 },
+      { key: 'g', yTop: 104, yBot: 146 },
+      { key: 'b', yTop: 182, yBot: 224 },
+    ];
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+
+    function toHex(n) {
+      return Number(n).toString(16).padStart(2, '0').toUpperCase();
+    }
+
+    function describeColor(r, g, b) {
+      if (r === 0 && g === 0 && b === 0) return 'Tutti i canali a 0 (Duty Cycle 0%): LED completamente spento.';
+      if (r === 255 && g === 255 && b === 255) return 'Sintesi additiva piena (R+G+B al 100%): luce bianca.';
+      if (r === 255 && g === 0 && b === 0) return 'Solo canale Rosso acceso al 100% (5 V continui su ~9).';
+      if (r === 0 && g === 255 && b === 0) return 'Solo canale Verde acceso al 100% (5 V continui su ~10).';
+      if (r === 0 && g === 0 && b === 255) return 'Solo canale Blu acceso al 100% (5 V continui su ~11).';
+      if (r === 255 && g === 255 && b === 0) return 'Rosso + Verde → Giallo (sintesi additiva della luce).';
+      if (r === 0 && g === 255 && b === 255) return 'Verde + Blu → Ciano.';
+      if (r === 255 && g === 0 && b === 255) return 'Rosso + Blu → Magenta.';
+      return 'Miscela additiva proporzionale ai tre Duty Cycle PWM.';
+    }
+
+    function buildWave(track, val) {
+      const waveEl = root.querySelector(`[data-el="wave-${track.key}"]`);
+      const fillEl = root.querySelector(`[data-el="fill-${track.key}"]`);
+      const pctEl = root.querySelector(`[data-el="badge-${track.key}-pct"]`);
+      const valEl = root.querySelector(`[data-el="badge-${track.key}-val"]`);
+
+      const ratio = val / 255;
+      const pct = Math.round(ratio * 100);
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (valEl) valEl.textContent = `val ${val}`;
+
+      const x0 = 76;
+      const periodW = 96;
+      const periods = 3;
+      const { yTop, yBot } = track;
+      const h = yBot - yTop;
+
+      if (fillEl) fillEl.innerHTML = '';
+
+      let d = '';
+      if (val === 0) {
+        d = `M ${x0} ${yBot} L ${x0 + periodW * periods} ${yBot}`;
+      } else if (val === 255) {
+        d = `M ${x0} ${yTop} L ${x0 + periodW * periods} ${yTop}`;
+        if (fillEl) {
+          const rect = document.createElementNS(svgNS, 'rect');
+          rect.setAttribute('x', String(x0));
+          rect.setAttribute('y', String(yTop));
+          rect.setAttribute('width', String(periodW * periods));
+          rect.setAttribute('height', String(h));
+          fillEl.appendChild(rect);
+        }
+      } else {
+        const highW = Math.max(3, Math.min(periodW - 3, periodW * ratio));
+        for (let i = 0; i < periods; i++) {
+          const sx = x0 + i * periodW;
+          const mid = sx + highW;
+          const ex = sx + periodW;
+          if (i === 0) {
+            d += `M ${sx} ${yBot} L ${sx} ${yTop} L ${mid.toFixed(1)} ${yTop} L ${mid.toFixed(1)} ${yBot} L ${ex} ${yBot}`;
+          } else {
+            d += ` L ${sx} ${yTop} L ${mid.toFixed(1)} ${yTop} L ${mid.toFixed(1)} ${yBot} L ${ex} ${yBot}`;
+          }
+          if (fillEl) {
+            const rect = document.createElementNS(svgNS, 'rect');
+            rect.setAttribute('x', String(sx));
+            rect.setAttribute('y', String(yTop));
+            rect.setAttribute('width', highW.toFixed(1));
+            rect.setAttribute('height', String(h));
+            fillEl.appendChild(rect);
+          }
+        }
+      }
+
+      if (waveEl) waveEl.setAttribute('d', d);
+    }
+
+    function render() {
+      const r = Number(sliderR ? sliderR.value : 0);
+      const g = Number(sliderG ? sliderG.value : 0);
+      const b = Number(sliderB ? sliderB.value : 0);
+
+      const pctR = Math.round((r / 255) * 100);
+      const pctG = Math.round((g / 255) * 100);
+      const pctB = Math.round((b / 255) * 100);
+
+      if (outR) outR.textContent = `${r} (${pctR}%)`;
+      if (outG) outG.textContent = `${g} (${pctG}%)`;
+      if (outB) outB.textContent = `${b} (${pctB}%)`;
+
+      const hex = `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+      const rgbStr = `rgb(${r}, ${g}, ${b})`;
+      const maxCh = Math.max(r, g, b);
+
+      if (outHexBadge) outHexBadge.textContent = hex;
+      if (outRgbText) outRgbText.textContent = `${rgbStr} · ${hex}`;
+      if (outColorNote) outColorNote.textContent = describeColor(r, g, b);
+
+      if (swatch) {
+        swatch.style.background = maxCh === 0 ? '#111827' : rgbStr;
+        swatch.style.boxShadow = maxCh > 0 ? `0 0 18px rgba(${r},${g},${b},0.45)` : 'none';
+      }
+
+      const domeFill = maxCh === 0 ? 'rgba(148,163,184,0.28)' : rgbStr;
+      if (ledDome) ledDome.setAttribute('fill', domeFill);
+      if (halo0) halo0.setAttribute('stop-color', rgbStr);
+      if (halo1) halo1.setAttribute('stop-color', rgbStr);
+      if (halo2) halo2.setAttribute('stop-color', rgbStr);
+      if (ledHalo) ledHalo.setAttribute('opacity', (maxCh / 255 * 0.92).toFixed(2));
+
+      buildWave(tracks[0], r);
+      buildWave(tracks[1], g);
+      buildWave(tracks[2], b);
+
+      if (outCpp) {
+        outCpp.textContent =
+          `analogWrite(PIN_R, ${String(r).padStart(3, ' ')}); // ~9  (Duty ${pctR}%)\n` +
+          `analogWrite(PIN_G, ${String(g).padStart(3, ' ')}); // ~10 (Duty ${pctG}%)\n` +
+          `analogWrite(PIN_B, ${String(b).padStart(3, ' ')}); // ~11 (Duty ${pctB}%)`;
+      }
+    }
+
+    [sliderR, sliderG, sliderB].forEach((el) => {
+      if (el) el.addEventListener('input', render);
+    });
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const parts = (btn.dataset.rgb || '0,0,0').split(',').map(Number);
+        if (sliderR) sliderR.value = String(parts[0] || 0);
+        if (sliderG) sliderG.value = String(parts[1] || 0);
+        if (sliderB) sliderB.value = String(parts[2] || 0);
+        render();
+      });
+    });
+
+    render();
+  })();
+</script>

@@ -1,0 +1,106 @@
+---
+title: "1.4 La Breadboard e i Collegamenti Senza Saldature"
+description: "Come funziona la breadboard a 800 punti: piste metalliche interne, rail di alimentazione orizzontali, colonne verticali a-e e f-j, canale centrale isolante, cavi jumper e regole di cablaggio."
+---
+
+import BreadboardExplorerSim from '/src/components/lim/BreadboardExplorerSim.astro';
+
+### Introduzione
+
+Nella lezione precedente abbiamo imparato a leggere i resistori, a usare il multimetro e a testare i primi circuiti su **Tinkercad Circuits**. Ma quando passiamo dallo schermo del computer al banco di laboratorio reale, come facciamo a unire resistori, LED, pulsanti e relè senza dover saldare a stagno ogni singolo filo?
+
+La risposta è la **breadboard** (o *basetta sperimentale senza saldature*), lo strumento che utilizzeremo in tutte le esperienze pratiche di elettronica e, successivamente, con Arduino. Capire esattamente **come corrono le piste metalliche nascoste sotto i fori** è fondamentale: quasi tutti gli errori di cablaggio dei principianti (circuiti che non si accendono o cortocircuiti accidentali) nascono proprio dal non conoscere l'architettura interna della breadboard.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Come è Fatta una Breadboard a 800 Punti
+
+Sotto la griglia bianca di plastica piena di fori si nascondono minuscole **mollette metalliche conduttrici** disposte a passo standard di `2,54 mm` (un decimo di pollice), compatibile con quasi tutti i componenti elettronici didattici. Quando inserisci il piedino di un resistore o un filo in un foro, la molletta lo stringe meccanicamente e lo mette in contatto elettrico con tutti gli altri fori agganciati alla stessa barretta metallica.
+
+Una tipica **breadboard a 800 punti** (circa `830` fori effettivi) è organizzata in **tre zone distinte**:
+
+1. **Rail laterali di alimentazione (`+` rosso e `−` blu):** corrono lungo i due bordi esterni della breadboard. I fori lungo ciascuna riga sono uniti **orizzontalmente** tra loro: questo permette di portare una sola volta il polo positivo (`+`) sulla linea rossa e il negativo / massa (`GND`) sulla linea blu, per poi prelevarli comodamente da qualunque punto del circuito.
+2. **Area centrale di prototipazione (colonne `a–e` e `f–j`):** è il cuore dove si montano i componenti. Qui i fori sono collegati **verticalmente a gruppi di 5**: i cinque fori `1a, 1b, 1c, 1d, 1e` formano un unico nodo elettrico, ma sono completamente isolati dalla colonna `2` adiacente e dalla fascia inferiore `1f–1j`.
+3. **Canale (solco) centrale isolante:** è la scanalatura che divide a metà la breadboard separando le righe `a–e` dalle righe `f–j`. Non è solo un elemento estetico: serve apposta per montare **"a cavallo"** componenti a doppia fila di piedini — come **pulsanti a 4 pin**, **relè** e **circuiti integrati DIP** — senza mettere in cortocircuito i piedini opposti!
+
+| Zona della Breadboard | Orientamento delle piste interne | Quanti fori sono uniti insieme? | Uso principale |
+| :--- | :--- | :--- | :--- |
+| **Rail rosso (`+`)** | Orizzontale (lungo il bordo) | Tutta la fila (o metà se la riga si interrompe) | Distribuzione alimentazione positiva (`+5 V`, `+9 V`, ecc.) |
+| **Rail blu (`−`)** | Orizzontale (lungo il bordo) | Tutta la fila (o metà se la riga si interrompe) | Distribuzione massa comune (`GND`, `0 V`) |
+| **Area `a–e` e `f–j`** | Verticale (per colonna numerata) | Gruppi di **5 fori** per lato | Collegamento dei piedini dei componenti (nodi del circuito) |
+| **Canale centrale** | Isolante (nessuna connessione) | `0` — separa `a–e` da `f–j` | Alloggiamento a cavallo di pulsanti, relè e chip |
+
+#### 2. Esplora le Piste Interne alla LIM
+
+Tocca o clicca qualsiasi foro sulla breadboard interattiva qui sotto — oppure usa i pulsanti **`Raggi X`**, **`Rail + / −`**, **`Colonne + Solco`** ed **`Errore Cortocircuito vs OK`** — per vedere immediatamente quali fori sono collegati elettricamente sotto la plastica:
+
+<BreadboardExplorerSim />
+
+#### 3. I Cavi Jumper e il Codice Colore in Laboratorio
+
+Per collegare tra loro due colonne diverse della breadboard, unire i rail di alimentazione o collegare sensori e schede, utilizziamo i **cavi jumper** (ponticelli flessibili). Esistono in tre varianti, identificate dal tipo di terminale alle due estremità:
+
+*   **Maschio–Maschio (`M–M`):** puntali metallici rigidi su entrambi i lati; sono i più usati sulla breadboard per collegare foro con foro e per andare dalla breadboard ai connettori femmina di Arduino.
+*   **Femmina–Maschio (`F–M`):** un connettore femmina da un lato e un puntale maschio dall'altro; servono per collegare moduli dotati di pin maschi sporgenti direttamente ai fori della breadboard.
+*   **Femmina–Femmina (`F–F`):** fori femmina su entrambi i lati; utili per collegare direttamente tra loro due moduli esterni con pin maschi.
+
+Anche se internamente il rame di tutti i cavi jumper è identico, adottare un **codice colore ordinato** fin dal primo circuito evita errori grossolani:
+*   **Rosso:** alimentazione positiva (`+`).
+*   **Nero o Blu:** massa / polo negativo (`−` / `GND`).
+*   **Altri colori (giallo, verde, arancione, bianco):** segnali e collegamenti intermedi tra componenti.
+
+#### 4. I 3 Errori Più Frequenti sulla Breadboard (e Come Evitarli)
+
+1.  **Inserire entrambi i piedini di un componente nella stessa colonna verticale:** se metti le due gambe di un resistore o di un LED nei fori `8b` e `8d`, la barretta metallica sottostante li mette in **cortocircuito** (la corrente scorre nella pista metallica saltando il componente!). Un componente a 2 piedini va sempre posizionato tra **due colonne diverse** (es. `12c` e `15c`) oppure **a cavallo del canale centrale** (es. `12e` e `12f`).
+2.  **Dimenticare che i rail superiore e inferiore sono separati:** collegare il `+` sul rail rosso in alto **non** alimenta automaticamente il rail rosso in basso, a meno che non li colleghi con un ponticello rosso! Inoltre, su molte breadboard lunghe a 800 punti, la riga colorata si spezza al centro (dopo 25 fori): se c'è un'interruzione nella serigrafia, anche la pista metallica sotto è divisa in due metà.
+3.  **Inserire i piedini "a metà" o piegati:** spingi sempre i terminali verticalmente fino in fondo con delicatezza; un piedino inserito in modo precario crea falsi contatti difficili da individuare.
+
+:::tip[Idea chiave]
+La breadboard non è una griglia uniforme: i **rail laterali** collegano in **orizzontale**, mentre le **colonne centrali** collegano in **verticale a blocchi di 5 fori** separati dal solco centrale. Se ricordi questa regola e usi il rosso per `+` e il nero/blu per `−`, monti qualsiasi circuito al primo colpo.
+:::
+
+:::caution[Errore tipico in verifica]
+Confondere l'orientamento delle piste: molti studenti pensano che i fori della stessa riga alfabetica (es. `1c, 2c, 3c, 4c`) siano collegati tra loro! Al contrario, sono collegati i fori della **stessa colonna numerica** (`1a, 1b, 1c, 1d, 1e`), mentre `1c` e `2c` sono elettricamente isolati.
+:::
+
+:::tip[Laboratorio collegato]
+Prima di montare qualsiasi circuito reale su breadboard, esercitati sempre prima su **Tinkercad Circuits** (dove la breadboard illumina in verde i fori collegati al passaggio del mouse!), partendo da [Lab 1.1 — Primi passi su Tinkercad: Resistori e Multimetro](/info_reti_seconda/lezioni/01-elettricita-e-circuiti/lab/01-tinkercad-multimetro/).
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Se inserisco un filo nel foro <code>7b</code>, quali altri fori della breadboard sono collegati elettricamente a quel filo?</summary>
+  <p>Tutti gli altri quattro fori della stessa semicolonna superiore: <code>7a</code>, <code>7c</code>, <code>7d</code> e <code>7e</code>. I fori <code>7f–7j</code> sono invece isolati dal canale centrale.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Collegando il polo positivo della batteria al rail rosso superiore, anche il rail rosso inferiore riceve automaticamente tensione.</summary>
+  <p><strong>Falso.</strong> I rail superiore e inferiore sono fisicamente separati; per avere alimentazione su entrambi i lati occorre unirli con due ponticelli (uno rosso per <code>+</code> e uno nero/blu per <code>−</code>).</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Uno studente monta un resistore inserendo un piedino in <code>10b</code> e l'altro in <code>10e</code>. Perché il resistore non produce alcuna caduta di tensione nel circuito?</summary>
+  <p>Perché <code>10b</code> e <code>10e</code> appartengono alla stessa colonna verticale da 5 fori: la barretta metallica interna cortocircuita i due terminali del resistore. Occorre spostare uno dei due piedini su una colonna diversa (es. <code>14b</code>) oppure oltre il canale centrale (es. <code>10f</code>).</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **Breadboard a 800 punti:** basetta di prototipazione senza saldature che usa mollette metalliche interne per collegare temporaneamente i componenti.
+*   **Rail esterni (`+` / `−`):** piste collegate **orizzontalmente**, ideali per distribuire alimentazione e massa (`GND`).
+*   **Area centrale (`a–e` e `f–j`):** piste collegate **verticalmente** in blocchi da 5 fori per ogni numero di colonna.
+*   **Canale centrale isolante:** divide la parte superiore da quella inferiore, permettendo di montare a cavallo pulsanti a 4 pin, relè e chip DIP.
+*   **Cavi jumper (`M–M`, `F–M`, `F–F`):** convenzione cromatica rosso (`+`), nero/blu (`−`/`GND`), altri colori per i segnali.
+
+---
+
+### Glossario
+
+*   **Breadboard:** Basetta sperimentale senza saldature dotata di piste metalliche interne a passo `2,54 mm` per assemblare e testare rapidamente prototipi di circuiti elettronici.
+*   **Canale centrale (solco isolante):** Scanalatura longitudinale che isola elettricamente la metà superiore (`a–e`) da quella inferiore (`f–j`) della breadboard.
+*   **Cavo jumper:** Cavetto flessibile munito di terminali maschio o femmina (`M–M`, `F–M`, `F–F`) usato per effettuare collegamenti rapidi su breadboard e schede elettroniche.
+*   **Rail di alimentazione (bus):** Fila orizzontale esterna della breadboard, contrassegnata in rosso (`+`) e blu (`−`), dedicata a distribuire tensione di alimentazione e massa lungo tutto il circuito.

@@ -47,61 +47,49 @@ export default defineConfig({
 			],
 			sidebar: [
 				{
-					label: '📚 Teoria',
+					label: 'Introduzione al Corso',
+					link: '/lezioni/',
+				},
+				{
+					label: '⚡ Modulo 1 — Elettricità & Circuiti',
+					collapsed: true,
 					items: [
+						{ slug: 'lezioni/01-elettricita-e-circuiti/00-overview' },
+						{ slug: 'lezioni/01-elettricita-e-circuiti/01-fondamenti-elettricita' },
+						{ slug: 'lezioni/01-elettricita-e-circuiti/02-legge-di-ohm' },
+						{ slug: 'lezioni/01-elettricita-e-circuiti/03-grandezze-elettriche-e-multimetro' },
+						{ slug: 'lezioni/01-elettricita-e-circuiti/04-breadboard' },
+						{ slug: 'lezioni/01-elettricita-e-circuiti/05-circuiti-elettrici' },
+						{ slug: 'lezioni/01-elettricita-e-circuiti/06-analogico-vs-digitale' },
+						{ slug: 'lezioni/01-elettricita-e-circuiti/07-led' },
+						{ slug: 'lezioni/01-elettricita-e-circuiti/08-rele' },
+						{ slug: 'lezioni/01-elettricita-e-circuiti/09-ripasso' },
 						{
-							label: 'Introduzione al Corso',
-							link: '/lezioni/',
+							label: '🧪 Laboratorio Modulo 1',
+							collapsed: false,
+							autogenerate: { directory: 'lezioni/01-elettricita-e-circuiti/lab' },
 						},
-						{
-							label: '⚡ Elettricità & Circuiti',
-							autogenerate: { directory: 'lezioni/01-elettricita-e-circuiti' },
-							collapsed: true,
-						},
-						{
-							label: '♾️ Arduino',
-							autogenerate: { directory: 'lezioni/03-arduino' },
-							collapsed: true,
-						},
-						{
-							label: '💻 Programmazione 1',
-							collapsed: true,
-							items: [
-								{ slug: 'lezioni/04-programmazione-1/00-overview' },
-								{ slug: 'lezioni/04-programmazione-1/01-basi' },
-								{ slug: 'lezioni/04-programmazione-1/02-costanti-variabili' },
-								{ slug: 'lezioni/04-programmazione-1/03-funzioni' },
-								{ slug: 'lezioni/04-programmazione-1/04-setup' },
-								{ slug: 'lezioni/04-programmazione-1/05-loop' },
-								{ slug: 'lezioni/04-programmazione-1/06-if' },
-								{ slug: 'lezioni/04-programmazione-1/07-logica-booleana' },
-								{ slug: 'lezioni/04-programmazione-1/08-switch' },
-								{
-									label: '🔄️ 3.9 Cicli',
-									autogenerate: { directory: 'lezioni/04-programmazione-1/09-cicli' },
-									collapsed: true,
-								},
-								{ slug: 'lezioni/04-programmazione-1/10-array' },
-								{ slug: 'lezioni/04-programmazione-1/11-ripasso' }
-							]
-						},
-						{
-							label: '🖥️ Programmazione 2',
-							autogenerate: { directory: 'lezioni/05-programmazione-2' },
-							collapsed: true,
-						}
-					]
+					],
 				},
 				{
-					label: '📝 Esercizi',
-					autogenerate: { directory: 'esercizi' },
+					label: '♾️ Modulo 2 — Arduino',
 					collapsed: true,
+					items: [
+						{ slug: 'lezioni/02-arduino/00-overview' },
+						{ slug: 'lezioni/02-arduino/01-storia-e-open-source' },
+						{ slug: 'lezioni/02-arduino/02-scheda-e-sicurezza' },
+						{ slug: 'lezioni/02-arduino/03-breadboard-alimentazione-ide' },
+						{ slug: 'lezioni/02-arduino/04-uscite-digitali-pwm-rgb' },
+						{ slug: 'lezioni/02-arduino/05-ingressi-digitali-pulsanti' },
+						{ slug: 'lezioni/02-arduino/06-ingressi-analogici-seriale' },
+						{ slug: 'lezioni/02-arduino/07-ripasso' },
+						{
+							label: '🧪 Laboratorio Modulo 2',
+							collapsed: false,
+							autogenerate: { directory: 'lezioni/02-arduino/lab' },
+						},
+					],
 				},
-				{
-					label: '🛠️ Attività LAB',
-					autogenerate: { directory: 'progetti' },
-					collapsed: true,
-				}
 			],
 		}),
 	],

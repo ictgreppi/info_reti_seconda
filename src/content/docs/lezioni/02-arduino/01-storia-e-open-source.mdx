@@ -1,0 +1,174 @@
+---
+title: "2.1 Storia di Arduino e Open Source Hardware"
+description: "Come nasce Arduino a Ivrea nel 2005, il significato dell'Open Source Hardware, le schede compatibili UNO R3 e la differenza tra microcontrollore e microprocessore."
+---
+
+import ArduinoStoriaMcuSim from '/src/components/lim/ArduinoStoriaMcuSim.astro';
+
+### Introduzione
+
+Nel Modulo 1 abbiamo costruito circuiti interamente **cablati**: per cambiare il funzionamento di una lampada, di un LED o di un relè bisognava staccare fisicamente i fili, sostituire un resistore o riprogettare l'intero collegamento. Ma come fanno gli oggetti elettronici moderni — un termostato intelligente, una sbarra automatica, un semaforo stradale o una stampante 3D — a prendere decisioni diverse al variare delle condizioni esterne?
+
+La risposta sta nel passaggio dall'elettronica puramente cablata ai **sistemi programmabili**, in cui un minuscolo chip esegue istruzioni software e controlla in tempo reale sensori e attuatori. In questa prima lezione del Modulo 2 scopriremo **come è nato Arduino** proprio in Italia, perché la sua filosofia **Open Source Hardware** ha cambiato la didattica e l'industria dei prototipi, e quando conviene scegliere un **microcontrollore** come Arduino UNO rispetto a un computer completo come un PC o un Raspberry Pi.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Le Origini a Ivrea (2005) e l'Eredità di Wiring
+
+La storia di Arduino inizia in Piemonte, a **Ivrea** (città già celebre nel Novecento per l'Olivetti), all'interno dell'**Interaction Design Institute Ivrea (IDII)**, una scuola post-laurea dedicata al design interattivo.
+
+All'inizio degli anni Duemila, gli studenti che volevano inserire un po' di elettronica nei loro prototipi si scontravano con due ostacoli enormi: le schede didattiche disponibili sul mercato costavano spesso oltre **100 dollari** ed erano complesse da programmare, richiedendo strumenti proprietari e conoscenze avanzate di elettronica digitale.
+
+Nel **2003**, lo studente colombiano **Hernando Barragán**, per la sua tesi di master all'IDII seguita da Massimo Banzi e Casey Reas, progettò **Wiring**: una scheda elettronica abbinata a un ambiente di programmazione semplificato basato su due blocchi intuitivi (`setup` e `loop`). Fu una svolta concettuale decisiva.
+
+Nel **2005**, con l'obiettivo di rendere lo strumento ancora più economico (intorno ai 30 euro), facile da collegare al computer e immediato per tutti gli studenti del laboratorio, un gruppo di cinque fondatori sviluppò una nuova piattaforma evoluta partendo dall'eredità di Wiring:
+
+* **Massimo Banzi** (docente italiano all'IDII, promotore del progetto);
+* **David Cuartielles** (ingegnere spagnolo, esperto di microcontrollori);
+* **Tom Igoe** (docente statunitense di *physical computing*);
+* **Gianluca Martino** (tecnico elettronico italiano, progettista hardware della prima produzione);
+* **David Mellis** (ricercatore statunitense, sviluppatore del software IDE).
+
+E il nome **Arduino**? Non è un acronimo tecnico: deriva semplicemente dal **bar "Arduino"** di Ivrea, il locale in cui il gruppo si ritrovava la sera per discutere del progetto, a sua volta intitolato ad **Arduino d'Ivrea**, marchese e re d'Italia nell'anno `1002`.
+
+#### 2. Filosofia Open Source Hardware e Movimento Maker
+
+La mossa che ha reso Arduino famoso in tutto il pianeta non è stata una tecnologia segreta, ma esattamente il contrario: la scelta dell'**Open Source Hardware** (*hardware a sorgente aperta*).
+
+Nel mondo del software, *open source* significa pubblicare il codice sorgente affinché chiunque possa leggerlo, studiarlo, migliorarlo e ridistribuirlo. Il team di Arduino applicò questo stesso principio agli oggetti fisici, pubblicando online con licenza libera:
+
+* gli **schemi elettrici** completi della scheda;
+* i file del **circuito stampato (PCB)** e l'elenco dei componenti;
+* il codice del **bootloader** (il piccolo software precaricato sul chip che consente di programmarlo via USB);
+* il codice dell'**ambiente di sviluppo (Arduino IDE)** e le librerie ufficiali.
+
+Questa scelta ha avuto due conseguenze enormi:
+
+1. **Esplosione del Movimento Maker:** studenti, insegnanti, hobbisti e piccole aziende di tutto il mondo hanno iniziato a condividere progetti, schemi, librerie per sensori e guide gratuite, abbattendo le barriere d'ingresso alla robotica e all'Internet delle Cose (IoT).
+2. **Nascita delle schede compatibili UNO R3:** le licenze Open Source proteggono il **marchio registrato "Arduino"** (che può essere stampato solo sulle schede ufficiali), ma consentono legalmente ad altri produttori di costruire **schede 100% compatibili UNO R3** identiche a livello elettrico, meccanico e software.
+
+> **In laboratorio:** Le schede compatibili UNO R3 che utilizziamo nel nostro kit di laboratorio montano la stessa architettura della scheda Arduino UNO originale, hanno la stessa disposizione dei pin e si programmano esattamente con lo stesso software **Arduino IDE 2**. Conoscere Arduino UNO significa saper lavorare su milioni di schede identiche in tutto il mondo!
+
+#### 3. Microcontrollore (Arduino UNO) vs Microprocessore (PC / Raspberry Pi)
+
+Una domanda ricorrente quando si incontra Arduino per la prima volta è: *"Arduino è un piccolo computer come un PC o un Raspberry Pi?"*
+La risposta tecnica è **no**, ed è una distinzione fondamentale in elettronica e informatica.
+
+* **Arduino UNO** è basato su un **microcontrollore (MCU — MicroController Unit)**: un singolo circuito integrato che racchiude al proprio interno una CPU semplice, pochissima memoria e le periferiche di ingresso/uscita (pin digitali, PWM, convertitore analogico-digitale). **Non ha un sistema operativo**: appena riceve corrente, esegue direttamente e all'infinito il singolo programma caricato in memoria.
+* Un **PC** o un **Raspberry Pi** è basato su un **microprocessore (MPU / SoC)** ad alte prestazioni affiancato da gigabyte di RAM esterna, memorie di massa (SSD o scheda microSD), schede grafiche e di rete. Esegue un **sistema operativo completo** (Windows, Linux, macOS) capace di far girare molte applicazioni contemporaneamente (*multitasking*).
+
+| Caratteristica | Microcontrollore (`Arduino UNO`) | Microprocessore (`PC / Raspberry Pi`) |
+| :--- | :--- | :--- |
+| **Sistema operativo** | Nessuno (esegue direttamente 1 sketch) | Completo (Linux, Windows, macOS) |
+| **Tempo di avvio** | Istantaneo (meno di `1 s`) | Decine di secondi (boot del sistema) |
+| **Frequenza e memoria** | `16 MHz` · `32 KB` Flash · `2 KB` SRAM | `1,5–5 GHz` · `1–32 GB` RAM · `GB/TB` di disco |
+| **Consumo energetico** | Bassissimo (pochi decimi di watt, ideale a batteria) | Medio-alto (da alcuni watt a centinaia di watt) |
+| **Controllo tempo reale** | Elevatissimo (risposta precisa al microsecondo) | Limitato (il sistema operativo gestisce molti processi) |
+| **Interazione fisica (I/O)** | Pin digitali, PWM e ingressi analogici (ADC) integrati | Richiede interfacce o convertitori esterni per l'analogico |
+| **Ambiti ideali** | Sensori, termostati, allarmi, sbarre, robotica di base | Web server, video 4K, database, AI, interfaccia grafica |
+
+#### 4. Architettura a Confronto: Uno Sguardo d'Insieme
+
+Lo schema seguente riassume visivamente la differenza strutturale tra la logica compatta e diretta di un microcontrollore e l'architettura stratificata di un sistema a microprocessore.
+
+<figure class="schema-svg">
+  <svg viewBox="0 0 760 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Confronto architetturale tra Microcontrollore Arduino UNO e Microprocessore PC o Raspberry Pi">
+    <rect x="18" y="18" width="340" height="274" rx="12" fill="var(--diag-surface)" stroke="var(--diag-accent)" stroke-width="2" />
+    <rect x="18" y="18" width="340" height="44" rx="12" fill="var(--diag-accent-soft)" />
+    <line x1="18" y1="62" x2="358" y2="62" stroke="var(--diag-border)" stroke-width="1.5" />
+    <text x="188" y="45" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="800" fill="var(--diag-accent)">MICROCONTROLLORE (Arduino UNO)</text>
+    <rect x="40" y="78" width="296" height="94" rx="9" fill="var(--diag-bg)" stroke="var(--diag-border)" stroke-width="1.6" />
+    <text x="188" y="100" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="var(--diag-text)">ATmega328P — Tutto in un solo chip</text>
+    <rect x="52" y="114" width="84" height="44" rx="6" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.2" />
+    <text x="94" y="133" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-accent)">CPU 8-bit</text>
+    <text x="94" y="149" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--diag-muted)">16 MHz</text>
+    <rect x="146" y="114" width="84" height="44" rx="6" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.2" />
+    <text x="188" y="133" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-accent)">Flash</text>
+    <text x="188" y="149" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--diag-muted)">32 KB</text>
+    <rect x="240" y="114" width="84" height="44" rx="6" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.2" />
+    <text x="282" y="133" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-accent)">SRAM / ADC</text>
+    <text x="282" y="149" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--diag-muted)">2 KB · 10 bit</text>
+    <line x1="188" y1="172" x2="188" y2="196" stroke="var(--diag-accent)" stroke-width="2.2" />
+    <polygon points="182,191 194,191 188,199" fill="var(--diag-accent)" />
+    <rect x="40" y="202" width="296" height="38" rx="8" fill="var(--diag-green-soft)" stroke="var(--diag-green)" stroke-width="1.4" />
+    <text x="188" y="225" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="var(--diag-text)">Pin I/O diretti: LED · Sensori · Pulsanti · Buzzer</text>
+    <text x="188" y="268" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-muted)">Avvio &lt; 1 s · Nessun OS · Real-Time</text>
+    <circle cx="380" cy="155" r="19" fill="var(--diag-bg)" stroke="var(--diag-amber)" stroke-width="2" />
+    <text x="380" y="160" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="var(--diag-amber)">VS</text>
+    <rect x="402" y="18" width="340" height="274" rx="12" fill="var(--diag-surface)" stroke="var(--diag-amber)" stroke-width="2" />
+    <rect x="402" y="18" width="340" height="44" rx="12" fill="var(--diag-amber-soft)" />
+    <line x1="402" y1="62" x2="742" y2="62" stroke="var(--diag-border)" stroke-width="1.5" />
+    <text x="572" y="45" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="800" fill="var(--diag-amber)">MICROPROCESSORE (PC / Raspberry Pi)</text>
+    <rect x="424" y="78" width="296" height="94" rx="9" fill="var(--diag-bg)" stroke="var(--diag-border)" stroke-width="1.6" />
+    <text x="572" y="100" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="var(--diag-text)">CPU Multi-Core + Moduli Esterni</text>
+    <rect x="436" y="114" width="84" height="44" rx="6" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.2" />
+    <text x="478" y="133" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-amber)">RAM</text>
+    <text x="478" y="149" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--diag-muted)">1–32 GB</text>
+    <rect x="530" y="114" width="84" height="44" rx="6" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.2" />
+    <text x="572" y="133" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-amber)">SSD / SD</text>
+    <text x="572" y="149" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--diag-muted)">Archivio OS</text>
+    <rect x="624" y="114" width="84" height="44" rx="6" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.2" />
+    <text x="666" y="133" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-amber)">GPU / Rete</text>
+    <text x="666" y="149" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--diag-muted)">Video · Wi-Fi</text>
+    <line x1="572" y1="172" x2="572" y2="196" stroke="var(--diag-amber)" stroke-width="2.2" />
+    <polygon points="566,191 578,191 572,199" fill="var(--diag-amber)" />
+    <rect x="424" y="202" width="296" height="38" rx="8" fill="var(--diag-amber-soft)" stroke="var(--diag-amber)" stroke-width="1.4" />
+    <text x="572" y="225" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="var(--diag-text)">Sistema Operativo (Linux / Windows / macOS)</text>
+    <text x="572" y="268" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-muted)">Multitasking · Browser · Database · Video</text>
+  </svg>
+  <figcaption>Figura 1: Confronto tra l'architettura integrata di un microcontrollore (Arduino UNO) e un sistema completo a microprocessore (PC o Raspberry Pi).</figcaption>
+</figure>
+
+Esplora le tappe storiche di Arduino e metti alla prova la classe con la sfida interattiva qui sotto.
+
+<ArduinoStoriaMcuSim />
+
+:::tip[Idea chiave]
+Non esiste una scheda "migliore in assoluto": **Arduino UNO** eccelle quando serve leggere sensori, comandare attuatori in tempo reale e consumare pochissima energia; **PC e Raspberry Pi** sono indispensabili quando servono un sistema operativo, grafica complessa, database o traffico di rete pesante.
+:::
+
+:::caution[Errore tipico in verifica]
+Confondere **"Open Source Hardware"** con *"senza regole"* o pensare che una scheda compatibile UNO R3 sia un "prodotto falso" che funziona diversamente: i progetti elettrici di Arduino sono legalmente aperti e le schede compatibili UNO R3 eseguono lo stesso identico software dell'originale. L'unica cosa riservata all'azienda originale è il **marchio commerciale** stampato sulla scheda.
+:::
+
+---
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> In quale città e in quale anno nasce il progetto Arduino, e da quale progetto precedente eredita la struttura <code>setup()</code> / <code>loop()</code>?</summary>
+  <p>Arduino nasce a <strong>Ivrea</strong> nel <strong>2005</strong> presso l'Interaction Design Institute Ivrea (IDII), evolvendo l'esperienza del progetto <strong>Wiring</strong> creato nel 2003 da Hernando Barragán.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Per eseguire uno sketch su Arduino UNO bisogna prima installare un sistema operativo leggero come Linux sulla scheda.</summary>
+  <p><strong>Falso.</strong> Arduino UNO monta un <strong>microcontrollore</strong> (ATmega328P) e non usa alcun sistema operativo: all'accensione avvia istantaneamente l'unico programma salvato nella propria memoria Flash.</p>
+</details>
+
+<details>
+  <summary><strong>3. Scegli la piattaforma:</strong> Devi realizzare un irrigatore automatico da balcone che legge un sensore di umidità del terreno, attiva una piccola elettrovalvola e funziona a batteria per settimane. Sceglieresti Arduino UNO o un PC portatile? Motiva brevemente.</summary>
+  <p><strong>Arduino UNO.</strong> È un compito semplice, dedicato e ripetitivo che richiede bassissimo consumo energetico, lettura diretta del sensore e avvio immediato senza necessità di sistema operativo o schermo.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Nascita a Ivrea (2005):** Arduino nasce all'IDII da cinque fondatori (Banzi, Cuartielles, Igoe, Martino, Mellis) sull'eredità di **Wiring** (2003), per rendere l'elettronica programmabile economica e accessibile.
+* **Open Source Hardware:** Schemi elettrici, PCB, bootloader e software IDE sono rilasciati pubblicamente; questo ha alimentato il Movimento Maker e la nascita di librerie gratuite per ogni sensore.
+* **Schede compatibili UNO R3:** Grazie alle licenze aperte, esistono schede 100% compatibili con Arduino UNO, identiche dal punto di vista elettrico e programmabili con lo stesso IDE.
+* **Microcontrollore (MCU):** Integra CPU, piccole memorie e pin I/O in un solo chip; lavora senza sistema operativo, si avvia in meno di un secondo ed è ideale per il controllo fisico in tempo reale.
+* **Microprocessore (MPU):** Alimenta PC e Raspberry Pi; usa un sistema operativo completo, gestisce multitasking, grafica e rete, ma consuma più energia ed è sovradimensionato per semplici controlli hardware.
+
+---
+
+### Glossario
+
+* **Bootloader:** Piccolo programma residente nella memoria del microcontrollore che consente di caricare nuovi sketch direttamente dalla porta USB senza programmatori hardware esterni.
+* **Maker Movement:** Movimento culturale e tecnologico nato attorno all'elettronica open source, alla stampa 3D e alla condivisione libera di progetti prototipali.
+* **Microcontrollore (MCU):** Circuito integrato compatto che include CPU, memorie e periferiche di I/O su un unico chip, progettato per svolgere un compito dedicato in tempo reale senza sistema operativo.
+* **Microprocessore (MPU):** Unità centrale di calcolo ad alte prestazioni che collabora con memorie esterne e un sistema operativo per eseguire applicazioni generiche e complesse.
+* **Open Source Hardware:** Hardware i cui progetti costruttivi (schemi elettrici, layout del circuito stampato e documentazione) sono resi pubblici affinché chiunque possa studiarli, modificarli e produrne varianti compatibili.
+* **Sketch:** Il nome utilizzato nell'ecosistema Arduino per indicare un programma scritto nell'IDE e destinato a essere caricato sulla scheda.

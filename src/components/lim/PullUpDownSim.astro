@@ -8,9 +8,18 @@ const id = 'lim-pull-' + Math.random().toString(36).slice(2, 8);
       <span class="pull-badge">Laboratorio Interattivo LIM</span>
       <h4 class="pull-title">Ingresso Flottante, Pull-Down, Pull-Up e <code>INPUT_PULLUP</code></h4>
     </div>
-    <p class="pull-sub">Scegli la configurazione elettrica, poi premi (o blocca) il pulsante per osservare cosa legge <code>digitalRead(2)</code>.</p>
+    <p class="pull-sub">Scegli il dispositivo di ingresso e la configurazione elettrica, poi azionalo per osservare cosa legge <code>digitalRead(2)</code>.</p>
   </div>
 
+  <!-- Selettore Dispositivo di ingresso -->
+  <div class="pull-device-row" role="group" aria-label="Dispositivo di ingresso digitale">
+    <span class="pull-device-lbl">Dispositivo:</span>
+    <button type="button" class="pull-dev-btn is-active" data-device="button">Pulsante</button>
+    <button type="button" class="pull-dev-btn" data-device="slide">Switch a slitta</button>
+    <button type="button" class="pull-dev-btn" data-device="vibration">Sensore di vibrazione</button>
+  </div>
+
+  <!-- Selettore Configurazione Elettrica -->
   <div class="pull-modes" role="tablist" aria-label="Modalità ingresso digitale">
     <button type="button" class="pull-mode-btn is-active" data-mode="floating">1. Flottante (Errore)</button>
     <button type="button" class="pull-mode-btn" data-mode="pulldown">2. Pull-Down (10 kΩ)</button>
@@ -21,7 +30,7 @@ const id = 'lim-pull-' + Math.random().toString(36).slice(2, 8);
   <div class="pull-grid">
     <!-- Schema Circuitale SVG -->
     <div class="pull-circuit-card">
-      <svg viewBox="0 0 600 310" class="pull-svg" role="img" aria-label="Schema elettrico configurazione pulsante su Pin 2 di Arduino">
+      <svg viewBox="0 0 600 310" class="pull-svg" role="img" aria-label="Schema elettrico configurazione ingresso digitale su Pin 2 di Arduino">
         <!-- Linee di riferimento 5V e GND -->
         <line x1="32" y1="42" x2="332" y2="42" stroke="var(--pull-vcc)" stroke-width="3.5" stroke-linecap="round" />
         <text x="32" y="28" font-family="monospace" font-size="13" font-weight="800" fill="var(--pull-vcc)">+5 V</text>
@@ -37,12 +46,12 @@ const id = 'lim-pull-' + Math.random().toString(36).slice(2, 8);
         <line x1="164" y1="155" x2="164" y2="184" stroke="#94a3b8" stroke-width="3" data-el="bot-wire-a" />
         <line x1="164" y1="238" x2="164" y2="268" stroke="#94a3b8" stroke-width="3" data-el="bot-wire-b" />
 
-        <!-- Pulsante SOPRA (Floating e Pull-Down) — etichetta a SINISTRA per zero collisioni con Rumore EM -->
+        <!-- Contatto SOPRA (Floating e Pull-Down) — etichetta a SINISTRA per zero collisioni con Rumore EM -->
         <g data-el="btn-top">
           <circle cx="164" cy="74" r="4.5" fill="#f8fafc" stroke="#334155" stroke-width="2" />
           <circle cx="164" cy="124" r="4.5" fill="#f8fafc" stroke="#334155" stroke-width="2" />
           <line data-el="btn-top-arm" x1="164" y1="124" x2="190" y2="78" stroke="var(--pull-low)" stroke-width="4" stroke-linecap="round" />
-          <text x="146" y="103" text-anchor="end" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="currentColor">Pulsante</text>
+          <text data-el="btn-top-label" x="146" y="103" text-anchor="end" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="currentColor">Pulsante</text>
         </g>
 
         <!-- Resistore SOPRA (Pull-Up esterna) -->
@@ -57,12 +66,12 @@ const id = 'lim-pull-' + Math.random().toString(36).slice(2, 8);
           <text x="138" y="215" text-anchor="end" font-family="monospace" font-size="12" font-weight="800" fill="var(--pull-warn)">R = 10 kΩ</text>
         </g>
 
-        <!-- Pulsante SOTTO (Pull-Up esterna e INPUT_PULLUP) -->
+        <!-- Contatto SOTTO (Pull-Up esterna e INPUT_PULLUP) -->
         <g data-el="btn-bot" style="display:none;">
           <circle cx="164" cy="186" r="4.5" fill="#f8fafc" stroke="#334155" stroke-width="2" />
           <circle cx="164" cy="236" r="4.5" fill="#f8fafc" stroke="#334155" stroke-width="2" />
           <line data-el="btn-bot-arm" x1="164" y1="236" x2="190" y2="190" stroke="var(--pull-low)" stroke-width="4" stroke-linecap="round" />
-          <text x="146" y="215" text-anchor="end" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="currentColor">Pulsante</text>
+          <text data-el="btn-bot-label" x="146" y="215" text-anchor="end" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="currentColor">Pulsante</text>
         </g>
 
         <!-- Etichetta Circuito Aperto (Floating, centrata nello spazio libero del ramo inferiore) -->
@@ -145,7 +154,7 @@ const id = 'lim-pull-' + Math.random().toString(36).slice(2, 8);
 
 <style>
   .pull-header {
-    margin-bottom: 0.85rem;
+    margin-bottom: 0.75rem;
   }
   .pull-badge {
     display: inline-block;
@@ -167,7 +176,47 @@ const id = 'lim-pull-' + Math.random().toString(36).slice(2, 8);
   .pull-sub {
     margin: 0.25rem 0 0;
     font-size: 0.9rem;
-    color: var(--sl-color-gray-2);
+    color: var(--diag-muted);
+  }
+  .pull-device-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.6rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 9px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-surface);
+  }
+  .pull-device-lbl {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--diag-muted);
+    margin-right: 0.2rem;
+  }
+  .pull-dev-btn {
+    min-height: 36px;
+    padding: 0.3rem 0.72rem;
+    border-radius: 7px;
+    border: 1px solid var(--diag-border);
+    background: transparent;
+    color: var(--sl-color-text);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .pull-dev-btn:hover {
+    background: var(--diag-accent-soft);
+  }
+  .pull-dev-btn.is-active {
+    background: var(--sl-color-accent);
+    color: var(--diag-bg);
+    border-color: var(--sl-color-accent);
+    font-weight: 700;
   }
   .pull-modes {
     display: flex;
@@ -293,7 +342,7 @@ const id = 'lim-pull-' + Math.random().toString(36).slice(2, 8);
     font-size: 0.74rem;
     font-weight: 700;
     text-transform: uppercase;
-    color: var(--sl-color-gray-2);
+    color: var(--diag-muted);
   }
   .pull-stat-val {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -325,6 +374,7 @@ const id = 'lim-pull-' + Math.random().toString(36).slice(2, 8);
     const root = document.getElementById(id);
     if (!root) return;
 
+    const devBtns = Array.from(root.querySelectorAll('.pull-dev-btn'));
     const modeBtns = Array.from(root.querySelectorAll('.pull-mode-btn'));
     const pushBtn = root.querySelector('[data-action="push"]');
     const lockBtn = root.querySelector('[data-action="lock"]');
@@ -335,10 +385,12 @@ const id = 'lim-pull-' + Math.random().toString(36).slice(2, 8);
 
     const btnTop = root.querySelector('[data-el="btn-top"]');
     const btnTopArm = root.querySelector('[data-el="btn-top-arm"]');
+    const btnTopLabel = root.querySelector('[data-el="btn-top-label"]');
     const resTop = root.querySelector('[data-el="res-top"]');
     const resBot = root.querySelector('[data-el="res-bot"]');
     const btnBot = root.querySelector('[data-el="btn-bot"]');
     const btnBotArm = root.querySelector('[data-el="btn-bot-arm"]');
+    const btnBotLabel = root.querySelector('[data-el="btn-bot-label"]');
     const openLabel = root.querySelector('[data-el="open-label"]');
     const noiseWaves = root.querySelector('[data-el="noise-waves"]');
     const internalRes = root.querySelector('[data-el="internal-res"]');
@@ -350,12 +402,74 @@ const id = 'lim-pull-' + Math.random().toString(36).slice(2, 8);
     const pinWire = root.querySelector('[data-el="pin-wire"]');
     const svgReadout = root.querySelector('[data-el="svg-readout"]');
 
+    let device = 'button'; // 'button' | 'slide' | 'vibration'
     let mode = 'floating';
     let held = false;
     let locked = false;
+    let slideOn = false;
+    let vibClosed = false;
+    let vibTimers = [];
     let floatBit = true;
 
-    const isPressed = () => held || locked;
+    const deviceInfo = {
+      button: { svgName: 'Pulsante', noun: 'il pulsante' },
+      slide: { svgName: 'Slide Switch', noun: 'lo switch a slitta' },
+      vibration: { svgName: 'Vibrazione', noun: 'il sensore di vibrazione' },
+    };
+
+    const isClosed = () => {
+      if (device === 'slide') return slideOn;
+      if (device === 'vibration') return vibClosed;
+      return held || locked;
+    };
+
+    function clearVibration() {
+      vibTimers.forEach((t) => clearTimeout(t));
+      vibTimers = [];
+      vibClosed = false;
+    }
+
+    function triggerVibration() {
+      clearVibration();
+      const pattern = [
+        { t: 0, closed: true },
+        { t: 130, closed: false },
+        { t: 240, closed: true },
+        { t: 380, closed: false },
+        { t: 490, closed: true },
+        { t: 620, closed: false },
+        { t: 740, closed: true },
+        { t: 880, closed: false },
+      ];
+      pattern.forEach((step) => {
+        const timer = setTimeout(() => {
+          vibClosed = step.closed;
+          renderState();
+        }, step.t);
+        vibTimers.push(timer);
+      });
+    }
+
+    function updateDeviceControls() {
+      const svgLbl = deviceInfo[device].svgName;
+      if (btnTopLabel) btnTopLabel.textContent = svgLbl;
+      if (btnBotLabel) btnBotLabel.textContent = svgLbl;
+
+      if (device === 'button') {
+        if (pushBtn) pushBtn.textContent = 'Premi e tieni il pulsante';
+        if (lockBtn) {
+          lockBtn.style.display = '';
+          lockBtn.setAttribute('aria-pressed', locked ? 'true' : 'false');
+          lockBtn.textContent = locked ? 'Tieni premuto: ON' : 'Tieni premuto: OFF';
+        }
+      } else if (device === 'slide') {
+        if (pushBtn) pushBtn.textContent = slideOn ? 'Switch a slitta: POSIZIONE ON (clicca per OFF)' : 'Switch a slitta: POSIZIONE OFF (clicca per ON)';
+        if (lockBtn) lockBtn.style.display = 'none';
+      } else {
+        if (pushBtn) pushBtn.textContent = 'Simula urto / vibrazione';
+        if (lockBtn) lockBtn.style.display = 'none';
+      }
+    }
 
     function updateCircuitLayout() {
       const showTopBtn = mode === 'floating' || mode === 'pulldown';
@@ -385,35 +499,52 @@ const id = 'lim-pull-' + Math.random().toString(36).slice(2, 8);
     }
 
     function renderState() {
-      const pressed = isPressed();
-      if (pushBtn) pushBtn.classList.toggle('is-pressed', pressed);
-      if (outBtnState) outBtnState.textContent = pressed ? 'PREMUTO (chiuso)' : 'Rilasciato (aperto)';
+      const closed = isClosed();
+      const noun = deviceInfo[device].noun;
 
-      // Animazione contatti pulsante
+      if (pushBtn) {
+        pushBtn.classList.toggle('is-pressed', closed);
+        if (device === 'slide') {
+          pushBtn.textContent = slideOn
+            ? 'Switch a slitta: ON (clicca per OFF)'
+            : 'Switch a slitta: OFF (clicca per ON)';
+        }
+      }
+
+      if (outBtnState) {
+        if (device === 'slide') {
+          outBtnState.textContent = closed ? 'ON (stabile chiuso)' : 'OFF (stabile aperto)';
+        } else if (device === 'vibration') {
+          outBtnState.textContent = closed ? 'URTO (molla chiusa)' : 'Fermo (aperto)';
+        } else {
+          outBtnState.textContent = closed ? 'PREMUTO (chiuso)' : 'Rilasciato (aperto)';
+        }
+      }
+
+      // Animazione contatto meccanico
       if (btnTopArm) {
-        btnTopArm.setAttribute('x2', pressed ? '164' : '190');
-        btnTopArm.setAttribute('y2', pressed ? '74' : '78');
+        btnTopArm.setAttribute('x2', closed ? '164' : '190');
+        btnTopArm.setAttribute('y2', closed ? '74' : '78');
       }
       if (btnBotArm) {
-        btnBotArm.setAttribute('x2', pressed ? '164' : '190');
-        btnBotArm.setAttribute('y2', pressed ? '186' : '190');
+        btnBotArm.setAttribute('x2', closed ? '164' : '190');
+        btnBotArm.setAttribute('y2', closed ? '186' : '190');
       }
 
       let logicHigh = false;
       let isFloatingNow = false;
 
       if (mode === 'floating') {
-        if (pressed) {
+        if (closed) {
           logicHigh = true;
         } else {
           isFloatingNow = true;
           logicHigh = floatBit;
         }
       } else if (mode === 'pulldown') {
-        logicHigh = pressed;
+        logicHigh = closed;
       } else {
-        // pullup e internal: logica invertita
-        logicHigh = !pressed;
+        logicHigh = !closed;
       }
 
       if (noiseWaves) {
@@ -446,26 +577,39 @@ const id = 'lim-pull-' + Math.random().toString(36).slice(2, 8);
         outAlert.classList.remove('is-warn');
         if (mode === 'floating') {
           outAlert.classList.add('is-warn');
-          outAlert.textContent = pressed
-            ? 'Premendo il pulsante il pin legge 5 V (HIGH), ma appena lo rilasci tornerà a fluttuare per colpa delle interferenze!'
-            : 'INGRESSO FLOTTANTE: senza resistenza di riferimento, il pin si comporta come un\'antenna e oscilla casualmente tra HIGH e LOW.';
+          outAlert.textContent = closed
+            ? `A contatto chiuso (${noun}) il pin legge 5 V (HIGH), ma appena si riapre tornerà a fluttuare per colpa delle interferenze!`
+            : `INGRESSO FLOTTANTE: quando ${noun} è aperto senza resistenza di riferimento, il pin fa da antenna e oscilla casualmente tra HIGH e LOW.`;
         } else if (mode === 'pulldown') {
-          outAlert.textContent = pressed
-            ? 'Logica diretta: pulsante premuto → il pin sale stabilmente a 5 V (HIGH), la resistenza da 10 kΩ evita il cortocircuito verso GND.'
-            : 'Logica diretta: pulsante a riposo → la resistenza di pull-down ancora saldamente il pin a massa (LOW / 0 V).';
+          outAlert.textContent = closed
+            ? `Logica diretta: ${noun} chiuso → il pin sale stabilmente a 5 V (HIGH), mentre la resistenza da 10 kΩ evita il cortocircuito verso GND.`
+            : `Logica diretta: ${noun} aperto → la resistenza di pull-down ancora saldamente il pin a massa (LOW / 0 V).`;
         } else if (mode === 'pullup') {
           outAlert.classList.add('is-warn');
-          outAlert.textContent = pressed
-            ? 'LOGICA INVERTITA: premendo il pulsante il pin viene collegato a massa e legge LOW (0 V).'
-            : 'LOGICA INVERTITA: a riposo la resistenza da 10 kΩ tiene il pin ancorato a 5 V (HIGH).';
+          outAlert.textContent = closed
+            ? `LOGICA INVERTITA: chiudendo ${noun} il pin viene collegato a massa e legge LOW (0 V).`
+            : `LOGICA INVERTITA: a riposo la resistenza da 10 kΩ tiene il pin ancorato a 5 V (HIGH).`;
         } else {
           outAlert.classList.add('is-warn');
-          outAlert.textContent = pressed
-            ? 'INPUT_PULLUP (Logica invertita): pulsante premuto → digitalRead(2) restituisce LOW! Nel codice dovrai scrivere if (stato == LOW).'
-            : 'INPUT_PULLUP (Logica invertita): nessuna resistenza esterna sulla breadboard! La resistenza interna da 20 kΩ tiene il pin su HIGH a riposo.';
+          outAlert.textContent = closed
+            ? `INPUT_PULLUP (Logica invertita): ${noun} chiuso → digitalRead(2) restituisce LOW! Stesso schema elettrico per pulsante, slide switch e sensore di vibrazione.`
+            : `INPUT_PULLUP (Logica invertita): nessuna resistenza esterna sulla breadboard! La resistenza interna da 20 kΩ tiene il pin su HIGH a riposo.`;
         }
       }
     }
+
+    devBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        clearVibration();
+        held = false;
+        locked = false;
+        slideOn = false;
+        device = btn.dataset.device || 'button';
+        devBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        updateDeviceControls();
+        renderState();
+      });
+    });
 
     modeBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -479,11 +623,18 @@ const id = 'lim-pull-' + Math.random().toString(36).slice(2, 8);
     if (pushBtn) {
       pushBtn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        held = true;
-        renderState();
+        if (device === 'button') {
+          held = true;
+          renderState();
+        } else if (device === 'slide') {
+          slideOn = !slideOn;
+          renderState();
+        } else if (device === 'vibration') {
+          triggerVibration();
+        }
       });
       const release = () => {
-        if (!held) return;
+        if (device !== 'button' || !held) return;
         held = false;
         renderState();
       };
@@ -494,6 +645,7 @@ const id = 'lim-pull-' + Math.random().toString(36).slice(2, 8);
 
     if (lockBtn) {
       lockBtn.addEventListener('click', () => {
+        if (device !== 'button') return;
         locked = !locked;
         lockBtn.setAttribute('aria-pressed', locked ? 'true' : 'false');
         lockBtn.textContent = locked ? 'Tieni premuto: ON' : 'Tieni premuto: OFF';
@@ -502,12 +654,13 @@ const id = 'lim-pull-' + Math.random().toString(36).slice(2, 8);
     }
 
     setInterval(() => {
-      if (mode === 'floating' && !isPressed()) {
+      if (mode === 'floating' && !isClosed()) {
         floatBit = Math.random() > 0.45;
         renderState();
       }
     }, 360);
 
+    updateDeviceControls();
     updateCircuitLayout();
     renderState();
   })();

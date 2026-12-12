@@ -1,0 +1,198 @@
+---
+title: "2.4 Uscite Digitali e PWM: LED, Barra LED, LED RGB e Buzzer Attivo"
+description: "Controllo di uscite digitali su Arduino UNO (LED singoli, barra LED, buzzer attivo), modulazione PWM con analogWrite() e sintesi additiva con LED RGB a catodo comune."
+---
+
+import ArduinoBoardFocus from '/src/components/lim/ArduinoBoardFocus.astro';
+import RgbPwmSim from '/src/components/lim/RgbPwmSim.astro';
+
+### Introduzione
+
+Nelle lezioni precedenti abbiamo conosciuto l'hardware di **Arduino UNO**, l'organizzazione della breadboard e la struttura fondamentale di uno sketch diviso tra `setup()` e `loop()`. Siamo arrivati al momento in cui il microcontrollore inizia davvero ad agire sul mondo fisico: pilotare **attuatori** collegati ai suoi pin di uscita.
+
+Un pin configurato come `OUTPUT` è in grado di fornire soltanto due livelli di tensione: `5 V` (`HIGH`) oppure `0 V` (`LOW`). Come fa allora Arduino a sfumare dolcemente la luminosità di un LED o a generare milioni di sfumature diverse con un **LED RGB** se non possiede una vera uscita analogica? In questa lezione risponderemo a questa domanda esplorando prima le **uscite digitali pure** (LED singoli, **Barra LED** e **Buzzer attivo**) e poi il geniale meccanismo della **modulazione PWM**.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Uscite Digitali Pure: LED Singoli, Barra LED e Buzzer Attivo
+
+Quando configuriamo un pin con `pinMode(pin, OUTPUT)` e lo comandiamo con `digitalWrite(pin, HIGH)` o `digitalWrite(pin, LOW)`, il microcontrollore si comporta come un velocissimo interruttore elettronico che collega quel pin alternativamente all'alimentazione (`+5 V`) oppure a massa (`0 V`). Ricordiamo sempre il limite elettrico della scheda: ogni singolo pin di Arduino UNO eroga in sicurezza circa **`20 mA`** (massimo assoluto `40 mA`).
+
+Con questa semplice logica binario-digitale possiamo già governare diversi componenti presenti nel nostro kit di laboratorio:
+
+*   **LED singoli:** Come abbiamo calcolato nella lezione `1.7`, un LED collegato a un pin da `5 V` richiede sempre un **resistore di limitazione in serie** (tipicamente **`220 Ω`** o **`330 Ω`**) per mantenere la corrente intorno a `10–15 mA` ed evitare di danneggiare sia il LED sia il pin di Arduino.
+*   **Barra LED (*LED Bar Graph*):** È un componente rettangolare compatto che racchiude al suo interno **10 LED indipendenti** allineati in fila, dotati di 10 anodi su un lato e 10 catodi sull'altro. È utilissima per realizzare indicatori di livello (stato batteria, intensità sonora, temperatura, giochi di luce in sequenza). Dal punto di vista elettrico equivale a 10 LED distinti: ciascun segmento acceso da un pin di Arduino ha bisogno del proprio **resistore da `220 Ω`** in serie.
+*   **Buzzer Attivo:** È un piccolo segnalatore acustico cilindrico polarizzato (`+` sul piedino più lungo, `−` su `GND`). Si chiama **attivo** perché integra al proprio interno un circuito oscillatore autonomo: appena riceve una tensione continua (`digitalWrite(PIN_BUZZ, HIGH)`), inizia immediatamente a suonare emettendo un **tono fisso** (un "beep" continuo). Non ha quindi bisogno di alcun segnale complesso per emettere suono, ma non può nemmeno cambiare nota musicale — per comporre melodie si usa invece il **buzzer passivo**, che approfondiremo più avanti con la funzione `tone()`.
+
+| Dispositivo di uscita | Tipo di segnale richiesto | Resistore da `220 Ω` necessario? | Comportamento con `HIGH` / `LOW` |
+| :--- | :--- | :--- | :--- |
+| **LED singolo** | Digitale o PWM | Sì, obbligatorio in serie | Acceso (`HIGH`) / Spento (`LOW`) |
+| **Barra LED (10 LED)** | 10 uscite digitali indipendenti | Sì, uno per ciascun LED usato | Ogni segmento si accende in modo autonomo |
+| **Buzzer Attivo** | Digitale puro (`HIGH` / `LOW`) | No (basta rispettare la polarità `+`/`−`) | Emette un tono fisso continuo / Silenzio |
+| **LED RGB (Catodo Comune)** | 3 uscite digitali o 3 uscite PWM | Sì, **3 resistori separati** (uno su R, G, B) | Miscela luce rossa, verde e blu |
+
+Individua direttamente sulla scheda quali pin sono dedicati alle **uscite digitali (`D2–D13`)**, quali supportano il **PWM (`~`)** e come si collega un **LED RGB**:
+
+<ArduinoBoardFocus mode="output-pwm" />
+
+#### 2. Modulazione PWM (`analogWrite`): Simulare Tensioni Intermedie
+
+Arduino UNO non possiede un convertitore Digitale-Analogico (DAC) vero e proprio: i suoi pin digitali non possono uscire davvero a `2,5 V` o `1,25 V`. Per ottenere comunque l'effetto di una luminosità variabile (come un dimmer domestico), il microcontrollore utilizza la tecnica **PWM** (*Pulse Width Modulation*, modulazione a larghezza di impulso).
+
+Il principio è semplice e ingegnoso: invece di abbassare la tensione, Arduino **accende e spegne il pin a `5 V` centinaia di volte al secondo** (circa `490 Hz` o `980 Hz`, cioè tra 490 e 980 cicli al secondo). L'occhio umano non è in grado di distinguere uno sfarfallio così rapido e percepisce invece la **luminosità media**, che dipende dalla percentuale di tempo in cui il segnale rimane allo stato `HIGH` rispetto alla durata totale del periodo. Questa percentuale si chiama **Duty Cycle**:
+
+<div class="formula-box">
+  Duty Cycle (%) = (t<sub>HIGH</sub> / T) · 100 &nbsp; &nbsp; → &nbsp; &nbsp; V<sub>media</sub> = 5 V · (valore / 255)
+</div>
+
+Su Arduino UNO il PWM hardware è disponibile **esclusivamente sui 6 pin contrassegnati dal simbolo tilde (`~`)**: **`~3`**, **`~5`**, **`~6`**, **`~9`**, **`~10`** e **`~11`**. Per attivarli si utilizza la funzione `analogWrite(pin, valore)`, che accetta un numero intero a **8 bit** compreso tra **`0`** e **`255`**:
+
+*   `analogWrite(9, 0)` → Duty Cycle **`0%`** → segnale sempre a `0 V` (LED spento).
+*   `analogWrite(9, 64)` → Duty Cycle **`25%`** → tensione media percepita `1,25 V` (luce soffusa).
+*   `analogWrite(9, 128)` → Duty Cycle **`50%`** → tensione media percepita `2,50 V` (mezza luminosità).
+*   `analogWrite(9, 255)` → Duty Cycle **`100%`** → segnale sempre a `5 V` (massima luminosità).
+
+```cpp
+// Effetto "respiro" (fading) su un LED collegato al pin PWM ~9
+const int PIN_LED = 9;
+
+void setup() {
+  pinMode(PIN_LED, OUTPUT);
+}
+
+void loop() {
+  for (int lum = 0; lum <= 255; lum += 5) {
+    analogWrite(PIN_LED, lum); // Aumenta gradualmente il Duty Cycle
+    delay(20);
+  }
+  for (int lum = 255; lum >= 0; lum -= 5) {
+    analogWrite(PIN_LED, lum); // Riduce gradualmente il Duty Cycle
+    delay(20);
+  }
+}
+```
+
+#### 3. Il LED RGB a Catodo Comune e la Sintesi Additiva
+
+Un **LED RGB** integra sotto un'unica cupola trasparente o satinata **tre minuscoli LED indipendenti**: uno **Rosso (R)**, uno **Verde (G)** e uno **Blu (B)**. Combinando la luminosità di questi tre colori primari della luce tramite la **sintesi additiva**, possiamo riprodurre quasi ogni colore visibile:
+
+*   **Rosso + Verde** = **Giallo**
+*   **Verde + Blu** = **Ciano**
+*   **Rosso + Blu** = **Magenta**
+*   **Rosso + Verde + Blu** (tutti al massimo) = **Bianco**
+
+Nel nostro kit di laboratorio utilizziamo un **LED RGB a Catodo Comune**: i catodi (`−`) dei tre LED interni sono collegati insieme in un unico piedino condiviso che va connesso a **`GND`**. Per orientarlo correttamente sulla breadboard basta osservare la lunghezza dei 4 reofori: **il piedino più lungo è sempre il Catodo Comune (`GND`)**. Tenendo il piedino più lungo come secondo da sinistra, l'ordine standard dei 4 terminali è **`R` – `GND` – `G` – `B`**.
+
+**Regola circuitale fondamentale:** i tre anodi `R`, `G` e `B` devono essere collegati a tre pin PWM (per esempio `~9`, `~10` e `~11`) inserendo **tre resistori da `220 Ω` separati**, uno su ciascun canale colore. Perché **non** si deve mai mettere un unico resistore sul piedino `GND` comune? Perché i tre colori hanno tensioni di soglia diverse (`~2,0 V` il rosso contro `~3,2 V` il blu e il verde): con un solo resistore condiviso, accendendo il rosso la tensione al nodo scenderebbe sotto la soglia degli altri due, falsando i colori e alterando la luminosità complessiva ogni volta che si accende o spegne un canale!
+
+<figure class="schema-svg">
+  <svg viewBox="0 0 720 270" width="720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Piedinatura del LED RGB a catodo comune con 3 resistori da 220 Ohm e confronto tra buzzer attivo e passivo">
+  <rect x="16" y="16" width="332" height="238" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.8" />
+  <text x="182" y="42" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="800" fill="var(--diag-accent)">LED RGB (Catodo Comune)</text>
+  <text x="182" y="60" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="var(--diag-muted)">4 piedini · 3 resistori da 220 Ω separati</text>
+  <path d="M 156 128 V 96 A 26 26 0 0 1 208 96 V 128 Z" fill="var(--diag-surface-2)" stroke="var(--diag-text)" stroke-width="2" />
+  <circle cx="171" cy="102" r="5" fill="#ef4444" />
+  <circle cx="182" cy="94" r="5" fill="#22c55e" />
+  <circle cx="193" cy="102" r="5" fill="#3b82f6" />
+  <rect x="150" y="126" width="64" height="8" rx="3" fill="var(--diag-border)" />
+  <polyline points="162,134 162,144 74,154 74,166" fill="none" stroke="#f87171" stroke-width="2.6" stroke-linejoin="round" />
+  <rect x="64" y="166" width="20" height="28" rx="4" fill="#fde68a" stroke="#92400e" stroke-width="1.6" />
+  <line x1="74" y1="194" x2="74" y2="204" stroke="#f87171" stroke-width="2.6" />
+  <text x="74" y="220" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#f87171">R (~9)</text>
+  <text x="74" y="236" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--diag-muted)">220 Ω</text>
+  <polyline points="175,134 175,146 146,154 146,204" fill="none" stroke="var(--diag-muted)" stroke-width="3.2" stroke-linejoin="round" />
+  <text x="146" y="220" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="var(--diag-text)">GND (−)</text>
+  <text x="146" y="236" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="var(--diag-amber)">più lungo</text>
+  <polyline points="189,134 189,146 218,154 218,166" fill="none" stroke="#22c55e" stroke-width="2.6" stroke-linejoin="round" />
+  <rect x="208" y="166" width="20" height="28" rx="4" fill="#fde68a" stroke="#92400e" stroke-width="1.6" />
+  <line x1="218" y1="194" x2="218" y2="204" stroke="#22c55e" stroke-width="2.6" />
+  <text x="218" y="220" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#22c55e">G (~10)</text>
+  <text x="218" y="236" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--diag-muted)">220 Ω</text>
+  <polyline points="202,134 202,144 290,154 290,166" fill="none" stroke="#60a5fa" stroke-width="2.6" stroke-linejoin="round" />
+  <rect x="280" y="166" width="20" height="28" rx="4" fill="#fde68a" stroke="#92400e" stroke-width="1.6" />
+  <line x1="290" y1="194" x2="290" y2="204" stroke="#60a5fa" stroke-width="2.6" />
+  <text x="290" y="220" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#60a5fa">B (~11)</text>
+  <text x="290" y="236" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--diag-muted)">220 Ω</text>
+  <rect x="372" y="16" width="332" height="238" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.8" />
+  <text x="538" y="42" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="800" fill="var(--diag-accent)">Buzzer Attivo vs Passivo</text>
+  <text x="538" y="60" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="var(--diag-muted)">Come riconoscerli e pilotarli su Arduino</text>
+  <rect x="388" y="74" width="142" height="164" rx="10" fill="var(--diag-surface-2)" stroke="var(--diag-accent)" stroke-width="1.5" />
+  <text x="459" y="95" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="var(--diag-accent)">ATTIVO</text>
+  <circle cx="459" cy="132" r="22" fill="#111827" stroke="var(--diag-accent)" stroke-width="2" />
+  <circle cx="459" cy="132" r="5" fill="#64748b" />
+  <text x="475" y="121" font-family="monospace" font-size="12" font-weight="800" fill="#f87171">+</text>
+  <text x="459" y="176" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="var(--diag-text)">Oscillatore interno</text>
+  <text x="459" y="194" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--diag-accent)">digitalWrite(HIGH)</text>
+  <text x="459" y="212" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="var(--diag-muted)">Tono fisso continuo</text>
+  <text x="459" y="228" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="var(--diag-muted)">Base chiusa nera</text>
+  <rect x="546" y="74" width="142" height="164" rx="10" fill="var(--diag-surface-2)" stroke="var(--diag-amber)" stroke-width="1.5" />
+  <text x="617" y="95" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="var(--diag-amber)">PASSIVO</text>
+  <circle cx="617" cy="132" r="22" fill="#14532d" stroke="var(--diag-amber)" stroke-width="2" />
+  <circle cx="617" cy="132" r="9" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3 2" />
+  <text x="617" y="176" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="var(--diag-text)">Nessun oscillatore</text>
+  <text x="617" y="194" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--diag-amber)">tone(pin, freq)</text>
+  <text x="617" y="212" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="var(--diag-muted)">Suona note e melodie</text>
+  <text x="617" y="228" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="var(--diag-muted)">Base PCB verde a vista</text>
+  </svg>
+  <figcaption>A sinistra: piedinatura del LED RGB a catodo comune con i tre resistori separati da 220 Ω. A destra: confronto costruttivo e software tra buzzer attivo e buzzer passivo.</figcaption>
+</figure>
+
+#### 4. Simulatore Interattivo: PWM e Miscelazione RGB
+
+Sperimenta qui sotto regolando i tre canali `~9` (Rosso), `~10` (Verde) e `~11` (Blu). Osserva come all'aumentare del parametro passato ad `analogWrite()` gli impulsi `HIGH` delle tre onde quadre si allarghino fino a riempire l'intero periodo (`100%`), cambiando in tempo reale la tonalità risultante del LED RGB.
+
+<RgbPwmSim />
+
+:::tip[Idea chiave]
+Il **PWM** non genera mai una tensione intermedia reale: commuta rapidissimamente tra `0 V` e `5 V` variando il **Duty Cycle** (`0–255`) sui pin con tilde (`~3, ~5, ~6, ~9, ~10, ~11`). Su un **LED RGB a catodo comune**, tre canali PWM combinati permettono di ottenere `256 × 256 × 256 = 16.777.216` possibili combinazioni teoriche di colore!
+:::
+
+:::caution[Errore tipico in verifica]
+Due trappole frequentissime in laboratorio e in verifica:
+1. Chiamare `analogWrite(7, 128)` su un pin **senza tilde `~`** (come il pin `7` o `8`): il PWM non funziona e Arduino si limita a interpretare il valore come `LOW` sotto `128` e `HIGH` da `128` in su!
+2. Collegare **un solo resistore da `220 Ω` sul catodo comune (`GND`)** del LED RGB invece di tre resistori separati sugli anodi `R`, `G` e `B`: i colori risultano falsati perché il canale rosso (soglia più bassa) "ruba" corrente agli altri due.
+:::
+
+:::tip[Esperienza di Laboratorio]
+Sperimenta subito il fading PWM, la miscelazione dei colori RGB e il segnale acustico del buzzer nella scheda [Lab 2.2 — Fading PWM, LED RGB e Buzzer Attivo](/info_reti_seconda/lezioni/02-arduino/lab/02-pwm-led-rgb-buzzer/), partendo da Tinkercad fino al montaggio sul banco.
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Quale valore devi passare a <code>analogWrite(9, valore)</code> per ottenere un Duty Cycle approssimativamente del 25% e quale tensione media percepisce il LED?</summary>
+  <p>Il 25% di <code>255</code> è circa <strong><code>64</code></strong> (<code>255 × 0,25 = 63,75</code>). La tensione media equivalente percepita dal LED è <code>5 V × 0,25 = 1,25 V</code>.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Per far emettere un suono a un buzzer attivo è indispensabile collegarlo a un pin PWM contrassegnato dalla tilde <code>~</code>.</summary>
+  <p><strong>Falso.</strong> Il buzzer attivo possiede un oscillatore interno: può essere collegato a qualsiasi pin digitale di uscita e suona non appena riceve <code>digitalWrite(pin, HIGH)</code>.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Uno studente vuole accendere un LED RGB di colore giallo usando <code>analogWrite(12, 255); analogWrite(10, 255); analogWrite(11, 0);</code>, ma quando prova a sfumare il rosso a <code>100</code> questo si spegne di colpo invece di attenuarsi. Cosa ha sbagliato?</summary>
+  <p>Ha collegato il canale Rosso al <strong>pin 12</strong>, che su Arduino UNO <strong>non è un pin PWM</strong> (i pin PWM sono solo <code>~3, ~5, ~6, ~9, ~10, ~11</code>). Sotto il valore <code>128</code>, un pin non-PWM passa bruscamente a <code>LOW</code>. Deve spostare il filo rosso, per esempio, sul pin <code>~9</code>.</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **Uscite digitali pure:** I pin `OUTPUT` commutano tra `0 V` (`LOW`) e `5 V` (`HIGH`) e pilotano direttamente LED singoli, **Barre LED** (con resistori da `220 Ω`) e **Buzzer attivi**.
+*   **Buzzer Attivo vs Passivo:** Il buzzer attivo ha un oscillatore interno e suona con un semplice `HIGH` a tono fisso; il passivo richiede un'onda quadra a frequenza controllata per riprodurre note diverse.
+*   **Modulazione PWM:** Sui pin `~3, ~5, ~6, ~9, ~10, ~11`, la funzione `analogWrite(pin, 0..255)` varia il **Duty Cycle** di un'onda quadra ad alta frequenza per simulare livelli intermedi di luminosità.
+*   **LED RGB a Catodo Comune:** Racchiude tre LED (`R`, `G`, `B`) con il catodo negativo condiviso (il piedino più lungo va a `GND`); richiede sempre **tre resistori da `220 Ω` indipendenti** sui tre anodi.
+*   **Sintesi additiva:** Miscelando luce rossa, verde e blu in proporzioni variabili si ottengono tutti i colori secondari (giallo, ciano, magenta) fino al bianco (`255, 255, 255`).
+
+---
+
+### Glossario
+
+*   **Barra LED (LED Bar Graph):** Componente multiplo contenente una fila di LED indipendenti (tipicamente 10) usati come indicatore visivo di livello.
+*   **Buzzer Attivo:** Segnalatore acustico dotato di circuito oscillatore interno che produce un suono a frequenza fissa non appena alimentato in corrente continua (`HIGH`).
+*   **Catodo Comune:** Configurazione di un componente multi-LED (come il LED RGB) in cui i terminali negativi (catodi) sono uniti internamente in un unico pin da collegare a `GND`.
+*   **Duty Cycle:** Rapporto percentuale tra il tempo in cui un segnale PWM rimane allo stato alto (`HIGH`) e la durata complessiva di un periodo (`T`).
+*   **PWM (Pulse Width Modulation):** Tecnica di modulazione digitale a frequenza fissa e durata d'impulso variabile usata dai microcontrollori per simulare potenze o tensioni medie intermedie.
+*   **Sintesi Additiva (RGB):** Metodo di composizione cromatica basato sulla somma di sorgenti luminose rosse, verdi e blu, in cui la somma massima produce luce bianca.

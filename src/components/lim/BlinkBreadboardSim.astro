@@ -6,13 +6,34 @@ const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
   <div class="blink-header">
     <div>
       <span class="blink-badge">Simulatore Interattivo LIM</span>
-      <h4 class="blink-title">Blink in Diretta + Breadboard a Raggi X</h4>
+      <h4 class="blink-title">Arduino IDE 2 + Blink su Breadboard a Raggi X</h4>
     </div>
     <div class="blink-actions">
-      <button type="button" class="blink-btn blink-btn-primary" data-action="toggle-play">Pausa</button>
+      <button type="button" class="blink-btn" data-action="toggle-play">Play</button>
       <button type="button" class="blink-btn" data-action="step">Passo-Passo</button>
       <button type="button" class="blink-btn" data-action="toggle-rails" aria-pressed="false">Mostra piste interne</button>
     </div>
+  </div>
+
+  <!-- Barra strumenti realistica Arduino IDE 2 -->
+  <div class="ide-toolbar" role="toolbar" aria-label="Barra strumenti Arduino IDE 2">
+    <div class="ide-left-tools">
+      <button type="button" class="ide-btn" data-action="verify" title="Verifica e compila lo sketch">
+        <span class="ide-icon">✓</span> Verifica
+      </button>
+      <button type="button" class="ide-btn ide-btn-upload" data-action="upload" title="Compila e carica su Arduino UNO">
+        <span class="ide-icon">→</span> Carica
+      </button>
+      <label class="ide-board-select-wrap">
+        <span class="sr-only">Seleziona scheda e porta COM</span>
+        <select class="ide-board-select" data-input="board">
+          <option value="Arduino UNO · COM3">Scheda: Arduino UNO · COM3</option>
+          <option value="Compatibile UNO R3 (CH340) · COM4">Scheda: Compatibile UNO R3 (CH340) · COM4</option>
+          <option value="Arduino UNO · /dev/ttyACM0">Scheda: Arduino UNO · /dev/ttyACM0</option>
+        </select>
+      </label>
+    </div>
+    <div class="ide-status-pill" data-out="ide-status">In attesa di caricamento</div>
   </div>
 
   <div class="blink-sliders">
@@ -34,16 +55,17 @@ const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
   </div>
 
   <div class="blink-grid">
-    <!-- Codice sincronizzato -->
+    <!-- Codice sincronizzato + Console IDE -->
     <div class="blink-code-panel">
       <div class="blink-panel-bar">
-        <span>Sketch <code>loop()</code> sincronizzato</span>
-        <span class="blink-state-pill" data-out="pin-pill">Pin 13: HIGH (5 V)</span>
+        <span>Sketch <code>Blink.ino</code></span>
+        <span class="blink-state-pill is-low" data-out="pin-pill">Pin 13: OFF (non caricato)</span>
       </div>
 
       <div class="blink-code" role="region" aria-label="Codice loop sincronizzato">
+        <div class="code-static">void setup() &#123; pinMode(13, OUTPUT); &#125;</div>
         <div class="code-static">void loop() &#123;</div>
-        <div class="code-line is-active" data-step="0">
+        <div class="code-line" data-step="0">
           <span class="line-arrow">▶</span>
           <code>  digitalWrite(13, HIGH);</code>
           <span class="line-note">// 5 V sul pin</span>
@@ -66,8 +88,13 @@ const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
         <div class="code-static">&#125;</div>
       </div>
 
+      <div class="ide-console" role="status" aria-live="polite">
+        <div class="ide-console-head">Output Console — Arduino IDE 2</div>
+        <pre class="ide-console-body" data-out="console">Pronto. Clicca "✓ Verifica" per controllare la sintassi oppure "→ Carica" per inviare Blink alla scheda.</pre>
+      </div>
+
       <div class="blink-explain" data-out="explain">
-        Arduino porta il Pin 13 a 5 V (HIGH): la corrente attraversa il resistore da 220 Ω e accende il LED.
+        La scheda è alimentata via USB ma non esegue ancora lo sketch: clicca "→ Carica" nella barra IDE per iniziare il lampeggio.
       </div>
     </div>
 
@@ -85,10 +112,10 @@ const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
         <!-- Blocco Arduino a sinistra -->
         <rect x="16" y="54" width="110" height="242" rx="10" fill="#0d6e7d" stroke="#084c57" stroke-width="2.5" />
         <text x="71" y="86" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="#ffffff">ARDUINO</text>
-        <text x="71" y="104" text-anchor="middle" font-family="monospace" font-size="10" fill="#bae6fd">UNO</text>
+        <text x="71" y="104" text-anchor="middle" font-family="monospace" font-size="10" fill="#a7f3d0">UNO</text>
 
         <!-- Pin 13 e GND su Arduino -->
-        <rect x="70" y="140" width="48" height="26" rx="4" fill="#111827" stroke="#38bdf8" stroke-width="1.5" />
+        <rect x="70" y="140" width="48" height="26" rx="4" fill="#111827" stroke="#00e676" stroke-width="1.5" />
         <text x="94" y="157" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#f8fafc">D13</text>
 
         <rect x="70" y="232" width="48" height="26" rx="4" fill="#111827" stroke="#94a3b8" stroke-width="1.5" />
@@ -108,7 +135,7 @@ const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
         <text x="171" y="276" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#dc2626">+</text>
         <text x="171" y="300" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="#2563eb">-</text>
 
-        <!-- Canale centrale breadboard (più ampio per ospitare etichetta corrente senza sovrapposizioni) -->
+        <!-- Canale centrale breadboard -->
         <rect x="164" y="166" width="374" height="24" rx="4" fill="#cbd5e1" />
 
         <!-- PISTE INTERNE (visibili con toggle) -->
@@ -142,8 +169,8 @@ const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
             <rect x="468" y="196" width="14" height="62" rx="4" />
             <rect x="502" y="196" width="14" height="62" rx="4" />
           </g>
-          <rect x="150" y="14" width="394" height="22" rx="11" fill="#08141f" stroke="#10b981" stroke-width="1.4" />
-          <text x="347" y="29" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#6ee7b7">Piste interne: orizzontali su +/- · colonne verticali al centro</text>
+          <rect x="150" y="14" width="394" height="22" rx="11" fill="#06130c" stroke="#00e676" stroke-width="1.4" />
+          <text x="347" y="29" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#7dffb3">Piste interne: orizzontali su +/- · colonne verticali al centro</text>
         </g>
 
         <!-- Fori della breadboard -->
@@ -202,9 +229,9 @@ const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
         <path d="M 339 150 V 132 L 364 122" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round" />
         <path d="M 407 150 V 132 L 382 122" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round" />
         <!-- Cupola LED -->
-        <path data-el="led-body" d="M 357 122 V 102 A 16 16 0 0 1 389 102 V 122 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2" />
+        <path data-el="led-body" d="M 357 122 V 102 A 16 16 0 0 1 389 102 V 122 Z" fill="#7f1d1d" stroke="#991b1b" stroke-width="2" />
         <rect x="354" y="120" width="38" height="6" rx="2" fill="#dc2626" stroke="#991b1b" stroke-width="1.5" />
-        <!-- Etichette Anodo e Catodo con sfondo opaco, zero sovrapposizioni con piedini o fili -->
+        <!-- Etichette Anodo e Catodo -->
         <rect x="348" y="132" width="34" height="16" rx="4" fill="#ffffff" stroke="#dc2626" stroke-width="1.1" />
         <text x="365" y="143.5" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#dc2626">A(+)</text>
         <rect x="415" y="132" width="34" height="16" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="1.1" />
@@ -216,13 +243,13 @@ const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
         <!-- Filo GND Arduino -> Fila massa inferiore (x=203, y=284) -->
         <path class="gnd-wire" d="M 118 245 H 142 V 284 H 203" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
 
-        <!-- Indicatori flusso corrente (visibili quando HIGH, in pill opache ad alto contrasto) -->
+        <!-- Indicatori flusso corrente (visibili quando HIGH) -->
         <g data-el="current-arrows">
-          <rect x="184" y="168" width="104" height="20" rx="10" fill="#08141f" stroke="#f59e0b" stroke-width="1.5" />
+          <rect x="184" y="168" width="104" height="20" rx="10" fill="#06130c" stroke="#fbbf24" stroke-width="1.5" />
           <text x="236" y="182" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#fde047">➔ I ≈ 14 mA</text>
 
-          <rect x="272" y="320" width="136" height="22" rx="11" fill="#08141f" stroke="#3b82f6" stroke-width="1.5" />
-          <text x="340" y="335" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#93c5fd">← ritorno a GND</text>
+          <rect x="272" y="320" width="136" height="22" rx="11" fill="#06130c" stroke="#38bdf8" stroke-width="1.5" />
+          <text x="340" y="335" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#bae6fd">← ritorno a GND</text>
         </g>
       </svg>
     </div>
@@ -230,13 +257,24 @@ const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
 </div>
 
 <style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
   .blink-header {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: flex-start;
     gap: 0.75rem;
-    margin-bottom: 0.9rem;
+    margin-bottom: 0.85rem;
   }
   .blink-badge {
     display: inline-block;
@@ -247,7 +285,8 @@ const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
     padding: 0.2rem 0.55rem;
     border-radius: 999px;
     background: var(--diag-accent-soft);
-    color: var(--sl-color-accent);
+    color: var(--diag-accent);
+    border: 1px solid var(--diag-border);
     margin-bottom: 0.3rem;
   }
   .blink-title {
@@ -265,23 +304,107 @@ const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
     padding: 0.45rem 0.85rem;
     border-radius: 8px;
     border: 1px solid var(--diag-border);
-    background: transparent;
-    color: var(--sl-color-text);
+    background: var(--diag-surface);
+    color: var(--diag-text);
     font-size: 0.86rem;
     font-weight: 600;
     cursor: pointer;
     transition: background-color 0.16s ease, border-color 0.16s ease;
   }
   .blink-btn:hover {
-    background: var(--diag-accent-soft);
-    border-color: var(--sl-color-accent);
+    background: var(--diag-surface-2);
+    border-color: var(--diag-accent);
   }
   .blink-btn-primary,
   .blink-btn[aria-pressed='true'] {
-    background: var(--sl-color-accent-low);
-    color: var(--sl-color-accent-high);
-    border-color: var(--sl-color-accent);
+    background: var(--diag-accent);
+    color: var(--diag-bg);
+    border-color: var(--diag-accent);
   }
+
+  /* Barra strumenti Arduino IDE 2 */
+  .ide-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.6rem 0.75rem;
+    margin-bottom: 0.9rem;
+    border-radius: 10px;
+    background: var(--diag-surface-2);
+    border: 1px solid var(--diag-border);
+  }
+  .ide-left-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .ide-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    min-height: 40px;
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-bg);
+    color: var(--diag-text);
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  }
+  .ide-btn:hover {
+    border-color: var(--diag-accent);
+    background: var(--diag-surface);
+  }
+  .ide-btn-upload {
+    background: var(--diag-accent);
+    color: var(--diag-bg);
+    border-color: var(--diag-accent);
+  }
+  .ide-btn-upload:hover {
+    filter: brightness(1.07);
+    background: var(--diag-accent);
+    color: var(--diag-bg);
+  }
+  .ide-icon {
+    font-weight: 900;
+    font-size: 0.95rem;
+  }
+  .ide-board-select-wrap {
+    display: inline-flex;
+  }
+  .ide-board-select {
+    min-height: 40px;
+    padding: 0.35rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    background: var(--diag-bg);
+    color: var(--diag-text);
+    font-family: var(--sl-font-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .ide-status-pill {
+    font-family: var(--sl-font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: var(--diag-amber-soft);
+    color: var(--diag-amber);
+    border: 1px solid var(--diag-amber);
+  }
+  .ide-status-pill.is-uploaded {
+    background: var(--diag-green-soft);
+    color: var(--diag-green);
+    border-color: var(--diag-green);
+  }
+
   .blink-sliders {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -300,7 +423,7 @@ const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
     padding: 0.65rem 0.8rem;
     border-radius: 8px;
     border: 1px solid var(--diag-border);
-    background: var(--diag-accent-soft);
+    background: var(--diag-surface);
     font-size: 0.86rem;
   }
   .blink-slider-top {
@@ -317,7 +440,7 @@ const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
   }
   .blink-grid {
     display: grid;
-    grid-template-columns: minmax(260px, 1fr) minmax(0, 1.3fr);
+    grid-template-columns: minmax(270px, 1fr) minmax(0, 1.25fr);
     gap: 1rem;
     align-items: stretch;
   }
@@ -334,7 +457,7 @@ const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
     padding: 0.85rem;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.7rem;
   }
   .blink-panel-bar {
     display: flex;
@@ -346,68 +469,98 @@ const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
     font-weight: 700;
   }
   .blink-state-pill {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.8rem;
+    font-family: var(--sl-font-mono);
+    font-size: 0.78rem;
     padding: 0.22rem 0.6rem;
     border-radius: 999px;
-    background: rgba(239, 68, 68, 0.2);
-    color: var(--sl-color-accent-high);
-    border: 1px solid rgba(239, 68, 68, 0.55);
+    background: var(--diag-rose-soft);
+    color: var(--diag-rose);
+    border: 1px solid var(--diag-rose);
   }
   .blink-state-pill.is-low {
-    background: var(--diag-accent-soft);
+    background: var(--diag-surface-2);
     border-color: var(--diag-border);
-    color: var(--sl-color-gray-2);
+    color: var(--diag-muted);
   }
   .blink-code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.86rem;
-    line-height: 1.6;
-    background: rgba(15, 23, 42, 0.14);
+    font-family: var(--sl-font-mono);
+    font-size: 0.84rem;
+    line-height: 1.55;
+    background: var(--diag-bg);
     border: 1px solid var(--diag-border);
     border-radius: 8px;
-    padding: 0.65rem 0.7rem;
+    padding: 0.6rem 0.65rem;
   }
   .code-static {
-    color: var(--sl-color-gray-2);
-    padding-left: 1.2rem;
+    color: var(--diag-muted);
+    padding-left: 1.15rem;
   }
   .code-line {
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
     gap: 0.35rem;
-    padding: 0.25rem 0.45rem;
+    padding: 0.22rem 0.4rem;
     border-radius: 6px;
     transition: background-color 0.15s ease;
   }
   .line-arrow {
     opacity: 0;
-    color: var(--sl-color-accent);
+    color: var(--diag-accent);
     font-size: 0.75rem;
     width: 0.9rem;
     display: inline-block;
   }
   .code-line.is-active {
     background: var(--diag-accent-soft);
-    outline: 1px solid var(--sl-color-accent);
+    outline: 1px solid var(--diag-accent);
     font-weight: 700;
   }
   .code-line.is-active .line-arrow {
     opacity: 1;
   }
   .line-note {
-    font-size: 0.76rem;
-    color: var(--sl-color-gray-2);
+    font-size: 0.74rem;
+    color: var(--diag-muted);
     margin-left: auto;
   }
+  .ide-console {
+    border-radius: 8px;
+    border: 1px solid var(--diag-border);
+    overflow: hidden;
+    background: #050c08;
+    color: #b7f5cf;
+  }
+  .ide-console-head {
+    font-family: var(--sl-font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.3rem 0.65rem;
+    background: #0b1c12;
+    color: #00e676;
+    border-bottom: 1px solid rgba(0, 230, 118, 0.25);
+  }
+  .ide-console-body {
+    margin: 0;
+    padding: 0.55rem 0.65rem;
+    font-family: var(--sl-font-mono);
+    font-size: 0.77rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    color: #d7fbe5;
+    background: transparent;
+    border: none;
+  }
   .blink-explain {
-    font-size: 0.87rem;
+    font-size: 0.86rem;
     line-height: 1.45;
     padding: 0.6rem 0.75rem;
     border-radius: 8px;
     background: var(--diag-accent-soft);
-    color: var(--sl-color-text);
+    border: 1px solid var(--diag-border);
+    color: var(--diag-text);
   }
   .blink-svg {
     width: 100%;
@@ -441,6 +594,12 @@ const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
     const root = document.getElementById(id);
     if (!root) return;
 
+    const btnVerify = root.querySelector('[data-action="verify"]');
+    const btnUpload = root.querySelector('[data-action="upload"]');
+    const selectBoard = root.querySelector('[data-input="board"]');
+    const ideStatus = root.querySelector('[data-out="ide-status"]');
+    const consoleOut = root.querySelector('[data-out="console"]');
+
     const btnPlay = root.querySelector('[data-action="toggle-play"]');
     const btnStep = root.querySelector('[data-action="step"]');
     const btnRails = root.querySelector('[data-action="toggle-rails"]');
@@ -461,7 +620,8 @@ const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
     let tOn = 1000;
     let tOff = 1000;
     let step = 0; // 0: HIGH, 1: delay(on), 2: LOW, 3: delay(off)
-    let playing = true;
+    let uploaded = false;
+    let playing = false;
     let timerId = null;
 
     const EXPLANATIONS = [
@@ -471,7 +631,31 @@ const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
       'delay(spento): il microcontrollore resta in pausa con il LED spento prima di ricominciare il loop().'
     ];
 
+    function setConsole(text) {
+      if (consoleOut) consoleOut.textContent = text;
+    }
+
+    function getBoardLabel() {
+      return selectBoard ? selectBoard.value : 'Arduino UNO · COM3';
+    }
+
     function render() {
+      if (!uploaded) {
+        lines.forEach((line) => line.classList.remove('is-active'));
+        if (pill) {
+          pill.textContent = 'Pin 13: OFF (non caricato)';
+          pill.classList.add('is-low');
+        }
+        if (ledAura) ledAura.style.opacity = '0';
+        if (ledBody) ledBody.setAttribute('fill', '#7f1d1d');
+        if (currentArrows) currentArrows.style.opacity = '0';
+        if (btnPlay) {
+          btnPlay.textContent = 'Play';
+          btnPlay.classList.remove('blink-btn-primary');
+        }
+        return;
+      }
+
       const isHigh = step === 0 || step === 1;
       lines.forEach((line, idx) => line.classList.toggle('is-active', idx === step));
 
@@ -490,7 +674,7 @@ const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
         clearTimeout(timerId);
         timerId = null;
       }
-      if (!playing) return;
+      if (!uploaded || !playing) return;
       const wait = step === 0 || step === 2 ? 260 : step === 1 ? tOn : tOff;
       timerId = setTimeout(() => {
         step = (step + 1) % 4;
@@ -499,8 +683,65 @@ const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
       }, wait);
     }
 
+    function promptUploadFirst() {
+      setConsole('⚠ Nessuno sketch caricato sulla scheda!\nClicca prima "→ Carica" nella barra di Arduino IDE 2 per trasferire Blink.ino su ' + getBoardLabel() + '.');
+      if (explain) {
+        explain.textContent = 'Prima di avviare o avanzare passo-passo, clicca "→ Carica" nella barra di Arduino IDE 2 per trasferire lo sketch nella memoria Flash di Arduino UNO!';
+      }
+    }
+
+    if (btnVerify) {
+      btnVerify.addEventListener('click', () => {
+        setConsole(
+          `✓ Verifica completata (0 errori) · Target: ${getBoardLabel()}\n` +
+          `Lo sketch usa 924 byte (2%) dello spazio Flash (max 32256 byte).\n` +
+          `Le variabili globali usano 9 byte (0%) di SRAM (max 2048 byte).`
+        );
+        if (!uploaded && explain) {
+          explain.textContent = 'Sintassi corretta! Ricorda: "Verifica" controlla solo il codice sul PC senza inviarlo alla scheda. Ora clicca "→ Carica" per accendere il circuito.';
+        }
+      });
+    }
+
+    if (btnUpload) {
+      btnUpload.addEventListener('click', () => {
+        if (timerId) clearTimeout(timerId);
+        const target = getBoardLabel();
+        if (ideStatus) {
+          ideStatus.textContent = 'Caricamento TX/RX...';
+          ideStatus.classList.remove('is-uploaded');
+        }
+        setConsole(`Compilazione di Blink.ino (ON=${tOn} ms, OFF=${tOff} ms)...\nCaricamento in corso su ${target}...`);
+
+        setTimeout(() => {
+          uploaded = true;
+          playing = true;
+          step = 0;
+          if (ideStatus) {
+            ideStatus.textContent = 'Caricato · In esecuzione';
+            ideStatus.classList.add('is-uploaded');
+          }
+          if (btnPlay) {
+            btnPlay.textContent = 'Pausa';
+            btnPlay.classList.add('blink-btn-primary');
+          }
+          setConsole(
+            `→ Caricamento completato su ${target}!\n` +
+            `Flash: 924 / 32256 byte (2%) · SRAM: 9 / 2048 byte (0%).\n` +
+            `Arduino UNO sta eseguendo loop() in autonomia.`
+          );
+          render();
+          scheduleNext();
+        }, 320);
+      });
+    }
+
     if (btnPlay) {
       btnPlay.addEventListener('click', () => {
+        if (!uploaded) {
+          promptUploadFirst();
+          return;
+        }
         playing = !playing;
         btnPlay.textContent = playing ? 'Pausa' : 'Play';
         btnPlay.classList.toggle('blink-btn-primary', playing);
@@ -511,6 +752,10 @@ const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
 
     if (btnStep) {
       btnStep.addEventListener('click', () => {
+        if (!uploaded) {
+          promptUploadFirst();
+          return;
+        }
         playing = false;
         if (timerId) clearTimeout(timerId);
         if (btnPlay) {
@@ -535,6 +780,9 @@ const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
         tOn = Number(inputOn.value);
         if (outOn) outOn.textContent = `${tOn} ms`;
         if (codeOn) codeOn.textContent = String(tOn);
+        if (uploaded) {
+          setConsole(`Tempi aggiornati (ON=${tOn} ms, OFF=${tOff} ms) nel simulatore.\nNota: su un Arduino reale, dopo ogni modifica al codice occorre cliccare di nuovo "→ Carica".`);
+        }
       });
     }
 
@@ -543,10 +791,12 @@ const id = 'lim-blink-' + Math.random().toString(36).slice(2, 8);
         tOff = Number(inputOff.value);
         if (outOff) outOff.textContent = `${tOff} ms`;
         if (codeOff) codeOff.textContent = String(tOff);
+        if (uploaded) {
+          setConsole(`Tempi aggiornati (ON=${tOn} ms, OFF=${tOff} ms) nel simulatore.\nNota: su un Arduino reale, dopo ogni modifica al codice occorre cliccare di nuovo "→ Carica".`);
+        }
       });
     }
 
     render();
-    scheduleNext();
   })();
 </script>

@@ -1,0 +1,203 @@
+---
+title: "2.6 Ingressi Analogici e Monitor Seriale: Potenziometro, LDR e Termistore"
+description: "Uso del Monitor Seriale (9600 baud), lettura analogica con ADC a 10 bit (analogRead 0–1023), partitore di tensione e applicazione a potenziometro, fotoresistenza (LDR) e termistore (NTC)."
+---
+
+import ArduinoBoardFocus from '/src/components/lim/ArduinoBoardFocus.astro';
+import AdcSerialSim from '/src/components/lim/AdcSerialSim.astro';
+
+### Introduzione
+
+Un pulsante ci dice soltanto "sì" o "no" (`HIGH` o `LOW`), ma la maggior parte dei fenomeni che ci circondano non è bianca o nera: la luce in una stanza cambia gradualmente dal buio al pieno sole, la temperatura sale grado dopo grado, la manopola del volume ruota con continuità. Per misurare queste sfumature, **Arduino UNO** mette a disposizione una fila dedicata di 6 pin — da **`A0`** ad **`A5`** — collegati a un convertitore analogico-digitale interno.
+
+Ma quando Arduino misura una luce o una temperatura, come facciamo noi a **vedere** quel numero sullo schermo del computer per verificare se il sensore funziona davvero? Ecco che entra in gioco il secondo protagonista di questa lezione: il **Monitor Seriale**, la "finestra di dialogo" tra la scheda e il PC. Unendo **Legge di Ohm (`1.2`)**, **conversione ADC (`1.5`)** e **partitore di tensione**, impareremo a leggere tutti e tre i sensori analogici del nostro kit di laboratorio: **Potenziometro**, **Fotoresistenza (`LDR`)** e **Termistore (`NTC`)**.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Il Monitor Seriale: Dare "Voce" ad Arduino
+
+Arduino non possiede uno schermo integrato: durante lo sviluppo di un progetto, se un sensore legge un valore sbagliato o una condizione `if` non scatta mai, potremmo restare ore al buio cercando il guasto. Il **Monitor Seriale** dell'IDE di Arduino risolve il problema sfruttando il cavo USB già collegato al computer per scambiare messaggi di testo in tempo reale.
+
+Per attivare la comunicazione bastano due istruzioni fondamentali:
+
+1.  Nel `setup()` si apre il canale con **`Serial.begin(9600);`**. Il numero **`9600`** indica la velocità di trasmissione in **baud** (bit al secondo): è obbligatorio che il valore selezionato nel menu a tendina del Monitor Seriale sul PC coincida esattamente con quello scritto nello sketch, altrimenti compariranno caratteri illeggibili.
+2.  Nel `loop()` si inviano testi e variabili al PC tramite **`Serial.print()`** (stampa sulla stessa riga) e **`Serial.println()`** (stampa e va a capo).
+
+*Cenno alla comunicazione bidirezionale:* il cavo seriale funziona in entrambi i versi. Oltre a leggere i dati provenienti da Arduino, il PC può anche inviare comandi o caratteri alla scheda (letti con `Serial.available()` e `Serial.read()`), permettendoci per esempio di accendere un LED o impostare una soglia direttamente dalla tastiera.
+
+#### 2. Ingressi Analogici (`A0–A5`) e Convertitore ADC a 10 bit
+
+Nella lezione `1.6` (*Analogico vs. Digitale*) abbiamo visto che un **ADC** (*Analog-to-Digital Converter*) traduce una tensione continua in un numero binario arrotondandola a uno dei `2ⁿ` livelli disponibili. Il microcontrollore di Arduino UNO integra un **ADC a 10 bit** collegato ai pin **`A0, A1, A2, A3, A4, A5`** (con riferimento standard `0–5 V`).
+
+Quanti livelli distinti possiamo rappresentare con `10 bit`? Esattamente **`2¹⁰ = 1024`** livelli, numerati da **`0`** fino a **`1023`**:
+
+*   `0 V` in ingresso su `A0` → `analogRead(A0)` restituisce **`0`**.
+*   `2,5 V` in ingresso su `A0` → `analogRead(A0)` restituisce **`512`** (metà scala).
+*   `5,0 V` in ingresso su `A0` → `analogRead(A0)` restituisce **`1023`**.
+
+La **risoluzione** dell'ADC — cioè la più piccola variazione di tensione che Arduino riesce a distinguere tra un numero e il successivo — si ricava dividendo l'intervallo di `5 V` per i `1024` livelli:
+
+<div class="formula-box">
+  Risoluzione = 5 V / 1024 ≈ 0,00488 V ≈ 4,88 mV per step
+</div>
+
+Per riconvertire nello sketch il numero intero `adc` (`0–1023`) nella tensione espressa in Volt, basta la proporzione `tensione = adc * (5.0 / 1023.0);`.
+
+Individua sulla scheda **Arduino UNO** i 6 pin analogici **`A0–A5`**, i pin **`5V`/`GND`** che alimentano i partitori e il canale **USB / Seriale (`TX`/`RX`)**:
+
+<ArduinoBoardFocus mode="analog-serial" />
+
+#### 3. Il Partitore di Tensione: Trasformare Resistenza in Tensione
+
+C'è un dettaglio cruciale da capire prima di collegare sensori come fotoresistenze o termistori: **i pin `A0–A5` di Arduino sanno misurare soltanto una TENSIONE (`0–5 V`), mai una resistenza direttamente!** Eppure molti sensori variano proprio la loro resistenza elettrica in base alla luce o alla temperatura.
+
+Come trasformiamo una variazione di resistenza (`Ω`) in una variazione di tensione (`V`) leggibile da Arduino? Usando il circuito più celebre dell'elettronica analogica, che discende direttamente dalla **Legge di Ohm (`1.2`)** e dalle **resistenze in serie (`1.5`)**: il **Partitore di Tensione**.
+
+Collegando due resistori **`R₁`** (in alto, verso `+5 V`) e **`R₂`** (in basso, verso `GND`) in serie, la corrente che li attraversa è la stessa (`I = V_in / (R₁ + R₂)`). La tensione prelevata nel nodo intermedio verso il pin `A0` è la caduta ai capi di `R₂`:
+
+<div class="formula-box">
+  V<sub>out</sub> = V<sub>in</sub> · R₂ / (R₁ + R₂)
+</div>
+
+Questa formula svela una proprietà immediata e potentissima:
+*   Se `R₁ = R₂` (per esempio entrambi `10 kΩ`), la tensione si divide esattamente a metà: `V_out = 5 · 10 / 20 = 2,50 V` (`ADC ≈ 512`).
+*   Se **`R₁` diminuisce** rispetto a `R₂`, la frazione `R₂ / (R₁ + R₂)` cresce e **`V_out` sale** verso `5 V`.
+*   Se **`R₁` aumenta** rispetto a `R₂`, la frazione diminuisce e **`V_out` scende** verso `0 V`.
+
+#### 4. I 3 Sensori Analogici del Laboratorio: Potenziometro, LDR e Termistore
+
+Tutti e tre i sensori analogici che utilizziamo sul banco sfruttano esattamente il meccanismo del partitore di tensione:
+
+1.  **Potenziometro (`10 kΩ`):** È un resistore rotativo a **3 terminali** che funge da partitore di tensione *già pronto dentro un unico involucro*. I due piedini esterni si collegano a `+5 V` e `GND`, mentre il piedino centrale (**cursore**) scorre lungo una pista resistiva suddividendola automaticamente in `R₁` e `R₂` (con `R₁ + R₂ = 10 kΩ`). Ruotando la manopola si ottiene sul cursore una tensione continua e lineare da `0 V` a `5 V` (`0–1023`).
+2.  **Fotoresistenza (`LDR`, *Light Dependent Resistor*):** È un componente a 2 piedini la cui resistenza **diminuisce drasticamente all'aumentare della luce**: al buio completo può superare `100 kΩ`, in una stanza illuminata scende intorno a `5–10 kΩ`, sotto la luce diretta del sole crolla sotto `500 Ω`. Collegandola come `R₁` in serie a un resistore fisso `R₂ = 10 kΩ`, più luce colpisce la `LDR`, più la tensione `V_out` su `A0` aumenta!
+3.  **Termistore (`NTC 10 kΩ`):** È un resistore sensibile al calore con **Coefficiente di Temperatura Negativo** (*Negative Temperature Coefficient*): la sua resistenza **diminuisce all'aumentare della temperatura** (vale esattamente `10 kΩ` a `25 °C`, supera `30 kΩ` a `0 °C` e scende sotto `2,5 kΩ` a `60 °C`). Montato come `R₁` in coppia con un resistore fisso `R₂ = 10 kΩ`, converte le variazioni termiche in una tensione leggibile su `A0`.
+
+:::note[Tinkercad vs Laboratorio]
+Quando simuliamo circuiti di temperatura su **Tinkercad**, il componente più usato è il sensore integrato **TMP36** (3 piedini), che restituisce una tensione direttamente proporzionale e lineare alla temperatura (`10 mV/°C`) senza bisogno di resistore esterno. Nel **kit reale di laboratorio**, invece, impieghiamo spesso il **Termistore NTC a 2 piedini**, che richiede un **resistore fisso da `10 kΩ`** in partitore di tensione e presenta una curva non lineare (convertibile in °C tramite una formula logaritmica o una tabella di calibrazione). Entrambi si leggono comunque con `analogRead(A0)`!
+:::
+
+<figure class="schema-svg">
+  <svg viewBox="0 0 760 276" width="760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schema elettrico del partitore di tensione applicato a potenziometro, fotoresistenza LDR e termistore NTC">
+  <rect x="16" y="16" width="330" height="244" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.8" />
+  <text x="181" y="40" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="800" fill="var(--diag-accent)">Schema Partitore di Tensione</text>
+  <line x1="56" y1="62" x2="254" y2="62" stroke="#f87171" stroke-width="3" stroke-linecap="round" />
+  <text x="56" y="55" font-family="monospace" font-size="11.5" font-weight="800" fill="#f87171">+5 V (V_in)</text>
+  <line x1="154" y1="62" x2="154" y2="82" stroke="var(--diag-muted)" stroke-width="2.8" />
+  <rect x="138" y="82" width="32" height="44" rx="5" fill="#fde68a" stroke="#92400e" stroke-width="1.8" />
+  <text x="126" y="109" text-anchor="end" font-family="monospace" font-size="12" font-weight="800" fill="var(--diag-text)">R₁</text>
+  <line x1="154" y1="126" x2="154" y2="174" stroke="var(--diag-muted)" stroke-width="2.8" />
+  <circle cx="154" cy="150" r="5" fill="var(--diag-accent)" />
+  <line x1="154" y1="150" x2="258" y2="150" stroke="var(--diag-accent)" stroke-width="3" />
+  <text x="206" y="140" text-anchor="middle" font-family="monospace" font-size="11" font-weight="800" fill="var(--diag-accent)">V_out</text>
+  <rect x="258" y="136" width="68" height="28" rx="6" fill="#0d6e7d" stroke="var(--diag-accent)" stroke-width="1.8" />
+  <text x="292" y="154" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="#ffffff">Pin A0</text>
+  <rect x="138" y="174" width="32" height="44" rx="5" fill="#fde68a" stroke="#92400e" stroke-width="1.8" />
+  <text x="126" y="201" text-anchor="end" font-family="monospace" font-size="12" font-weight="800" fill="var(--diag-text)">R₂</text>
+  <line x1="154" y1="218" x2="154" y2="236" stroke="var(--diag-muted)" stroke-width="2.8" />
+  <line x1="56" y1="236" x2="254" y2="236" stroke="var(--diag-muted)" stroke-width="3" stroke-linecap="round" />
+  <text x="56" y="252" font-family="monospace" font-size="11.5" font-weight="800" fill="var(--diag-muted)">GND (0 V)</text>
+  <rect x="368" y="16" width="376" height="244" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.8" />
+  <text x="556" y="40" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="800" fill="var(--diag-accent)">I 3 Sensori nel Partitore</text>
+  <rect x="384" y="56" width="344" height="58" rx="9" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.4" />
+  <rect x="396" y="69" width="54" height="32" rx="6" fill="var(--diag-accent-soft)" stroke="var(--diag-accent)" stroke-width="1.4" />
+  <text x="423" y="89" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="var(--diag-accent)">POT</text>
+  <text x="464" y="80" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="var(--diag-text)">Potenziometro (10 kΩ, 3 pin)</text>
+  <text x="464" y="99" font-family="system-ui, sans-serif" font-size="10.5" fill="var(--diag-muted)">Fa sia R₁ sia R₂ · cursore centrale su A0 (0–5 V)</text>
+  <rect x="384" y="122" width="344" height="58" rx="9" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.4" />
+  <rect x="396" y="135" width="54" height="32" rx="6" fill="var(--diag-amber-soft)" stroke="var(--diag-amber)" stroke-width="1.4" />
+  <text x="423" y="155" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="var(--diag-amber)">LDR</text>
+  <text x="464" y="146" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="var(--diag-text)">Fotoresistenza (R₁ = LDR, R₂ = 10 kΩ)</text>
+  <text x="464" y="165" font-family="system-ui, sans-serif" font-size="10.5" fill="var(--diag-muted)">Più luce → R₁ scende → V_out su A0 aumenta</text>
+  <rect x="384" y="188" width="344" height="58" rx="9" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.4" />
+  <rect x="396" y="201" width="54" height="32" rx="6" fill="var(--diag-rose-soft)" stroke="var(--diag-rose)" stroke-width="1.4" />
+  <text x="423" y="221" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="var(--diag-rose)">NTC</text>
+  <text x="464" y="212" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="var(--diag-text)">Termistore (R₁ = NTC, R₂ = 10 kΩ)</text>
+  <text x="464" y="231" font-family="system-ui, sans-serif" font-size="10.5" fill="var(--diag-muted)">Più caldo → R₁ scende → V_out su A0 aumenta</text>
+  </svg>
+  <figcaption>Il partitore di tensione trasforma la resistenza variabile di potenziometro, LDR e termistore NTC in una tensione tra 0 V e 5 V leggibile dal pin analogico A0.</figcaption>
+</figure>
+
+Ecco lo sketch essenziale per leggere un sensore analogico su `A0`, calcolare la tensione in Volt e osservarla in tempo reale sul Monitor Seriale:
+
+```cpp
+const int PIN_SENSORE = A0;
+
+void setup() {
+  Serial.begin(9600); // Apre la comunicazione seriale a 9600 baud
+}
+
+void loop() {
+  int valoreADC = analogRead(PIN_SENSORE);       // Intero da 0 a 1023
+  float tensione = valoreADC * (5.0 / 1023.0);   // Conversione in Volt
+
+  Serial.print("ADC: ");
+  Serial.print(valoreADC);
+  Serial.print(" | V: ");
+  Serial.print(tensione, 2);
+  Serial.println(" V");
+
+  delay(500); // Una lettura ogni mezzo secondo per non intasare il Monitor
+}
+```
+
+#### Simulatore Interattivo: Partitore, ADC 10 bit e Monitor Seriale
+
+Seleziona uno dei tre sensori analogici (`Potenziometro`, `Fotoresistenza LDR` o `Termistore NTC`) e varia la grandezza fisica: osserva il cambio istantaneo delle resistenze del partitore, il valore digitale dell'ADC (`0–1023`) e le righe stampate dal Monitor Seriale.
+
+<AdcSerialSim />
+
+:::tip[Idea chiave]
+I pin analogici `A0–A5` di Arduino UNO misurano solo tensioni (`0–5 V`) e le convertono tramite un **ADC a 10 bit** in un numero intero da **`0` a `1023`** (`~4,88 mV/step`). Per leggere un sensore resistivo come **LDR** o **NTC** è indispensabile inserirlo in un **partitore di tensione** con un resistore fisso da `10 kΩ`.
+:::
+
+:::caution[Errore tipico in verifica]
+Attenzione a non confondere gli intervalli delle due funzioni "analogiche" di Arduino:
+*   **`analogRead(A0)`** (ADC in ingresso, **10 bit**) restituisce valori da **`0` a `1023`**.
+*   **`analogWrite(9, val)`** (PWM in uscita, **8 bit**) accetta valori da **`0` a `255`**.
+Se vuoi usare un potenziometro per regolare la luminosità di un LED PWM, devi prima riscalare il valore dividendo per `4` (`val / 4`) oppure usando la funzione `map(val, 0, 1023, 0, 255)`!
+:::
+
+:::tip[Esperienza di Laboratorio]
+Metti alla prova ADC a 10 bit, partitore di tensione e Monitor Seriale nella scheda [Lab 2.4 — Dimmer Analogico e Lampione Crepuscolare (Seriale + ADC)](/info_reti_seconda/lezioni/02-arduino/lab/04-dimmer-crepuscolare-seriale/), simulando su Tinkercad e tarando dal vivo la soglia di luce della tua aula.
+:::
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Se in un partitore di tensione alimentato a <code>5 V</code> sia la fotoresistenza <code>R₁</code> sia il resistore fisso <code>R₂</code> valgono in quel momento <code>10 kΩ</code>, che tensione arriva su <code>A0</code> e quale numero intero restituisce <code>analogRead(A0)</code>?</summary>
+  <p><code>V_out = 5 · 10 / (10 + 10) = 2,50 V</code>. Poiché <code>2,50 V</code> è esattamente metà della tensione massima, l'ADC a 10 bit restituisce circa <strong><code>512</code></strong> (<code>1023 / 2</code>).</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Per usare <code>analogRead(A0)</code> è obbligatorio dichiarare prima <code>pinMode(A0, INPUT);</code> dentro <code>setup()</code>, altrimenti la lettura fallisce.</summary>
+  <p><strong>Falso.</strong> I pin analogici <code>A0–A5</code> sono predisposti automaticamente come ingressi analogici per <code>analogRead()</code>; non è necessario chiamare <code>pinMode()</code> (anche se farlo non genera errore).</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Uno studente apre il Monitor Seriale per leggere i dati del termistore ma sullo schermo scorrono solo simboli incomprensibili (<code>⸮x⸮⸮#?</code>). Il circuito è perfetto e lo sketch contiene <code>Serial.begin(9600);</code>. Qual è il problema?</summary>
+  <p>La <strong>velocità in baud</strong> selezionata nel menu in basso a destra del Monitor Seriale (per esempio <code>115200 baud</code>) non coincide con quella impostata nel codice (<code>9600 baud</code>). Basta impostare entrambi su <strong><code>9600</code></strong>.</p>
+</details>
+
+---
+
+### Sintesi
+
+*   **Monitor Seriale (`Serial.begin(9600)`):** Canale di comunicazione USB indispensabile per stampare valori dei sensori (`Serial.print` / `Serial.println`), fare debug e inviare comandi dal PC ad Arduino.
+*   **ADC a 10 bit (`A0–A5`):** Converte tensioni tra `0 V` e `5 V` in `1024` livelli interi (`0–1023`), con risoluzione di circa `4,88 mV` per passo.
+*   **Partitore di Tensione:** Due resistori in serie (`R₁` e `R₂`) trasformano una variazione di resistenza in una tensione `V_out = V_in · R₂ / (R₁ + R₂)` leggibile da Arduino.
+*   **Potenziometro (`10 kΩ`):** Partitore di tensione meccanico già pronto a 3 terminali che fornisce un segnale lineare `0–5 V` sul cursore centrale.
+*   **LDR e Termistore NTC:** Sensori resistivi a 2 piedini la cui resistenza cala rispettivamente all'aumentare della luce (`LDR`) o della temperatura (`NTC`); vanno sempre abbinati a un resistore fisso (es. `10 kΩ`) in partitore.
+
+---
+
+### Glossario
+
+*   **`analogRead(pin)`:** Funzione Arduino che legge la tensione presente su un pin analogico (`A0–A5`) e restituisce un intero tra `0` e `1023`.
+*   **Baud Rate:** Velocità di trasmissione di una linea seriale espressa in simboli (bit) al secondo (valore standard didattico: `9600 baud`).
+*   **Fotoresistenza (LDR):** Resistore foto-sensibile (*Light Dependent Resistor*) la cui resistenza elettrica diminuisce al crescere dell'intensità luminosa incidente.
+*   **Monitor Seriale:** Strumento integrato nell'IDE di Arduino che visualizza i dati inviati dalla scheda tramite USB e consente di inviare comandi testuali.
+*   **Partitore di Tensione:** Circuito composto da due resistori in serie tra alimentazione e massa che genera sul nodo intermedio una frazione della tensione d'ingresso (`V_out = V_in · R₂ / (R₁ + R₂)`).
+*   **Potenziometro:** Resistore variabile a tre terminali dotato di cursore rotativo o scorrevole, usato come partitore di tensione regolabile manualmente.
+*   **Termistore NTC:** Resistore termo-sensibile a coefficiente di temperatura negativo (*Negative Temperature Coefficient*) la cui resistenza diminuisce all'aumentare della temperatura.
