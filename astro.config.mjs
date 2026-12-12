@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
 export default defineConfig({
-	site: 'https://ProfPrivi.github.io',
+	site: 'https://ictgreppi.github.io',
 	base: '/info_reti_seconda',
 
 	integrations: [
