@@ -139,8 +139,7 @@ main {
 }
 
 /* =========================================
-   ERGONOMIA DI LETTURA: TESTO COMODO (78ch),
-   TABELLE, CODICE, SCHEMI E WIDGET AL 100%
+   TESTO, TITOLI, ELENCHI E RIQUADRI AL 100%
    ========================================= */
 .sl-markdown-content > p,
 .sl-markdown-content > ul,
@@ -150,7 +149,7 @@ main {
 .sl-markdown-content > h3,
 .sl-markdown-content > h4,
 .sl-markdown-content > aside.starlight-aside {
-  max-width: 78ch;
+  max-width: 100%;
 }
 
 .sl-markdown-content h2 {
@@ -350,8 +349,8 @@ body.schermo-intero .main-pane {
 }
 
 body.schermo-intero .main-pane .sl-container {
-  max-width: 96% !important;
-  margin-inline: auto !important;
+  max-width: 100% !important;
+  margin-inline: 0 !important;
 }
 
 /* =========================================
