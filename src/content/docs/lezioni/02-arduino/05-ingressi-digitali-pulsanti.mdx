@@ -121,6 +121,10 @@ non serve più alcun resistore esterno sulla breadboard: basta collegare il puls
 | **Pull-Up esterna** | Tra Pin e `GND` | `HIGH` (`5 V`) | `LOW` (`0 V`) — *logica invertita* | `10 kΩ` verso `+5 V` |
 | **`INPUT_PULLUP`** | Tra Pin e `GND` | `HIGH` (`5 V`) | `LOW` (`0 V`) — *logica invertita* | **Nessuno** (`~20 kΩ` interno) |
 
+![Schema di cablaggio su breadboard: confronto tra pulsante con Pull-Down esterno da 10 kΩ e pulsante con INPUT_PULLUP senza resistore esterno](/info_reti_seconda/immagini/circuiti/lab-2-3-pulsante-pulldown-vs-pullup.svg)
+
+*Confronto visivo sul banco: a sinistra il cablaggio Pull-Down esterno con resistore da `10 kΩ` verso `GND` (logica diretta), a destra il cablaggio `INPUT_PULLUP` con soli due fili tra `D2` e `GND` (logica invertita). Nello schema di laboratorio il LED esterno è su `D9` (usato in `Lab 2.3`), mentre nello sketch minimo qui sotto comandiamo direttamente il LED integrato `L` sul pin `D13`.*
+
 ```cpp
 // Esempio pulito con INPUT_PULLUP: accende il LED sul pin 13 quando il pulsante su D2 è premuto
 const int PIN_BTN = 2;

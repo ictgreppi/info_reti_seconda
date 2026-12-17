@@ -1,0 +1,154 @@
+---
+title: "4.2 Sensori Ambientali e Librerie Esterne: DHT11 e TMP36"
+description: "Come installare e includere librerie esterne in Arduino IDE 2 (#include), conversione analogica del sensore di temperatura TMP36 (Tinkercad) e lettura digitale di temperatura e umidità con DHT11 e controllo isnan()."
+---
+
+import Tmp36ConverterSim from '/src/components/lim/Tmp36ConverterSim.astro';
+import Dht11Sim from '/src/components/lim/Dht11Sim.astro';
+
+### Introduzione
+
+Nel Modulo 2 abbiamo incontrato il termistore NTC, un semplice resistore sensibile al calore che però richiede un partitore e una curva matematica complessa per ricavare i gradi Celsius. Nel mondo reale, per costruire una **stazione meteo** o un **termostato**, si usano sensori ambientali già calibrati in fabbrica come il **`TMP36`** (presente su Tinkercad) e il **`DHT11`** (presente nel nostro kit di laboratorio).
+
+Con il `DHT11`, inoltre, scopriamo uno strumento fondamentale di ogni programmatore Arduino: le **librerie esterne** (`#include <...>`), pacchetti di codice già pronti che nascondono i dettagli tecnici complicati lasciandoci comandi puliti come `dht.readTemperature()`.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Che Cos'è una Libreria Arduino e Come si Installa?
+
+Una **libreria** è una raccolta di funzioni e oggetti C++ già scritti e collaudati da altri sviluppatori per pilotare facilmente un componente complesso (un sensore digitale, un display LCD, un tastierino, un servo motore). Usare una libreria significa **non dover reinventare la ruota** ogni volta!
+
+Su **Arduino IDE 2** ci sono due tipi di librerie:
+* **Librerie integrate (preinstallate):** sono già presenti nell'IDE appena lo installi — per esempio `LiquidCrystal.h` (LCD) e `Servo.h` (servo motori). Basta scriverne il nome in cima allo sketch con `#include <...>`.
+* **Librerie esterne (da installare una volta sola):** come `DHT sensor library` (per il `DHT11`) o `Keypad` (per il tastierino `4×4`). Si installano in 10 secondi dal **Gestore Librerie** (icona dei libri nella barra laterale sinistra di Arduino IDE 2): cerchi il nome, clicchi **Installa** e confermi eventuali dipendenze consigliate.
+
+```cpp
+#include <DHT.h>        // Include la libreria esterna in cima allo sketch
+
+const int PIN_DHT = 7;
+DHT dht(PIN_DHT, DHT11); // Crea l'oggetto "dht" sul pin D7 di modello DHT11
+```
+
+#### 2. Fase 1 (Tinkercad): Il Sensore Analogico Lineare `TMP36`
+
+Su **Tinkercad Circuits** non è presente il modulo `DHT11`, quindi in Fase 1 simuliamo la temperatura usando il sensore integrato **`TMP36`** (un piccolo componente nero a 3 piedini). Guardando la **faccia piatta** verso di te:
+* piedino sinistro → **`+5 V`**;
+* piedino centrale (`V_out`) → pin analogico **`A0`**;
+* piedino destro → **`GND`**.
+
+Il grande vantaggio del `TMP36` è che restituisce una tensione **perfettamente lineare**: sale di **`10 mV` (`0,01 V`) per ogni grado Celsius**, partendo da un **offset di `0,50 V` (`500 mV`) a `0 °C`** (così può misurare anche temperature sottozero fino a `-40 °C` usando solo tensioni positive!).
+
+La conversione dall'`analogRead(A0)` ai gradi Celsius avviene in due passi semplicissimi:
+
+<div class="formula-box">
+  V<sub>out</sub> = valoreADC · (5,0 / 1024,0) &nbsp; → &nbsp; T (°C) = (V<sub>out</sub> − 0,5) · 100
+</div>
+
+```cpp
+int adc = analogRead(A0);
+float volt = adc * (5.0 / 1024.0);
+float tempC = (volt - 0.5) * 100.0; // Es. 0,75 V -> (0,75 - 0,5) * 100 = 25,0 °C
+```
+
+Verifica subito questa catena di conversione passo-passo nel simulatore interattivo qui sotto e osserva come scatta l'allarme al superamento della `SOGLIA`:
+
+<Tmp36ConverterSim />
+
+#### 3. Fase 2 (Banco Reale): Il Modulo Digitale `DHT11` (Temperatura + Umidità)
+
+Nel nostro kit di laboratorio usiamo il celebre modulo blu **`DHT11`**: a differenza del `TMP36`, racchiude al suo interno **due sensori** (temperatura `0–50 °C` e umidità relativa `20–90%`) più un piccolo chip che trasmette già i numeri in formato digitale su **un unico filo `DATA`** (es. pin `D7`), senza usare ingressi analogici.
+
+Per farlo funzionare in modo impeccabile sul banco bisogna rispettare **due regole d'oro**:
+
+1. **Intervallo minimo di `2000 ms` (`2 secondi`):** il `DHT11` è un sensore relativamente lento; interrogarlo più velocemente di una volta ogni 2 secondi produce errori o valori bloccati.
+2. **Controllo di sicurezza `isnan()`:** se un cavo si sfila o il sensore non risponde in tempo, la libreria restituisce `NaN` (*Not a Number*). Controllare sempre `if (isnan(umidita) || isnan(temp))` evita di stampare simboli assurdi o far scattare falsi allarmi!
+
+```cpp
+#include <DHT.h>
+
+const int PIN_DHT = 7;
+DHT dht(PIN_DHT, DHT11);
+
+void setup() {
+  Serial.begin(9600);
+  dht.begin(); // Inizializza il sensore DHT11
+}
+
+void loop() {
+  float umidita = dht.readHumidity();
+  float tempC   = dht.readTemperature();
+
+  if (isnan(umidita) || isnan(tempC)) {
+    Serial.println("Errore lettura DHT11! Controlla i cavi.");
+  } else {
+    Serial.print("Temp: "); Serial.print(tempC, 1);
+    Serial.print(" C | Umidita: "); Serial.print(umidita, 0);
+    Serial.println(" %");
+  }
+  delay(2000); // Rispetta sempre la pausa minima di 2 secondi!
+}
+```
+
+| Caratteristica | `TMP36` (Fase 1 — Tinkercad) | `DHT11` (Fase 2 — Banco Reale) |
+| :--- | :--- | :--- |
+| **Grandezze misurate** | Solo Temperatura (`-40 .. +125 °C`) | Temperatura (`0–50 °C`) + Umidità (`20–90%`) |
+| **Tipo di segnale** | Analogico (`A0` con `analogRead`) | Digitale (`D7` tramite libreria `DHT.h`) |
+| **Libreria esterna richiesta** | Nessuna (formula diretta in C++) | Sì (`DHT sensor library` dal Gestore Librerie) |
+| **Velocità di lettura** | Istantanea | Al massimo 1 lettura ogni **`2000 ms`** |
+
+Testa subito il timer da `2000 ms` e il controllo `isnan()` simulando un cavo scollegato nel simulatore del `DHT11` qui sotto:
+
+<Dht11Sim />
+
+:::tip[Idea chiave]
+Le **librerie (`#include <...>`)** trasformano componenti complessi come il `DHT11` in poche righe pulite (`dht.begin()`, `dht.readTemperature()`, `dht.readHumidity()`). Ricorda sempre: per il `DHT11` leggi al massimo ogni **`2 secondi`** e proteggi sempre il programma con **`isnan()`**!
+:::
+
+:::caution[Errore tipico in verifica]
+Due errori frequentissimi sul banco:
+1. Collegare il `TMP36` **al contrario** (invertendo `+5 V` e `GND`): il componente si scalda moltissimo nel giro di pochi secondi! Controlla sempre dove guarda la faccia piatta.
+2. Dimenticare di chiamare **`dht.begin();`** dentro `setup()` oppure dimenticare il controllo **`isnan()`**, finendo per stampare `nan` sullo schermo senza capire che un filo è scollegato.
+:::
+
+:::tip[Esperienza di Laboratorio]
+Collegando `TMP36` (su Tinkercad) e `DHT11` (sul banco reale) a un display `LCD 16×2` costruirai una vera centralina climatica nel [Lab 4.2 — Mini Stazione Meteo su Display LCD 16×2](/info_reti_seconda/lezioni/04-sensori-display-attuatori/lab/02-stazione-meteo-lcd/).
+:::
+
+---
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Calcolo rapido:</strong> Un sensore <code>TMP36</code> fornisce sul pin centrale una tensione di <code>0,72 V</code>. Qual è la temperatura misurata in gradi Celsius?</summary>
+  <p>Applichiamo la formula lineare <code>T = (V_out − 0,5) × 100</code>: otteniamo <code>(0,72 − 0,50) × 100 = 0,22 × 100 = <strong>22,0 °C</strong></code>.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Per leggere correttamente temperatura e umidità da un modulo <code>DHT11</code> occorre collegare il suo pin dati a un ingresso analogico <code>A0</code> usando <code>analogRead()</code>.</summary>
+  <p><strong>Falso.</strong> Il <code>DHT11</code> trasmette dati già digitalizzati su un normale <strong>pin digitale</strong> (es. <code>D7</code>) interpretati dalla libreria <code>DHT.h</code>.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Uno studente interroga un <code>DHT11</code> con <code>delay(100);</code> dentro <code>loop()</code> e nota che il Monitor Seriale stampa quasi sempre <code>nan</code>. Qual è il problema?</summary>
+  <p>Sta leggendo il sensore troppo velocemente! Il <code>DHT11</code> richiede almeno <strong><code>2000 ms</code> (2 secondi)</strong> tra una misura e la successiva; inoltre conviene sempre controllare <code>if (isnan(t) || isnan(h))</code> prima di usare i dati.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Librerie (`#include <...>`):** raccolte di codice riutilizzabile (preinstallate o scaricabili dal Gestore Librerie di Arduino IDE 2) che semplificano la gestione di sensori, display e attuatori.
+* **Sensore `TMP36` (Tinkercad):** sensore analogico lineare su `A0` con offset `0,5 V` a `0 °C` e pendenza `10 mV/°C`: `T = (V_out − 0,5) × 100`.
+* **Modulo `DHT11` (Banco Reale):** misura temperatura e umidità su un singolo pin digitale tramite `DHT.h` (`dht.begin()`, `readTemperature()`, `readHumidity()`).
+* **Affidabilità delle letture:** con il `DHT11` attendere almeno `2000 ms` fra due misure e verificare sempre la validità con `isnan()`.
+
+---
+
+### Glossario
+
+* **`DHT11`:** Modulo sensore digitale economico capace di misurare temperatura ambientale (`0–50 °C`) e umidità relativa (`20–90%`) su un singolo pin dati.
+* **`isnan(x)`:** Funzione C++ (*is Not a Number*) che restituisce `true` quando una variabile `float` contiene un valore non valido (es. lettura fallita di un sensore).
+* **Libreria:** Pacchetto software riutilizzabile incluso tramite `#include <nome.h>` che mette a disposizione funzioni e oggetti pronti per controllare periferiche hardware.
+* **`TMP36`:** Sensore di temperatura analogico lineare a 3 piedini che converte la temperatura in tensione secondo `V_out = 0,5 V + 0,01 V/°C`.

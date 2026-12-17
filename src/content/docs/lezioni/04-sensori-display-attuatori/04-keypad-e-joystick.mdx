@@ -1,0 +1,138 @@
+---
+title: "4.4 Interfacce Utente: Keypad 4×4 e Joystick Analogico"
+description: "Scansione a matrice del tastierino Keypad 4×4 (16 tasti con 8 pin) tramite la libreria Keypad.h, gestione di un PIN con * e # e lettura del joystick analogico a due assi VRx/VRy con pulsante SW."
+---
+
+import KeypadMatrixSim from '/src/components/lim/KeypadMatrixSim.astro';
+
+### Introduzione
+
+Immagina di dover inserire un codice PIN di 4 cifre per aprire una porta o una cassaforte. Se usassimo 16 pulsanti indipendenti collegati ciascuno a un pin di Arduino UNO, esauriremmo istantaneamente quasi tutti i pin della scheda senza nemmeno riuscire a collegare un display o un servo motore!
+
+Come fanno le tastiere dei PC, i citofoni e i bancomat a leggere decine di tasti usando pochissimi fili? Grazie a una geniale idea ingegneristica: la **matrice di righe e colonne**. In questa lezione scopriamo come funziona il **tastierino `Keypad 4×4`** con la libreria `Keypad.h` e conosciamo un secondo dispositivo di controllo intuitivo del nostro kit: il **joystick analogico**.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Come Funziona una Matrice `4×4`: 16 Tasti con Soli 8 Pin
+
+Il **Keypad `4×4`** a membrana del nostro kit contiene `16` pulsanti disposti su **4 righe (`R1–R4`)** e **4 colonne (`C1–C4`)**. Al posto di 16 fili separati, dal tastierino esce una piattina con soltanto **`8` pin** (`4` per le righe + `4` per le colonne):
+
+* I 4 pulsanti di una stessa riga condividono una pista orizzontale;
+* I 4 pulsanti di una stessa colonna condividono una pista verticale;
+* Quando premi un tasto — per esempio il **`5`** (all'incrocio tra riga **`R2`** e colonna **`C2`**) — chiudi un ponte elettrico tra quella precisa riga e quella precisa colonna!
+
+Arduino esegue centinaia di volte al secondo una rapidissima **scansione per righe**: attiva una riga alla volta (`R1`, poi `R2`, poi `R3`, poi `R4`) e controlla su quale colonna ritorna il segnale. L'incrocio `(riga attiva, colonna rilevata)` identifica in modo univoco il tasto premuto — **senza bisogno di alcun resistore esterno** (la libreria attiva i pull-up interni!).
+
+Osserva dal vivo la scansione rallentata nel simulatore interattivo qui sotto: attiva **"Blocca tasto"** e premi un tasto qualsiasi per vedere esattamente quale riga e quale colonna si incontrano:
+
+<KeypadMatrixSim />
+
+#### 2. Usare la Libreria `Keypad.h` e Costruire un Codice PIN
+
+Per leggere il tastierino senza scrivere a mano tutta la scansione e l'antirimbalzo (debounce), installiamo la libreria **`Keypad`** (di Mark Stanley & Alexander Brevig) dal **Gestore Librerie** di Arduino IDE 2 *(su Tinkercad la libreria `Keypad.h` è già inclusa e pronta all'uso!)*.
+
+```cpp
+#include <Keypad.h>
+
+const byte RIGHE   = 4;
+const byte COLONNE = 4;
+
+// Mappa esatta dei simboli stampati sul tastierino 4x4
+char mappaTasti[RIGHE][COLONNE] = {
+  {'1', '2', '3', 'A'},
+  {'4', '5', '6', 'B'},
+  {'7', '8', '9', 'C'},
+  {'*', '0', '#', 'D'}
+};
+
+// Pin di Arduino collegati alle 4 righe e alle 4 colonne
+byte pinRighe[RIGHE]     = {A0, A1, A2, A3};
+byte pinColonne[COLONNE] = {A4, A5, 8, 7};
+
+Keypad tastierino = Keypad(makeKeymap(mappaTasti), pinRighe, pinColonne, RIGHE, COLONNE);
+
+void setup() {
+  Serial.begin(9600);
+}
+
+void loop() {
+  char tasto = tastierino.getKey(); // Restituisce NO_KEY (0) se nulla è premuto
+  if (tasto != NO_KEY) {
+    Serial.print("Hai premuto: ");
+    Serial.println(tasto);
+  }
+}
+```
+
+Come si gestisce un **codice PIN** (per esempio `"1234"`)? Basta una variabile di tipo `String` (es. `String pinInserito = "";`) e tre semplici regole con `if / else if`:
+* se il tasto è **`'*'`** → **cancella** il PIN digitato (`pinInserito = "";`);
+* se il tasto è **`'#'`** → **conferma** e confronta `if (pinInserito == PIN_CORRETTO)`;
+* se è una cifra (`'0'`..`'9'`) e `pinInserito.length() < 4` → aggiunge la cifra (`pinInserito += tasto;`) e stampa un asterisco `'*'` sull'LCD per proteggere la riservatezza del codice!
+
+#### 3. Il Joystick Analogico a Due Assi (`VRx`, `VRy` e `SW`)
+
+Nel nostro kit di laboratorio troviamo anche un **modulo Joystick analogico** (simile alla levetta di un controller da console). Nonostante sembri un componente sofisticato, dal punto di vista elettrico riunisce tre componenti che conosciamo benissimo dal Modulo 2:
+
+| Pin del Joystick | Collegamento su Arduino UNO | Come funziona |
+| :--- | :--- | :--- |
+| **`+5V`** e **`GND`** | Rail rosso `+5 V` e rail blu `GND` | Alimentazione dei due potenziometri interni |
+| **`VRx`** | Ingresso analogico **`A0`** | Potenziometro asse orizzontale (`0` sinistra · `~512` centro · `1023` destra) |
+| **`VRy`** | Ingresso analogico **`A1`** | Potenziometro asse verticale (`0` alto · `~512` centro · `1023` basso) |
+| **`SW`** | Pin digitale con **`INPUT_PULLUP`** (es. `D2`) | Pulsante integrato premendo la levetta verso il basso (`LOW` = premuto) |
+
+**Attenzione alla "zona morta" (*deadzone*):** quando lasci la levetta al centro, le molle meccaniche non tornano quasi mai esattamente a `512`, ma oscillano tra circa `490` e `535`. Per evitare movimenti involontari (per esempio su un servo motore), conviene considerare fermo il joystick in tutta la fascia centrale `480 – 540`!
+
+*Nota Tinkercad vs Banco Reale:* su Tinkercad Circuits non esiste un modulo joystick a due assi precablato; per simulare in Fase 1 il controllo di un asse e del tasto di conferma si usa esattamente l'equivalente elettrico del joystick: **un potenziometro da `10 kΩ` su `A0` + un pulsante su `D2`**!
+
+:::tip[Idea chiave]
+Il **`Keypad 4×4`** dimostra la potenza del collegamento a matrice: `4 + 4 = 8` pin controllano `4 × 4 = 16` tasti (senza resistori esterni) e la libreria **`Keypad.h`** gestisce da sola sia la scansione sia il debounce. Un **joystick**, invece, è semplicemente la coppia di due potenziometri (`analogRead`) più un pulsante `INPUT_PULLUP`.
+:::
+
+:::caution[Errore tipico in verifica]
+Due trappole classiche con `Keypad.h`:
+1. Dimenticare di controllare **`if (tasto != NO_KEY)`** (oppure `if (tasto)`): quando nessun tasto è premuto, `getKey()` restituisce `0` (`NO_KEY`) migliaia di volte al secondo!
+2. Usare gli apici doppi `"#"` invece degli **apici singoli `'#'`** per confrontare un singolo carattere `char`: in C++ un `char` si confronta sempre con gli apici singoli (`if (tasto == '#')`).
+:::
+
+:::tip[Esperienza di Laboratorio]
+Userai il **joystick/potenziometro** nel [Lab 4.3 — Sbarra Motorizzata con Servo Motore](/info_reti_seconda/lezioni/04-sensori-display-attuatori/lab/03-barriera-servo-joystick/) e il **`Keypad 4×4`** con PIN mascherato nel [Lab 4.4 — Progetto Finale: Serratura Smart Automatica](/info_reti_seconda/lezioni/04-sensori-display-attuatori/lab/04-progetto-serratura-smart/).
+:::
+
+---
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Quanti pin digitali di Arduino servono per collegare un tastierino a matrice <code>4×4</code> (16 tasti), e quanti ne servirebbero invece usando 16 pulsanti indipendenti?</summary>
+  <p>Con la matrice <code>4×4</code> bastano <strong><code>8</code> pin</strong> (<code>4</code> righe + <code>4</code> colonne). Con 16 pulsanti indipendenti ne servirebbero <strong><code>16</code></strong> (il doppio!).</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Per usare il tasto centrale <code>SW</code> di un modulo joystick su Arduino UNO serve obbligatoriamente un resistore esterno di pull-down da <code>10 kΩ</code>.</summary>
+  <p><strong>Falso.</strong> Il pulsante integrato <code>SW</code> collega il pin a <code>GND</code> alla pressione: basta configurare il pin di Arduino con <code>pinMode(PIN_SW, INPUT_PULLUP)</code> e controllare <code>digitalRead(PIN_SW) == LOW</code>, senza alcun resistore esterno.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Uno studente scrive:<br /><code>char k = tastierino.getKey();</code><br /><code>if (k == "#") &#123; verificaPin(); &#125;</code><br />ma il compilatore segnala un errore sul confronto. Perché?</summary>
+  <p>Perché <code>k</code> è un singolo carattere di tipo <code>char</code>, che in C++ va confrontato usando gli <strong>apici singoli <code>'#'</code></strong> e non gli apici doppi <code>"#"</code> (riservati alle stringhe). La riga corretta è <code>if (k == '#')</code>.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Tastierino `Keypad 4×4`:** dispone 16 tasti all'incrocio di 4 righe e 4 colonne risparmiando metà dei pin (`8` pin totali).
+* **Libreria `Keypad.h`:** gestisce scansione e antirimbalzo; `char tasto = tastierino.getKey();` restituisce il carattere premuto o `NO_KEY`.
+* **Gestione PIN:** accumulo cifre in una stringa, `*` per cancellare, `#` per confermare e asterischi `*` sul display per mascherare il codice.
+* **Joystick analogico:** due potenziometri (`VRx`, `VRy` → `analogRead` `0–1023` con riposo `~512` e zona morta) più un pulsante `SW` in `INPUT_PULLUP`.
+
+---
+
+### Glossario
+
+* **Matrice di Tasti:** Organizzazione elettrica di pulsanti su righe e colonne incrociate che riduce drasticamente il numero di pin necessari (`R + C` invece di `R × C`).
+* **`NO_KEY`:** Costante definita da `Keypad.h` (valore `0`) restituita da `getKey()` quando nessun tasto risulta premuto.
+* **Scansione (*Polling* di Matrice):** Tecnica con cui il microcontrollore attiva rapidamente una riga alla volta verificando quale colonna chiude il circuito.
+* **Zona Morta (*Deadzone*):** Piccola fascia attorno al valore centrale (`~512`) di un joystick analogico ignorata dal software per compensare le imperfezioni meccaniche della molla.

@@ -1,0 +1,307 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 435" width="920" height="435" role="img" aria-label="Lab 4.2 — Mini Stazione Meteo: Display LCD 16×2 + TMP36 (Tinkercad) / DHT11 (Reale)">
+  <defs>
+    <pattern id="gridBg" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="0.6"/>
+    </pattern>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <rect x="1" y="1" width="918" height="433" rx="14" fill="#f8faf9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="1" y="48" width="918" height="339" fill="url(#gridBg)" opacity="0.55"/>
+
+  <path d="M 1 15 Q 1 1 15 1 L 905 1 Q 919 1 919 15 L 919 48 L 1 48 Z" fill="#0c1f16"/>
+  <text x="20" y="24" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="800" fill="#f0fdf4">Lab 4.2 — Mini Stazione Meteo: Display LCD 16×2 + TMP36 (Tinkercad) / DHT11 (Reale)</text>
+  <text x="20" y="41" font-family="system-ui, -apple-system, sans-serif" font-size="10.8" fill="#86efac">LCD parallelo a 4 bit (RS=12, E=11, D4..D7=5..2) · Contrasto su V0 con 10 kΩ · Retroilluminazione con 220 Ω</text>
+  <rect x="750" y="11" width="152" height="26" rx="13" fill="#14532d" stroke="#22c55e" stroke-width="1.2"/>
+  <text x="826" y="28" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="#86efac">SCHEMA CABLAGGIO</text>
+
+  
+  <g filter="url(#cardShadow)">
+    <rect x="20" y="62" width="224" height="316" rx="12" fill="#007c84" stroke="#005257" stroke-width="2"/>
+    <rect x="42" y="56" width="46" height="34" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.6"/>
+    <rect x="48" y="62" width="34" height="14" rx="2" fill="#94a3b8"/>
+    <text x="65" y="85" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="800" fill="#1e293b">USB</text>
+    <rect x="118" y="58" width="38" height="28" rx="3" fill="#1e293b" stroke="#0f172a" stroke-width="1.4"/>
+    <text x="137" y="75" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#cbd5e1">7–12V</text>
+    <text x="42" y="120" font-family="system-ui, sans-serif" font-size="16" font-weight="900" fill="#ffffff" letter-spacing="0.6">ARDUINO</text>
+    <text x="42" y="136" font-family="monospace" font-size="11" font-weight="700" fill="#a7f3d0">UNO R3 (5 V)</text>
+    <circle cx="52" cy="160" r="4.5" fill="#22c55e" stroke="#ffffff" stroke-width="1"/>
+    <text x="62" y="163" font-family="monospace" font-size="9" font-weight="700" fill="#ccfbf1">ON</text>
+    <circle cx="94" cy="160" r="4.5" fill="#facc15" stroke="#ffffff" stroke-width="1"/>
+    <text x="104" y="163" font-family="monospace" font-size="9" font-weight="700" fill="#ccfbf1">L (D13)</text>
+    <rect x="136" y="150" width="26" height="18" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="1"/>
+    <circle cx="149" cy="159" r="5" fill="#ef4444"/>
+    <text x="149" y="180" text-anchor="middle" font-family="monospace" font-size="7.5" font-weight="700" fill="#ccfbf1">RESET</text>
+    <rect x="48" y="194" width="92" height="134" rx="5" fill="#1e293b" stroke="#0f172a" stroke-width="1.6"/>
+    <path d="M 84 194 A 10 10 0 0 0 104 194" fill="#0f172a"/>
+    <text x="94" y="257" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="#e2e8f0">ATmega328P</text>
+    <text x="94" y="274" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#94a3b8">16 MHz · 32 KB</text>
+    <text x="94" y="288" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#94a3b8">2 KB SRAM</text>
+    <rect x="180" y="78" width="62" height="292" rx="6" fill="#006066" stroke="#004d52" stroke-width="1"/>
+    <g>
+        <rect x="186" y="89" width="42" height="16" rx="4" fill="#dc2626" opacity="1"/>
+        <text x="207" y="100.5" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#ffffff">5V</text>
+        <rect x="231" y="92" width="10" height="10" rx="2" fill="#fde047" stroke="#0f172a" stroke-width="1.2"/>
+      </g>
+    <g>
+        <rect x="186" y="109" width="42" height="16" rx="4" fill="#1e293b" opacity="1"/>
+        <text x="207" y="120.5" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#ffffff">GND</text>
+        <rect x="231" y="112" width="10" height="10" rx="2" fill="#fde047" stroke="#0f172a" stroke-width="1.2"/>
+      </g>
+    <g>
+        <rect x="186" y="133" width="42" height="16" rx="4" fill="#0f4c54" opacity="0.72"/>
+        <text x="207" y="144.5" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#ffffff">D13</text>
+        <rect x="231" y="136" width="10" height="10" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>
+      </g>
+    <g>
+        <rect x="186" y="151" width="42" height="16" rx="4" fill="#2563eb" opacity="1"/>
+        <text x="207" y="162.5" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#ffffff">D12</text>
+        <rect x="231" y="154" width="10" height="10" rx="2" fill="#fde047" stroke="#0f172a" stroke-width="1.2"/>
+      </g>
+    <g>
+        <rect x="186" y="169" width="42" height="16" rx="4" fill="#0891b2" opacity="1"/>
+        <text x="207" y="180.5" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#ffffff">~11</text>
+        <rect x="231" y="172" width="10" height="10" rx="2" fill="#fde047" stroke="#0f172a" stroke-width="1.2"/>
+      </g>
+    <g>
+        <rect x="186" y="187" width="42" height="16" rx="4" fill="#0f4c54" opacity="0.72"/>
+        <text x="207" y="198.5" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#ffffff">~10</text>
+        <rect x="231" y="190" width="10" height="10" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>
+      </g>
+    <g>
+        <rect x="186" y="205" width="42" height="16" rx="4" fill="#0f4c54" opacity="0.72"/>
+        <text x="207" y="216.5" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#ffffff">~9</text>
+        <rect x="231" y="208" width="10" height="10" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>
+      </g>
+    <g>
+        <rect x="186" y="223" width="42" height="16" rx="4" fill="#0f4c54" opacity="0.72"/>
+        <text x="207" y="234.5" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#ffffff">D8</text>
+        <rect x="231" y="226" width="10" height="10" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>
+      </g>
+    <g>
+        <rect x="186" y="241" width="42" height="16" rx="4" fill="#7c3aed" opacity="1"/>
+        <text x="207" y="252.5" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#ffffff">D7</text>
+        <rect x="231" y="244" width="10" height="10" rx="2" fill="#fde047" stroke="#0f172a" stroke-width="1.2"/>
+      </g>
+    <g>
+        <rect x="186" y="259" width="42" height="16" rx="4" fill="#0f4c54" opacity="0.72"/>
+        <text x="207" y="270.5" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#ffffff">~6</text>
+        <rect x="231" y="262" width="10" height="10" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>
+      </g>
+    <g>
+        <rect x="186" y="277" width="42" height="16" rx="4" fill="#16a34a" opacity="1"/>
+        <text x="207" y="288.5" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#ffffff">~5</text>
+        <rect x="231" y="280" width="10" height="10" rx="2" fill="#fde047" stroke="#0f172a" stroke-width="1.2"/>
+      </g>
+    <g>
+        <rect x="186" y="295" width="42" height="16" rx="4" fill="#15803d" opacity="1"/>
+        <text x="207" y="306.5" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#ffffff">D4</text>
+        <rect x="231" y="298" width="10" height="10" rx="2" fill="#fde047" stroke="#0f172a" stroke-width="1.2"/>
+      </g>
+    <g>
+        <rect x="186" y="313" width="42" height="16" rx="4" fill="#0d9488" opacity="1"/>
+        <text x="207" y="324.5" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#ffffff">~3</text>
+        <rect x="231" y="316" width="10" height="10" rx="2" fill="#fde047" stroke="#0f172a" stroke-width="1.2"/>
+      </g>
+    <g>
+        <rect x="186" y="331" width="42" height="16" rx="4" fill="#0f766e" opacity="1"/>
+        <text x="207" y="342.5" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#ffffff">D2</text>
+        <rect x="231" y="334" width="10" height="10" rx="2" fill="#fde047" stroke="#0f172a" stroke-width="1.2"/>
+      </g>
+    <g>
+        <rect x="186" y="353" width="42" height="16" rx="4" fill="#d97706" opacity="1"/>
+        <text x="207" y="364.5" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#ffffff">A0</text>
+        <rect x="231" y="356" width="10" height="10" rx="2" fill="#fde047" stroke="#0f172a" stroke-width="1.2"/>
+      </g>
+    <text x="94" y="354" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#ccfbf1">Pin evidenziati = usati</text>
+  </g>
+
+  <!-- Display LCD 16x2 in alto a destra con piedinatura chiara -->
+  <g filter="url(#cardShadow)">
+    <rect x="358" y="64" width="532" height="148" rx="10" fill="#065f46" stroke="#064e3b" stroke-width="2"/>
+    <rect x="382" y="84" width="484" height="72" rx="6" fill="#0f2f1c" stroke="#10b981" stroke-width="2"/>
+    <text x="404" y="114" font-family="monospace" font-size="18" font-weight="800" fill="#4ade80">Temp: 23.4 C</text>
+    <text x="404" y="142" font-family="monospace" font-size="18" font-weight="800" fill="#86efac">Umid: 52%  [OK]</text>
+    <text x="624" y="78" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#a7f3d0">DISPLAY LCD 16×2 PARALLELO (MODALITÀ 4 BIT · LiquidCrystal.h)</text>
+    <!-- 16 pin bar -->
+    <g>
+        <rect x="371" y="170" width="24" height="18" rx="3" fill="#1e293b" opacity="1"/>
+        <text x="383" y="182" text-anchor="middle" font-family="monospace" font-size="8" font-weight="800" fill="#ffffff">VSS</text>
+        <circle cx="383" cy="196" r="3.4" fill="#fde047" stroke="#0f172a" stroke-width="1"/>
+      </g>
+    <g>
+        <rect x="402.2" y="170" width="24" height="18" rx="3" fill="#dc2626" opacity="1"/>
+        <text x="414.2" y="182" text-anchor="middle" font-family="monospace" font-size="8" font-weight="800" fill="#ffffff">VDD</text>
+        <circle cx="414.2" cy="196" r="3.4" fill="#fde047" stroke="#0f172a" stroke-width="1"/>
+      </g>
+    <g>
+        <rect x="433.4" y="170" width="24" height="18" rx="3" fill="#d97706" opacity="1"/>
+        <text x="445.4" y="182" text-anchor="middle" font-family="monospace" font-size="8" font-weight="800" fill="#ffffff">V0</text>
+        <circle cx="445.4" cy="196" r="3.4" fill="#fde047" stroke="#0f172a" stroke-width="1"/>
+      </g>
+    <g>
+        <rect x="464.6" y="170" width="24" height="18" rx="3" fill="#10b981" opacity="1"/>
+        <text x="476.6" y="182" text-anchor="middle" font-family="monospace" font-size="8" font-weight="800" fill="#ffffff">RS</text>
+        <circle cx="476.6" cy="196" r="3.4" fill="#fde047" stroke="#0f172a" stroke-width="1"/>
+      </g>
+    <g>
+        <rect x="495.8" y="170" width="24" height="18" rx="3" fill="#1e293b" opacity="1"/>
+        <text x="507.8" y="182" text-anchor="middle" font-family="monospace" font-size="8" font-weight="800" fill="#ffffff">RW</text>
+        <circle cx="507.8" cy="196" r="3.4" fill="#fde047" stroke="#0f172a" stroke-width="1"/>
+      </g>
+    <g>
+        <rect x="527" y="170" width="24" height="18" rx="3" fill="#10b981" opacity="1"/>
+        <text x="539" y="182" text-anchor="middle" font-family="monospace" font-size="8" font-weight="800" fill="#ffffff">E</text>
+        <circle cx="539" cy="196" r="3.4" fill="#fde047" stroke="#0f172a" stroke-width="1"/>
+      </g>
+    <g>
+        <rect x="558.2" y="170" width="24" height="18" rx="3" fill="#334155" opacity="0.45"/>
+        <text x="570.2" y="182" text-anchor="middle" font-family="monospace" font-size="8" font-weight="800" fill="#ffffff">D0</text>
+        <circle cx="570.2" cy="196" r="3.4" fill="#64748b" stroke="#0f172a" stroke-width="1"/>
+      </g>
+    <g>
+        <rect x="589.4" y="170" width="24" height="18" rx="3" fill="#334155" opacity="0.45"/>
+        <text x="601.4" y="182" text-anchor="middle" font-family="monospace" font-size="8" font-weight="800" fill="#ffffff">D1</text>
+        <circle cx="601.4" cy="196" r="3.4" fill="#64748b" stroke="#0f172a" stroke-width="1"/>
+      </g>
+    <g>
+        <rect x="620.6" y="170" width="24" height="18" rx="3" fill="#334155" opacity="0.45"/>
+        <text x="632.6" y="182" text-anchor="middle" font-family="monospace" font-size="8" font-weight="800" fill="#ffffff">D2</text>
+        <circle cx="632.6" cy="196" r="3.4" fill="#64748b" stroke="#0f172a" stroke-width="1"/>
+      </g>
+    <g>
+        <rect x="651.8" y="170" width="24" height="18" rx="3" fill="#334155" opacity="0.45"/>
+        <text x="663.8" y="182" text-anchor="middle" font-family="monospace" font-size="8" font-weight="800" fill="#ffffff">D3</text>
+        <circle cx="663.8" cy="196" r="3.4" fill="#64748b" stroke="#0f172a" stroke-width="1"/>
+      </g>
+    <g>
+        <rect x="683" y="170" width="24" height="18" rx="3" fill="#10b981" opacity="1"/>
+        <text x="695" y="182" text-anchor="middle" font-family="monospace" font-size="8" font-weight="800" fill="#ffffff">D4</text>
+        <circle cx="695" cy="196" r="3.4" fill="#fde047" stroke="#0f172a" stroke-width="1"/>
+      </g>
+    <g>
+        <rect x="714.2" y="170" width="24" height="18" rx="3" fill="#10b981" opacity="1"/>
+        <text x="726.2" y="182" text-anchor="middle" font-family="monospace" font-size="8" font-weight="800" fill="#ffffff">D5</text>
+        <circle cx="726.2" cy="196" r="3.4" fill="#fde047" stroke="#0f172a" stroke-width="1"/>
+      </g>
+    <g>
+        <rect x="745.4" y="170" width="24" height="18" rx="3" fill="#10b981" opacity="1"/>
+        <text x="757.4" y="182" text-anchor="middle" font-family="monospace" font-size="8" font-weight="800" fill="#ffffff">D6</text>
+        <circle cx="757.4" cy="196" r="3.4" fill="#fde047" stroke="#0f172a" stroke-width="1"/>
+      </g>
+    <g>
+        <rect x="776.5999999999999" y="170" width="24" height="18" rx="3" fill="#10b981" opacity="1"/>
+        <text x="788.5999999999999" y="182" text-anchor="middle" font-family="monospace" font-size="8" font-weight="800" fill="#ffffff">D7</text>
+        <circle cx="788.5999999999999" cy="196" r="3.4" fill="#fde047" stroke="#0f172a" stroke-width="1"/>
+      </g>
+    <g>
+        <rect x="807.8" y="170" width="24" height="18" rx="3" fill="#dc2626" opacity="1"/>
+        <text x="819.8" y="182" text-anchor="middle" font-family="monospace" font-size="8" font-weight="800" fill="#ffffff">A</text>
+        <circle cx="819.8" cy="196" r="3.4" fill="#fde047" stroke="#0f172a" stroke-width="1"/>
+      </g>
+    <g>
+        <rect x="839" y="170" width="24" height="18" rx="3" fill="#1e293b" opacity="1"/>
+        <text x="851" y="182" text-anchor="middle" font-family="monospace" font-size="8" font-weight="800" fill="#ffffff">K</text>
+        <circle cx="851" cy="196" r="3.4" fill="#fde047" stroke="#0f172a" stroke-width="1"/>
+      </g>
+  </g>
+
+  <!-- Mappa collegamenti LCD -> Arduino (riquadro chiaro con fili colorati) -->
+  <g filter="url(#cardShadow)">
+    <rect x="358" y="224" width="268" height="150" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+    <text x="492" y="244" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="800" fill="#0f172a">Collegamenti LCD 16×2 (Modalità 4 bit)</text>
+    <text x="372" y="266" font-family="monospace" font-size="10" fill="#1e293b"><tspan font-weight="800" fill="#2563eb">RS</tspan> → D12   ·   <tspan font-weight="800" fill="#0891b2">E</tspan> → D11   ·   <tspan font-weight="800" fill="#1e293b">RW</tspan> → GND</text>
+    <text x="372" y="286" font-family="monospace" font-size="10" fill="#1e293b"><tspan font-weight="800" fill="#16a34a">D4</tspan>→D5 · <tspan font-weight="800" fill="#15803d">D5</tspan>→D4 · <tspan font-weight="800" fill="#0d9488">D6</tspan>→D3 · <tspan font-weight="800" fill="#0f766e">D7</tspan>→D2</text>
+    <line x1="370" y1="298" x2="614" y2="298" stroke="#e2e8f0" stroke-width="1.2"/>
+    <text x="372" y="316" font-family="system-ui, sans-serif" font-size="9.8" fill="#334155"><tspan font-weight="800" fill="#dc2626">VDD</tspan> → +5V · <tspan font-weight="800" fill="#1e293b">VSS</tspan> → GND</text>
+    <text x="372" y="335" font-family="system-ui, sans-serif" font-size="9.8" fill="#334155"><tspan font-weight="800" fill="#d97706">V0</tspan> → cursore Potenziometro 10 kΩ (contrasto)</text>
+    <text x="372" y="354" font-family="system-ui, sans-serif" font-size="9.8" fill="#334155"><tspan font-weight="800" fill="#dc2626">A (LED+)</tspan> → 220 Ω → +5V · <tspan font-weight="800" fill="#1e293b">K (LED−)</tspan> → GND</text>
+  </g>
+
+  <!-- Riquadro Sensori: Fase 1 TMP36 (Tinkercad) vs Fase 2 DHT11 (Banco Reale) -->
+  <g filter="url(#cardShadow)">
+    <rect x="640" y="224" width="250" height="150" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+    <text x="765" y="244" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#0f172a">Sensore Ambientale (2 Fasi)</text>
+    <!-- TMP36 box -->
+    <rect x="652" y="254" width="226" height="50" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
+    <text x="664" y="271" font-family="monospace" font-size="9.5" font-weight="900" fill="#b45309">FASE 1 (Tinkercad): TMP36</text>
+    <text x="664" y="287" font-family="monospace" font-size="9.5" fill="#1e293b">Sx: +5V · Centro: <tspan font-weight="900" fill="#b45309">A0</tspan> · Dx: GND</text>
+    <text x="664" y="299" font-family="system-ui, sans-serif" font-size="8.6" fill="#78350f">T (°C) = (V_out − 0,5) × 100</text>
+    <!-- DHT11 box -->
+    <rect x="652" y="312" width="226" height="52" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.4"/>
+    <text x="664" y="329" font-family="monospace" font-size="9.5" font-weight="900" fill="#6d28d9">FASE 2 (Banco Reale): DHT11</text>
+    <text x="664" y="345" font-family="monospace" font-size="9.5" fill="#1e293b">VCC: +5V · DATA: <tspan font-weight="900" fill="#6d28d9">D7</tspan> · GND: GND</text>
+    <text x="664" y="357" font-family="system-ui, sans-serif" font-size="8.6" fill="#4c1d95">Lettura ogni 2000 ms (libreria DHT.h)</text>
+  </g>
+
+  <!-- Fascio fili ordinato da Arduino -> pannello LCD & Sensori -->
+  <g>
+    <polyline points="236,159 296,159 296,138 358,138" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+    <polyline points="236,159 296,159 296,138 358,138" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="236" cy="159" r="3.4499999999999997" fill="#2563eb" stroke="#0f172a" stroke-width="1.1"/>
+    <circle cx="358" cy="138" r="3.4499999999999997" fill="#2563eb" stroke="#0f172a" stroke-width="1.1"/>
+  </g>
+  <g>
+    <polyline points="236,177 312,177 312,156 358,156" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+    <polyline points="236,177 312,177 312,156 358,156" fill="none" stroke="#0891b2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="236" cy="177" r="3.4499999999999997" fill="#0891b2" stroke="#0f172a" stroke-width="1.1"/>
+    <circle cx="358" cy="156" r="3.4499999999999997" fill="#0891b2" stroke="#0f172a" stroke-width="1.1"/>
+  </g>
+  <g>
+    <polyline points="236,285 312,285 312,266 358,266" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+    <polyline points="236,285 312,285 312,266 358,266" fill="none" stroke="#16a34a" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="236" cy="285" r="3.2199999999999998" fill="#16a34a" stroke="#0f172a" stroke-width="1.1"/>
+    <circle cx="358" cy="266" r="3.2199999999999998" fill="#16a34a" stroke="#0f172a" stroke-width="1.1"/>
+  </g>
+  <g>
+    <polyline points="236,303 300,303 300,282 358,282" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+    <polyline points="236,303 300,303 300,282 358,282" fill="none" stroke="#15803d" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="236" cy="303" r="3.2199999999999998" fill="#15803d" stroke="#0f172a" stroke-width="1.1"/>
+    <circle cx="358" cy="282" r="3.2199999999999998" fill="#15803d" stroke="#0f172a" stroke-width="1.1"/>
+  </g>
+  <g>
+    <polyline points="236,321 288,321 288,298 358,298" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+    <polyline points="236,321 288,321 288,298 358,298" fill="none" stroke="#0d9488" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="236" cy="321" r="3.2199999999999998" fill="#0d9488" stroke="#0f172a" stroke-width="1.1"/>
+    <circle cx="358" cy="298" r="3.2199999999999998" fill="#0d9488" stroke="#0f172a" stroke-width="1.1"/>
+  </g>
+  <g>
+    <polyline points="236,339 276,339 276,314 358,314" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+    <polyline points="236,339 276,339 276,314 358,314" fill="none" stroke="#0f766e" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="236" cy="339" r="3.2199999999999998" fill="#0f766e" stroke="#0f172a" stroke-width="1.1"/>
+    <circle cx="358" cy="314" r="3.2199999999999998" fill="#0f766e" stroke="#0f172a" stroke-width="1.1"/>
+  </g>
+  <g>
+    <polyline points="236,249 328,249 328,214 640,214 640,338 652,338" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+    <polyline points="236,249 328,249 328,214 640,214 640,338 652,338" fill="none" stroke="#7c3aed" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="236" cy="249" r="3.2199999999999998" fill="#7c3aed" stroke="#0f172a" stroke-width="1.1"/>
+    <circle cx="652" cy="338" r="3.2199999999999998" fill="#7c3aed" stroke="#0f172a" stroke-width="1.1"/>
+  </g>
+  <g>
+    <polyline points="236,361 340,361 340,384 632,384 632,280 652,280" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round" opacity="0.78"/>
+    <polyline points="236,361 340,361 340,384 632,384 632,280 652,280" fill="none" stroke="#d97706" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="236" cy="361" r="3.2199999999999998" fill="#d97706" stroke="#0f172a" stroke-width="1.1"/>
+    <circle cx="652" cy="280" r="3.2199999999999998" fill="#d97706" stroke="#0f172a" stroke-width="1.1"/>
+  </g>
+  
+
+  <line x1="16" y1="389" x2="904" y2="389" stroke="#cbd5e1" stroke-width="1.2"/>
+  <g transform="translate(26, 407)">
+        <rect x="0" y="-8" width="14" height="10" rx="2.5" fill="#2563eb" stroke="#0f172a" stroke-width="0.9"/>
+        <text x="20" y="1" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="600" fill="#1e293b">Controllo LCD (RS=12, E=11)</text>
+      </g>
+    <g transform="translate(247.6, 407)">
+        <rect x="0" y="-8" width="14" height="10" rx="2.5" fill="#16a34a" stroke="#0f172a" stroke-width="0.9"/>
+        <text x="20" y="1" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="600" fill="#1e293b">Dati LCD (D4–D7 → 5–2)</text>
+      </g>
+    <g transform="translate(435.2, 407)">
+        <rect x="0" y="-8" width="14" height="10" rx="2.5" fill="#d97706" stroke="#0f172a" stroke-width="0.9"/>
+        <text x="20" y="1" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="600" fill="#1e293b">TMP36 su A0 (Tinkercad)</text>
+      </g>
+    <g transform="translate(629.6, 407)">
+        <rect x="0" y="-8" width="14" height="10" rx="2.5" fill="#7c3aed" stroke="#0f172a" stroke-width="0.9"/>
+        <text x="20" y="1" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="600" fill="#1e293b">DHT11 su D7 (Reale)</text>
+      </g>
+</svg>

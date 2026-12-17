@@ -1,0 +1,129 @@
+---
+title: "4.3 Display: 7 Segmenti e LCD 16×2"
+description: "Funzionamento e pilotaggio del display a 7 segmenti a catodo comune (segmenti a-g e array) e del display alfanumerico LCD 16×2 in modalità parallela standard con la libreria LiquidCrystal.h."
+---
+
+import SevenSegmentSim from '/src/components/lim/SevenSegmentSim.astro';
+import Lcd16x2Sim from '/src/components/lim/Lcd16x2Sim.astro';
+
+### Introduzione
+
+Finora, ogni volta che volevamo leggere un numero o un messaggio da Arduino, dovevamo tenere la scheda collegata al PC e aprire il **Monitor Seriale**. Ma una bilancia, un forno a microonde, un termostato o la nostra **serratura elettronica** devono comunicare con l'utente **in modo autonomo**, direttamente sul dispositivo!
+
+In questa lezione scopriamo i due display più usati nel nostro kit di laboratorio: il **display a 7 segmenti** (perfetto per singole cifre ad alta visibilità) e il **display alfanumerico `LCD 16×2`**, capace di mostrare parole, temperature e istruzioni su due righe di testo usando la libreria preinstallata **`LiquidCrystal.h`**.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Il Display a 7 Segmenti (1 Cifra): 7 LED in un Unico Contenitore
+
+Un **display a 7 segmenti** non è altro che una piccola scatola che contiene **7 LED rettangolari** disposti a forma di "`8`" (chiamati in senso orario **`a, b, c, d, e, f`** più la barra centrale **`g`**) e un ottavo LED tondo per il punto decimale (**`DP`**).
+
+Proprio come nel LED RGB del Modulo 2, esistono due versioni costruttive:
+* **Catodo Comune (`COM → GND`):** tutti i catodi (`−`) dei LED sono uniti sui due pin centrali `COM`. Per accendere un segmento si invia **`HIGH`** (logica diretta).
+* **Anodo Comune (`COM → +5 V`):** tutti gli anodi (`+`) sono uniti su `COM`. Per accendere un segmento si invia **`LOW`** (logica invertita).
+
+**Regola di sicurezza identica ai LED:** ogni segmento acceso da un pin di Arduino ha bisogno del **proprio resistore limitatore da `220 Ω`** in serie, così che cifre con tanti segmenti accesi (come l'`8`) e cifre con pochi segmenti (come l'`1`) abbiano la stessa luminosità uniforme senza sovraccaricare i pin!
+
+Con gli **array del Modulo 3**, accendere una cifra diventa pulito e ordinato: basta una tabella che memorizza quali dei 7 segmenti accendere per ciascun numero da `0` a `9`. Sperimenta nel simulatore qui sotto cliccando sia sui pulsanti numerici sia direttamente sui singoli segmenti, e prova a passare da **Catodo Comune** ad **Anodo Comune**:
+
+<SevenSegmentSim />
+
+#### 2. Il Display `LCD 16×2` Parallelo e la Libreria `LiquidCrystal.h`
+
+Quando dobbiamo scrivere parole intere — come `"Temp: 23.4 C"` oppure `"INSERISCI PIN:"` — 7 segmenti non bastano più. Qui entra in scena il **display `LCD 16×2`**: uno schermo a cristalli liquidi organizzato in una griglia di **16 colonne** (numerate da **`0` a `15`**) e **2 righe** (riga **`0`** in alto e riga **`1`** in basso), per un totale di `32` caratteri contemporanei.
+
+Il modulo possiede `16` piedini lungo il bordo superiore, ma usando la **modalità parallela standard a 4 bit** della libreria preinstallata **`LiquidCrystal.h`** occupiamo soltanto **`6` pin digitali** di Arduino (lasciando scollegati `D0–D3`):
+
+| Gruppo Pin LCD | Pin sul Modulo | Collegamento su Arduino / Breadboard | A cosa serve |
+| :--- | :--- | :--- | :--- |
+| **Alimentazione** | `VSS` (1), `VDD` (2) | `VSS → GND`, `VDD → +5 V` | Alimentazione logica del display |
+| **Contrasto** | `V0` (3) | Cursore centrale di un **potenziometro `10 kΩ`** (esterni su `+5 V` e `GND`) | Regola la nitidezza dei caratteri (senza questo lo schermo appare vuoto o pieno di rettangoli!) |
+| **Controllo** | `RS` (4), `RW` (5), `E` (6) | `RS → D12`, **`RW → GND`**, `E → D11` | `RS` distingue comandi da testo; `RW` a massa fissa la modalità scrittura; `E` conferma l'invio |
+| **Dati (4 bit)** | `D4` (11), `D5` (12), `D6` (13), `D7` (14) | `D4 → D5`, `D5 → D4`, `D6 → D3`, `D7 → D2` | Trasferiscono i caratteri da stampare (`D0–D3` restano liberi) |
+| **Retroilluminazione** | `A` (15), `K` (16) | `A → resistore 220 Ω → +5 V`, `K → GND` | Accende il LED di sfondo dello schermo in sicurezza |
+
+#### 3. Comandi Essenziali di `LiquidCrystal.h` e il "Bug dei Caratteri Fantasma"
+
+Ecco lo sketch minimo che inizializza l'LCD e scrive un messaggio su entrambe le righe:
+
+```cpp
+#include <LiquidCrystal.h>
+
+// Ordine fisso dei 6 pin: (RS, E, D4, D5, D6, D7)
+LiquidCrystal lcd(12, 11, 5, 4, 3, 2);
+
+void setup() {
+  lcd.begin(16, 2);           // Dichiara 16 colonne e 2 righe
+  lcd.setCursor(0, 0);        // Colonna 0, Riga 0 (in alto a sinistra)
+  lcd.print("Ciao Classe 2A!");
+  lcd.setCursor(0, 1);        // Colonna 0, Riga 1 (seconda riga)
+  lcd.print("STA - Arduino");
+}
+
+void loop() {
+  // Qui aggiorneremo i valori dei sensori o lo stato della serratura!
+}
+```
+
+Attenzione a un comportamento tipico dell'LCD che sorprende quasi tutti la prima volta: **l'LCD non cancella da solo le celle vecchie!** Se stampi `"100"` a partire dalla colonna `0` e poi, un secondo dopo, stampi `"9"` nella stessa posizione senza pulire, sullo schermo comparirà **`"900"`** (perché gli zeri nelle colonne `1` e `2` non sono stati sovrascritti!).
+
+Due soluzioni pulite:
+1. Stampare alcuni **spazi vuoti di coda** (`lcd.print(valore); lcd.print("   ");`) — soluzione migliore, zero sfarfallio!
+2. Chiamare `lcd.clear();` **solo quando cambia schermata** (usarlo troppo spesso dentro `loop()` fa sfarfallare fastidiosamente il testo).
+
+Prova subito il posizionamento del cursore `(colonna, riga)` e il bug `"100" → "9"` nell'emulatore LCD interattivo qui sotto:
+
+<Lcd16x2Sim />
+
+:::tip[Idea chiave]
+Su `LCD 16×2` le coordinate partono sempre da **zero**: `lcd.setCursor(colonna, riga)` accetta `colonna` tra `0` e `15` e `riga` tra `0` (prima riga) e `1` (seconda riga). Per aggiornare un numero senza sfarfallio né cifre residue, **sovrascrivi la coda con spazi (`"   "`)** invece di chiamare `lcd.clear()` a ogni giro!
+:::
+
+:::caution[Errore tipico in verifica]
+Due errori classici sul cablaggio dell'`LCD 16×2`:
+1. **Dimenticare il potenziometro da `10 kΩ` sul pin `V0`** (o lasciarlo ruotato a un estremo): lo schermo si illumina ma non mostra alcun carattere, facendoti pensare che lo sketch sia sbagliato!
+2. **Dimenticare il resistore da `220 Ω` sul pin `A` (Anodo retroilluminazione)** o dimenticare di collegare **`RW` a `GND`**: senza `RW` a massa l'LCD non riceve correttamente i dati da Arduino.
+:::
+
+:::tip[Esperienza di Laboratorio]
+Collegando l'`LCD 16×2` al sensore ambientale costruirai la centralina meteo nel [Lab 4.2 — Mini Stazione Meteo su Display LCD 16×2](/info_reti_seconda/lezioni/04-sensori-display-attuatori/lab/02-stazione-meteo-lcd/), e poi lo userai come interfaccia di stato nel [Lab 4.4 — Progetto Finale: Serratura Smart Automatica](/info_reti_seconda/lezioni/04-sensori-display-attuatori/lab/04-progetto-serratura-smart/).
+:::
+
+---
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Quale istruzione posiziona il cursore dell'<code>LCD 16×2</code> sulla <strong>seconda riga</strong> a partire dalla <strong>quinta casella</strong> (indice 4)?</summary>
+  <p>L'istruzione corretta è <strong><code>lcd.setCursor(4, 1);</code></strong>: il primo argomento è sempre la <strong>colonna</strong> (<code>0..15</code>) e il secondo è la <strong>riga</strong> (<code>0</code> = prima riga, <code>1</code> = seconda riga).</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Per scrivere testo su un display <code>LCD 16×2</code> con <code>LiquidCrystal.h</code> in modalità a 4 bit è obbligatorio collegare tutti gli 8 pin dati da <code>D0</code> a <code>D7</code>.</summary>
+  <p><strong>Falso.</strong> In modalità a 4 bit si collegano soltanto <code>D4, D5, D6, D7</code> (oltre a <code>RS</code> ed <code>E</code>, per un totale di <strong>6 pin digitali</strong> su Arduino); i pin <code>D0–D3</code> restano scollegati.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Un cronometro su LCD conta all'indietro <code>12</code>, <code>11</code>, <code>10</code>, ma al secondo successivo sullo schermo appare <code>90</code> invece di <code>9</code>. Perché accade e come si risolve?</summary>
+  <p>Perché la cifra <code>9</code> sovrascrive solo la prima casella lasciando visibile lo <code>0</code> del vecchio <code>10</code> nella casella accanto! Si risolve stampando uno spazio dopo il numero (<code>lcd.print(sec); lcd.print(" ");</code>) senza sfarfallio.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Display a 7 segmenti:** integra 7 LED (`a–g`) + punto decimale `DP`; in versione catodo comune si accendono con `HIGH` usando `7` resistori separati da `220 Ω`.
+* **Display `LCD 16×2`:** griglia di `16` colonne (`0..15`) × `2` righe (`0..1`), pilotato con la libreria integrata `LiquidCrystal.h` usando `6` pin digitali (`RS, E, D4, D5, D6, D7`).
+* **Cablaggio obbligatorio dell'LCD:** `RW → GND`, potenziometro `10 kΩ` sul pin `V0` per il contrasto e resistore `220 Ω` sul pin `A` per la retroilluminazione.
+* **Aggiornamento pulito:** usare `lcd.setCursor(col, riga)` e spazi finali per evitare cifre residue ("caratteri fantasma") e limitare `lcd.clear()` ai soli cambi di schermata.
+
+---
+
+### Glossario
+
+* **Caratteri Fantasma:** Cifre o lettere rimaste da una stampa precedente su un LCD quando il nuovo testo è più corto del vecchio e non sovrascrive le celle finali.
+* **Display a 7 Segmenti:** Componente formato da 7 barre LED (`a–g`) combinabili per rappresentare le cifre decimali `0–9`.
+* **`LCD 16×2`:** Display alfanumerico a cristalli liquidi capace di visualizzare 2 righe da 16 caratteri ciascuna.
+* **`LiquidCrystal.h`:** Libreria ufficiale preinstallata in Arduino IDE per controllare display LCD compatibili HD44780 in modalità parallela.

@@ -103,21 +103,21 @@ Avete completato il **Modulo 1 — Elettricità & Circuiti**. Qui sotto trovate 
 
 #### Sezione 4: La Breadboard e i Collegamenti Senza Saldature (Modulo 1.4)
 
-**12a. Qual è la differenza nell'orientamento delle piste interne tra i rail laterali (`+`/`−`) e l'area centrale (`a–e`, `f–j`) di una breadboard?**
+**13. Qual è la differenza nell'orientamento delle piste interne tra i rail laterali (`+`/`−`) e l'area centrale (`a–e`, `f–j`) di una breadboard?**
 <details>
   <summary><strong>Mostra la risposta</strong></summary>
   <p>I rail laterali collegano i fori in <strong>orizzontale</strong> lungo il bordo per distribuire alimentazione e massa, mentre nell'area centrale i fori sono collegati in <strong>verticale a blocchi di 5</strong> per ogni numero di colonna (<code>a–e</code> sopra e <code>f–j</code> sotto).</p>
 </details>
 <br/>
 
-**12b. A cosa serve il canale (solco) centrale isolante della breadboard?**
+**14. A cosa serve il canale (solco) centrale isolante della breadboard?**
 <details>
   <summary><strong>Mostra la risposta</strong></summary>
   <p>Separa elettricamente i fori <code>a–e</code> dai fori <code>f–j</code> della stessa colonna, consentendo di montare "a cavallo" pulsanti a 4 piedini, relè e circuiti integrati DIP senza mettere in cortocircuito i pin opposti.</p>
 </details>
 <br/>
 
-**12c. Perché inserire entrambi i piedini di un resistore nella stessa colonna verticale (es. `8b` e `8d`) costituisce un errore grave?**
+**15. Perché inserire entrambi i piedini di un resistore nella stessa colonna verticale (es. `8b` e `8d`) costituisce un errore grave?**
 <details>
   <summary><strong>Mostra la risposta</strong></summary>
   <p>Perché la barretta metallica interna che unisce i 5 fori della colonna mette in <strong>cortocircuito</strong> i due terminali del componente: la corrente scorre attraverso la pista metallica bypassando completamente il resistore.</p>
@@ -126,28 +126,28 @@ Avete completato il **Modulo 1 — Elettricità & Circuiti**. Qui sotto trovate 
 
 #### Sezione 5: Circuiti Elettrici (Modulo 1.5)
 
-**13. Definisci circuito chiuso, circuito aperto, nodo, ramo e maglia.**
+**16. Definisci circuito chiuso, circuito aperto, nodo, ramo e maglia.**
 <details>
   <summary><strong>Mostra la risposta</strong></summary>
   <p>Un <strong>circuito chiuso</strong> è un percorso continuo in cui scorre corrente; un <strong>circuito aperto</strong> è un percorso interrotto dove la corrente si azzera. Nella topologia circuitale, un <strong>nodo</strong> è un punto in cui convergono almeno 3 rami; un <strong>ramo</strong> è un tratto privo di diramazioni tra due nodi; una <strong>maglia</strong> è un qualsiasi percorso chiuso che torna al nodo di partenza.</p>
 </details>
 <br />
 
-**14. Quali sono le leggi che regolano corrente, tensione e resistenza equivalente in un collegamento in serie, e cosa accade se un componente si guasta?**
+**17. Quali sono le leggi che regolano corrente, tensione e resistenza equivalente in un collegamento in serie, e cosa accade se un componente si guasta?**
 <details>
   <summary><strong>Mostra la risposta</strong></summary>
   <p>In serie esiste un unico percorso: la <strong>corrente è uguale</strong> in tutti i componenti, la <strong>tensione si divide</strong> (<code>V_tot = V_1 + V_2 + ...</code>) e la resistenza equivalente è la somma delle singole resistenze (<code>R_eqs = R_1 + R_2 + ...</code>). Se un solo componente si apre/guasta, si interrompe il percorso e si spegne l'intero circuito.</p>
 </details>
 <br />
 
-**15. Quali sono le caratteristiche del collegamento in parallelo e come si comporta la resistenza equivalente aggiungendo nuovi rami?**
+**18. Quali sono le caratteristiche del collegamento in parallelo e come si comporta la resistenza equivalente aggiungendo nuovi rami?**
 <details>
   <summary><strong>Mostra la risposta</strong></summary>
   <p>In parallelo tutti i rami condividono gli stessi due nodi: la <strong>tensione è uguale</strong> su ogni ramo, la <strong>corrente totale si suddivide</strong> tra i rami (<code>I_tot = I_1 + I_2 + ...</code>) e la resistenza equivalente segue <code>1/R_eqp = 1/R_1 + 1/R_2 + ...</code> (o <code>(R_1·R_2)/(R_1+R_2)</code> per due resistori). Aggiungendo rami, <code>R_eqp</code> <strong>diminuisce sempre</strong> ed è sempre inferiore al resistore più piccolo.</p>
 </details>
 <br />
 
-**16. Come si procede per risolvere un circuito misto (serie-parallelo)?**
+**19. Come si procede per risolvere un circuito misto (serie-parallelo)?**
 <details>
   <summary><strong>Mostra la risposta</strong></summary>
   <p>Si applica una semplificazione progressiva per gradi: si individuano i sotto-gruppi chiaramente in parallelo (o in serie), si sostituisce ciascun blocco con la propria resistenza equivalente e si ripete fino a ottenere un'unica resistenza equivalente totale rispetto al generatore.</p>
@@ -156,28 +156,28 @@ Avete completato il **Modulo 1 — Elettricità & Circuiti**. Qui sotto trovate 
 
 #### Sezione 6: Analogico vs. Digitale (Modulo 1.6)
 
-**17. Qual è la differenza fondamentale tra un segnale analogico e un segnale digitale?**
+**20. Qual è la differenza fondamentale tra un segnale analogico e un segnale digitale?**
 <details>
   <summary><strong>Mostra la risposta</strong></summary>
   <p>Un <strong>segnale analogico</strong> è continuo nel tempo e nell'ampiezza e può assumere infiniti valori all'interno del suo intervallo (come voce e temperatura). Un <strong>segnale digitale</strong> è discreto e può assumere soltanto un numero finito di livelli ben distinti (nel caso binario, solo due stati: <code>0</code> e <code>1</code>).</p>
 </details>
 <br />
 
-**18. Qual è il ruolo di un ADC e di un DAC, e quali sono le tre fasi principali della conversione analogico-digitale?**
+**21. Qual è il ruolo di un ADC e di un DAC, e quali sono le tre fasi principali della conversione analogico-digitale?**
 <details>
   <summary><strong>Mostra la risposta</strong></summary>
   <p>L'<strong>ADC</strong> converte un segnale fisico analogico in dati digitali comprensibili da computer e microcontrollori; il <strong>DAC</strong> fa l'operazione inversa. Le tre fasi della conversione ADC sono: <strong>campionamento</strong> (lettura a intervalli temporali fissi), <strong>quantizzazione</strong> (approssimazione ai livelli finiti) e <strong>codifica</strong> (rappresentazione binaria).</p>
 </details>
 <br />
 
-**19. Enuncia il Teorema di Nyquist-Shannon e spiega cosa succede se non viene rispettato (esempio del CD Audio).**
+**22. Enuncia il Teorema di Nyquist-Shannon e spiega cosa succede se non viene rispettato (esempio del CD Audio).**
 <details>
   <summary><strong>Mostra la risposta</strong></summary>
   <p>Il teorema afferma che la frequenza di campionamento deve essere almeno il doppio della frequenza massima del segnale originale: <code>f_s ≥ 2 · f_max</code>. Se non viene rispettato si verifica l'<strong>aliasing</strong>, cioè la ricostruzione distorta di un'onda a frequenza errata. Poiché l'udito umano arriva a circa 20.000 Hz, i CD Audio campionano a 44.100 Hz.</p>
 </details>
 <br />
 
-**20. Perché i segnali digitali sono molto più robusti al rumore rispetto ai segnali analogici?**
+**23. Perché i segnali digitali sono molto più robusti al rumore rispetto ai segnali analogici?**
 <details>
   <summary><strong>Mostra la risposta</strong></summary>
   <p>In un segnale analogico ogni interferenza si somma in modo irreversibile all'informazione e viene amplificata insieme al segnale. In un segnale digitale binario il ricevitore deve solo distinguere tra due fasce logiche (<code>0</code> e <code>1</code>): finché il disturbo resta sotto soglia, il segnale può essere rigenerato perfettamente pulito senza perdita di qualità.</p>
@@ -186,28 +186,28 @@ Avete completato il **Modulo 1 — Elettricità & Circuiti**. Qui sotto trovate 
 
 #### Sezione 7: Il Diodo e il Diodo LED (Modulo 1.7)
 
-**21. Descrivi il comportamento di un diodo al silicio in polarizzazione diretta e in polarizzazione inversa, indicando il valore tipico della caduta di tensione.**
+**24. Descrivi il comportamento di un diodo al silicio in polarizzazione diretta e in polarizzazione inversa, indicando il valore tipico della caduta di tensione.**
 <details>
   <summary><strong>Mostra la risposta</strong></summary>
   <p>In <strong>polarizzazione diretta</strong> (positivo sull'Anodo, negativo sul Catodo) il diodo conduce corrente come una valvola aperta, assorbendo una caduta di tensione quasi fissa di circa <strong>0,7 V</strong> (per il silicio). In <strong>polarizzazione inversa</strong> (positivo sul Catodo, negativo sull'Anodo) il diodo blocca il passaggio della corrente comportandosi come un circuito aperto.</p>
 </details>
 <br />
 
-**22. Come si riconoscono fisicamente Anodo e Catodo in un diodo rettificatore e in un diodo LED?**
+**25. Come si riconoscono fisicamente Anodo e Catodo in un diodo rettificatore e in un diodo LED?**
 <details>
   <summary><strong>Mostra la risposta</strong></summary>
   <p>Nel <strong>diodo rettificatore</strong> il Catodo (−) è contrassegnato da una fascetta argentata o colorata sul corpo. Nel <strong>LED</strong> l'Anodo (+) è il reoforo più <strong>lungo</strong>, mentre il Catodo (−) è il reoforo più <strong>corto</strong> e corrisponde al lato <strong>piatto (smussato)</strong> della capsula in plastica.</p>
 </details>
 <br />
 
-**23. Perché un LED non può essere collegato direttamente a una batteria senza un resistore in serie?**
+**26. Perché un LED non può essere collegato direttamente a una batteria senza un resistore in serie?**
 <details>
   <summary><strong>Mostra la risposta</strong></summary>
   <p>Perché il LED è un componente non-ohmico: una volta superata la sua tensione di soglia (<code>V_LED</code>), offre una resistenza interna bassissima. Collegato direttamente a una batteria, verrebbe attraversato da una corrente enorme che lo brucerebbe in una frazione di secondo; il resistore in serie serve appunto a limitare la corrente al valore sicuro (tipicamente 15–20 mA).</p>
 </details>
 <br />
 
-**24. Scrivi la formula per dimensionare il resistore di limitazione di un LED ed esegui il calcolo per un LED rosso (V_LED = 2 V, I_LED = 20 mA) alimentato a 9 V.**
+**27. Scrivi la formula per dimensionare il resistore di limitazione di un LED ed esegui il calcolo per un LED rosso (V_LED = 2 V, I_LED = 20 mA) alimentato a 9 V.**
 <details>
   <summary><strong>Mostra la risposta</strong></summary>
   <p>La formula è <code>R = (V_batteria − V_LED) / I_LED</code>. Sostituendo i dati (convertendo <code>20 mA = 0,02 A</code>): <code>R = (9 − 2) / 0,02 = 7 / 0,02 = 350 Ω</code> (valore commerciale vicino: 330 Ω o 390 Ω).</p>
@@ -216,28 +216,28 @@ Avete completato il **Modulo 1 — Elettricità & Circuiti**. Qui sotto trovate 
 
 #### Sezione 8: Il Relè Elettromeccanico e il Diodo di Flyback (Modulo 1.8)
 
-**25. Spiega il principio di funzionamento di un relè elettromeccanico e che cosa si intende per isolamento galvanico.**
+**28. Spiega il principio di funzionamento di un relè elettromeccanico e che cosa si intende per isolamento galvanico.**
 <details>
   <summary><strong>Mostra la risposta</strong></summary>
   <p>Quando una corrente a bassa tensione alimenta la bobina del relè, questa genera un campo magnetico che attira un'ancora meccanica mobile, commutando i contatti del circuito di potenza; allo spegnimento una molla li riporta a riposo. L'<strong>isolamento galvanico</strong> è la totale separazione elettrica tra circuito di comando e circuito di carico, collegati solo magneticamente e meccanicamente.</p>
 </details>
 <br />
 
-**26. Che cosa significa la sigla SPDT e qual è la funzione dei contatti COM, NC e NO?**
+**29. Che cosa significa la sigla SPDT e qual è la funzione dei contatti COM, NC e NO?**
 <details>
   <summary><strong>Mostra la risposta</strong></summary>
   <p><strong>SPDT</strong> significa <em>Single Pole, Double Throw</em> (un singolo circuito comune commutabile su due uscite). <strong>COM</strong> è il contatto comune; <strong>NC</strong> (Normalmente Chiuso) è collegato a COM quando la bobina è spenta e si apre quando viene eccitata; <strong>NO</strong> (Normalmente Aperto) è isolato a riposo e si chiude su COM quando la bobina viene eccitata.</p>
 </details>
 <br />
 
-**27. Che cos'è la tensione di flyback e come deve essere collegato il diodo di flyback per proteggere il circuito di comando?**
+**30. Che cos'è la tensione di flyback e come deve essere collegato il diodo di flyback per proteggere il circuito di comando?**
 <details>
   <summary><strong>Mostra la risposta</strong></summary>
   <p>La <strong>tensione di flyback</strong> è un forte picco di extratensione inversa generato dal rapido collasso del campo magnetico della bobina quando la corrente viene interrotta bruscamente. Il <strong>diodo di flyback</strong> va collegato <strong>in parallelo alla bobina con polarità inversa</strong> (Catodo sul +): a bobina accesa resta bloccato, mentre allo spegnimento si polarizza direttamente e lascia ricircolare in sicurezza la corrente indotta, salvando transistor e microcontrollori.</p>
 </details>
 <br />
 
-**28. Perché il relè didattico SPDT modello HK4100F presenta 6 pin anziché 5?**
+**31. Perché il relè didattico SPDT modello HK4100F presenta 6 pin anziché 5?**
 <details>
   <summary><strong>Mostra la risposta</strong></summary>
   <p>Come indicato nel datasheet ufficiale, il terminale <strong>COM</strong> è stato sdoppiato su due pin (Pin 1 e Pin 12) sia per facilitare connessioni multiple del circuito di carico sia per garantire maggiore stabilità meccanica quando il relè viene inserito su breadboard o circuito stampato.</p>

@@ -49,6 +49,10 @@ Prima di toccare i componenti reali, progettiamo e verifichiamo ogni misura nel 
 4. Interrompi la simulazione e ripeti la misura per il resistore da **`1 kΩ`** e per quello da **`10 kΩ`**.
 
 #### 4. Circuito chiuso `9 V + 1 kΩ`: Voltmetro in parallelo e Amperometro in serie
+
+![Schema di cablaggio Lab 1.1: batteria 9 V, resistore 1 kΩ su breadboard, voltmetro in parallelo e amperometro in serie](/info_reti_seconda/immagini/circuiti/lab-1-1-multimetro-breadboard.svg)
+*Schema di cablaggio del circuito chiuso `9 V + 1 kΩ` con collegamento corretto dell'amperometro in serie (ramo aperto) e del voltmetro in parallelo.*
+
 1. Aggiungi una **breadboard piccola** e una **batteria da `9 V`**, collegando il polo positivo (`+`, filo rosso) al rail rosso della breadboard e il polo negativo (`−`, filo nero) al rail blu/nero.
 2. Inserisci sulla breadboard il solo resistore da **`1 kΩ`** e chiudi il circuito collegando un suo lato al rail `+` e l'altro al rail `−`.
 3. **Misura della Tensione (`V`) in parallelo:**

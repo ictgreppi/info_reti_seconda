@@ -1,0 +1,137 @@
+---
+title: "4.5 Attuatori di Movimento: Il Servo Motore"
+description: "Struttura interna e principio di controllo del micro servo motore (0-180°), utilizzo della libreria preinstallata Servo.h (attach e write), regole di alimentazione sicura e interazione con il Timer1 di Arduino UNO."
+---
+
+import ServoAngleSim from '/src/components/lim/ServoAngleSim.astro';
+
+### Introduzione
+
+Fino a questo momento i nostri progetti hanno acceso luci, emesso suoni e scritto messaggi su uno schermo. Con questa lezione facciamo compiere ad Arduino un passo spettacolare: **generare movimento meccanico preciso** nel mondo fisico!
+
+Come si alza una sbarra di un parcheggio esattamente a `90°`, come si orienta un pannello solare o come si fa scattare il chiavistello della nostra **serratura smart**? Con uno degli attuatori più amati della robotica educativa e dell'automazione: il **servo motore** (come il piccolo micro servo blu `SG90` presente nel nostro kit di laboratorio).
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Che Cos'è un Servo Motore e Perché è Diverso da un Motore Normale?
+
+Un comune motorino elettrico (come quello di un ventilatore) gira continuamente finché gli dai corrente, ma **non sa in quale posizione si trova**. Un **servo motore** standard (`0°–180°`), invece, è un sistema "intelligente" ad **anello chiuso** (*closed loop*) che racchiude in una minuscola scatola di plastica quattro componenti:
+
+1. un piccolo **motore elettrico DC**;
+2. una serie di **ingranaggi riduttori** che trasformano l'alta velocità in forza (coppia) utile a muovere sbarre o serrature;
+3. un **potenziometro interno** collegato all'albero d'uscita, che misura in ogni istante l'angolo reale del braccio;
+4. una **schedina elettronica di controllo** che confronta l'angolo chiesto da Arduino con l'angolo letto dal potenziometro: se sono diversi, fa girare il motorino finché il braccio non raggiunge **esattamente** l'angolo richiesto e poi lo mantiene fermo!
+
+#### 2. I 3 Cavi del Servo e il Segnale di Controllo
+
+Ogni servo motore termina con un connettore a **3 fili** dai colori standardizzati:
+
+| Colore del Cavo | Significato | Collegamento |
+| :--- | :--- | :--- |
+| **Marrone** *(o Nero)* | **`GND` (`0 V`)** | Rail blu **`GND`** comune |
+| **Rosso** *(sempre al centro)* | **`+5 V` (Alimentazione)** | Rail rosso **`+5 V`** *(o alimentatore breadboard per carichi pesanti)* |
+| **Arancione** *(o Giallo/Bianco)* | **`SIG` (Segnale di comando)** | Un pin digitale di Arduino (es. **`D9`**) |
+
+Come comunica Arduino l'angolo desiderato sul filo arancione? Invia un breve impulso `HIGH` ripetuto ogni **`20 millisecondi`** (`50 Hz`):
+* impulso corto (**`~1000 µs` = `1,0 ms`**) → il braccio ruota a **`0°`**;
+* impulso medio (**`~1500 µs` = `1,5 ms`**) → il braccio ruota al centro, **`90°`**;
+* impulso lungo (**`~2000 µs` = `2,0 ms`**) → il braccio ruota a **`180°`**.
+
+Per fortuna non dobbiamo calcolare a mano questi microsecondi: ci pensa la libreria preinstallata **`Servo.h`**!
+
+Sperimenta subito la rotazione del braccio e la variazione dell'impulso di controllo nel simulatore interattivo qui sotto (prova i preset della serratura **`0°`**, **`90°`** e **`180°`**):
+
+<ServoAngleSim />
+
+#### 3. Programmare il Servo con `Servo.h`
+
+La libreria **`Servo.h`** è già preinstallata in Arduino IDE 2 e su Tinkercad. Bastano tre comandi semplicissimi:
+
+```cpp
+#include <Servo.h>          // 1) Include la libreria integrata
+
+Servo serratura;            // 2) Crea l'oggetto Servo con un nome chiaro
+const int PIN_SERVO = 9;
+
+void setup() {
+  serratura.attach(PIN_SERVO); // 3) Associa l'oggetto al pin digitale D9
+  serratura.write(0);          // Porta subito la serratura in posizione chiusa (0°)
+}
+
+void loop() {
+  serratura.write(90);      // Ruota a 90° (sblocco)
+  delay(2000);              // Tempo per completare il movimento e attendere
+  serratura.write(0);       // Torna a 0° (chiusura)
+  delay(2000);
+}
+```
+
+Se vuoi collegare un **potenziometro** (o l'asse `VRx` di un **joystick**) per guidare il servo in tempo reale, ti basta la funzione **`map()`**:
+
+```cpp
+int lettura = analogRead(A0);                  // 0 .. 1023
+int angolo  = map(lettura, 0, 1023, 0, 180);   // 0° .. 180°
+serratura.write(angolo);
+delay(15); // Piccola pausa per dare tempo agli ingranaggi di muoversi
+```
+
+#### 4. Sicurezza Elettrica, Meccanica e Conflitto Timer1
+
+Prima di collegare un servo reale sul banco di laboratorio, rispetta sempre tre regole fondamentali:
+
+1. **Mai forzare il braccio a mano a servo alimentato** e mai chiedere angoli fuori da `0–180°` (molti micro servo economici hanno un finecorsa meccanico delicato: se senti un ronzio continuo vicino a `0°` o `180°`, usa un margine di sicurezza come `10°–170°` per non sgranare gli ingranaggi!).
+2. **Alimentazione sicura e massa comune:** un singolo micro servo `SG90` **a vuoto** (senza pesi applicati) può essere testato brevemente dal pin `5V` di Arduino UNO (e su Tinkercad funziona sempre così). Tuttavia, sotto sforzo o usando più servo insieme, la corrente assorbita (`200–500 mA`) può far riavviare Arduino: in quel caso si alimenta il servo dal **modulo di alimentazione `5 V` della breadboard**, ricordando sempre di collegare insieme i due **`GND` (massa comune)**!
+3. **Conflitto Timer1 su `~9` e `~10`:** su Arduino UNO la libreria `Servo.h` utilizza internamente il **Timer1** del microcontrollore. Di conseguenza, appena chiami `attach()`, **disabilita il PWM (`analogWrite()`) sui pin `~9` e `~10`** (anche se il servo è collegato a un altro pin!). I pin `9` e `10` continuano però a funzionare benissimo come normali ingressi/uscite digitali (`digitalRead`, `digitalWrite`, `pulseIn` per `HC-SR04`) — esattamente come faremo nella nostra Serratura Smart!
+
+:::tip[Idea chiave]
+Un **servo motore** si controlla con sole tre righe di `Servo.h`: `#include <Servo.h>`, `nome.attach(pin)` in `setup()` e `nome.write(angolo)` (`0°–180°`). Ricorda sempre la convenzione dei cavi (**Marrone = `GND`**, **Rosso centrale = `+5 V`**, **Arancione = segnale**) e non forzare mai il braccio a mano!
+:::
+
+:::caution[Errore tipico in verifica]
+Due errori ricorrenti nei progetti con il servo:
+1. Provare ad alimentare il servo collegando il suo **cavo rosso (`+5 V`) a un pin digitale** invece che al rail `+5 V`: un pin digitale eroga al massimo `20 mA`, mentre il servo ne assorbe oltre `200 mA` (rischio di danneggiare il pin!). Il pin digitale va **solo** al cavo arancione del segnale!
+2. Dimenticare di unire **`GND` di Arduino** e **`GND` dell'alimentatore esterno** quando si alimenta il servo separatamente: il braccio trema impazzito o non risponde affatto.
+:::
+
+:::tip[Esperienza di Laboratorio]
+Metti subito in movimento il servo motore controllandolo sia manualmente (Potenziometro/Joystick + pulsante Stop) sia automaticamente con il sensore `PIR` nel [Lab 4.3 — Sbarra Motorizzata con Servo Motore, Joystick e PIR](/info_reti_seconda/lezioni/04-sensori-display-attuatori/lab/03-barriera-servo-joystick/)!
+:::
+
+---
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Quali sono i colori standard dei tre cavi di un micro servo <code>SG90</code> e dove va collegato ciascuno?</summary>
+  <p><strong>Marrone</strong> → <code>GND</code> (<code>0 V</code>); <strong>Rosso (centrale)</strong> → alimentazione <code>+5 V</code>; <strong>Arancione</strong> → pin digitale di segnale su Arduino (es. <code>D9</code>).</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Per far ruotare un servo motore esattamente a <code>90°</code> con la libreria <code>Servo.h</code> è obbligatorio collegare il filo arancione a un pin PWM con la tilde <code>~</code>.</summary>
+  <p><strong>Falso.</strong> La libreria <code>Servo.h</code> genera gli impulsi da <code>50 Hz</code> tramite il Timer1 interno su <strong>qualsiasi pin digitale</strong> (anche se per abitudine si usa spesso <code>D9</code> o <code>D10</code>). Al contrario, <code>Servo.h</code> <em>disabilita</em> <code>analogWrite()</code> sui pin <code>~9</code> e <code>~10</code>!</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Uno studente alimenta un servo con il modulo da <code>5 V</code> della breadboard e collega il filo arancione al pin <code>D9</code> di Arduino (alimentato via USB), ma non collega alcun filo tra il <code>GND</code> di Arduino e il rail blu della breadboard. Il servo vibra in modo casuale senza ubbidire. Perché?</summary>
+  <p>Manca la <strong>massa comune (<code>GND</code> condiviso)</strong> tra Arduino e il modulo di alimentazione della breadboard! Senza un riferimento comune di <code>0 V</code>, il servo non riesce a interpretare gli impulsi di comando provenienti dal pin <code>D9</code>.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Servo motore (`0°–180°`):** attuatore ad anello chiuso (motore DC + ingranaggi + potenziometro interno + elettronica di controllo) capace di raggiungere e mantenere un angolo preciso.
+* **Libreria integrata `Servo.h`:** usa `Servo nome;`, `nome.attach(pin);` in `setup()` e `nome.write(angolo);` (`0–180`).
+* **Cavi standard:** Marrone = `GND`, Rosso centrale = `+5 V`, Arancione = Segnale su pin digitale.
+* **Sicurezza e Timer1:** non forzare mai il braccio a mano; per carichi pesanti usare alimentazione `5 V` separata con **`GND` comune**; ricordare che `Servo.h` disattiva `analogWrite()` su `~9` e `~10`.
+
+---
+
+### Glossario
+
+* **Anello Chiuso (*Closed Loop*):** Sistema di controllo in cui un sensore interno (il potenziometro nel servo) misura continuamente la posizione reale per correggere automaticamente ogni errore rispetto al comando richiesto.
+* **Attuatore:** Componente elettronico o elettromeccanico che trasforma un segnale elettrico del microcontrollore in un'azione fisica (movimento, luce, suono).
+* **Massa Comune (`GND`):** Collegamento obbligatorio tra i poli negativi (`0 V`) di tutte le sorgenti di alimentazione e della scheda Arduino affinché i segnali di controllo abbiano lo stesso riferimento.
+* **`Servo.h`:** Libreria ufficiale preinstallata in Arduino IDE per pilotare servo motori tramite impulsi temporizzati con il Timer1.

@@ -1,0 +1,138 @@
+---
+title: "3.2 Variabili, Tipi di Dato e Memoria SRAM"
+description: "Dichiarazione di variabili e costanti (const e #define), tipi di dato su Arduino UNO (int, unsigned int, long, unsigned long, float, bool, char), limiti dei 2 KB di SRAM, troncamento e overflow."
+---
+
+import MemoriaTipiSim from '/src/components/lim/MemoriaTipiSim.astro';
+import SignedUnsignedSim from '/src/components/lim/SignedUnsignedSim.astro';
+
+### Introduzione
+
+Ogni volta che Arduino legge una temperatura, conta quante volte è stato premuto un pulsante o ricorda se un allarme è armato, ha bisogno di un posto in cui conservare questi dati mentre lo sketch è in esecuzione. Quel luogo è la **SRAM** del microcontrollore `ATmega328P`.
+
+Su un PC moderno abbiamo miliardi di byte di RAM (8 o 16 GB) e quasi non ci accorgiamo di quanto spazio occupa una variabile. Su **Arduino UNO**, invece, la SRAM è di soli **`2 KB` (`2.048 Byte`)**: un appartamento minuscolo dove ogni singolo byte conta! In questa lezione impariamo a scegliere le "scatole di memoria" giuste (i **tipi di dato**), a distinguere **variabili e costanti**, e a riconoscere due errori silenziosi ma micidiali: il **troncamento** e l'**overflow**.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Variabili e Costanti: `const` vs `#define`
+
+Una **variabile** è un contenitore in memoria SRAM dotato di tre elementi fondamentali:
+1. un **tipo di dato** (che decide quanti byte occupa e cosa può contenere);
+2. un **nome** significativo (in stile *camelCase*, es. `valoreLuce`, senza spazi né accenti e mai iniziando con una cifra);
+3. un **valore**, che può cambiare durante l'esecuzione del programma.
+
+```cpp
+int sogliaLuce = 450;    // Dichiarazione + inizializzazione
+sogliaLuce = 500;        // Aggiornamento del valore durante il loop()
+```
+
+Quando invece un valore **non deve mai cambiare** — tipicamente i numeri dei pin o le soglie fisse — si usa una **costante**. Su Arduino incontrerai due modi per definirla:
+
+* **`const` (consigliato nel C++ moderno):** dichiara una costante tipizzata (`const int PIN_LED = 9;`). Il compilatore controlla il tipo, impedisce modifiche accidentali nel codice e, grazie all'ottimizzazione, nella maggior parte dei casi non consuma nemmeno SRAM. È lo stile che usiamo nei nostri sketch.
+* **`#define` (direttiva del preprocessore):** scrive `#define PIN_LED 9` (attenzione: **senza `=` e senza `;` finale!**). Prima della compilazione, il preprocessore esegue un semplice "trova e sostituisci" testuale sostituendo `PIN_LED` con `9` in tutto il file, occupando `0 Byte` di SRAM. È molto diffuso negli sketch storici e nelle librerie Arduino, quindi è importante saperlo leggere.
+
+| Caratteristica | Variabile (`int x = 5;`) | Costante `const int PIN = 5;` | Macro `#define PIN 5` |
+| :--- | :--- | :--- | :--- |
+| **Modificabile nel `loop()`?** | Sì | No (errore di compilazione) | No (errore di compilazione) |
+| **Controllo del tipo C++** | Sì | Sì (più sicuro) | No (sostituzione di testo) |
+| **Sintassi finale** | Richiede `=` e `;` | Richiede `=` e `;` | **Niente `=` e niente `;`** |
+| **Uso ideale** | Letture sensori, contatori, stati | Numeri di pin, soglie fisse, intervalli | Configurazioni rapide e compatibilità librerie |
+
+#### 2. I Tipi di Dato Fondamentali su Arduino UNO
+
+Su Arduino UNO (`ATmega328P`, architettura a 8 bit), le dimensioni dei tipi numerici sono più piccole rispetto a un PC a 64 bit. Questa tabella è una mappa essenziale da tenere sempre a mente:
+
+| Tipo di dato | Dimensione | Intervallo di valori | Quando usarlo su Arduino |
+| :--- | :--- | :--- | :--- |
+| **`bool`** | `1 Byte` | `false` (`0`) oppure `true` (`1`) | Stati binari: `allarmeAttivo`, `ledAcceso` |
+| **`char`** | `1 Byte` | `-128 .. +127` oppure 1 carattere ASCII (`'A'`) | Singoli caratteri ricevuti dal Monitor Seriale |
+| **`byte`** (`unsigned char`) | `1 Byte` | `0 .. 255` | Valori PWM (`analogWrite`), piccoli contatori positivi |
+| **`int`** | `2 Byte` (16 bit) | `-32.768 .. +32.767` | Letture `analogRead()` (`0..1023`), contatori medi |
+| **`unsigned int`** | `2 Byte` (16 bit) | `0 .. 65.535` | Contatori solo positivi, frequenze `tone()` |
+| **`long`** | `4 Byte` (32 bit) | `-2.147.483.648 .. +2.147.483.647` | Numeri interi molto grandi anche negativi |
+| **`unsigned long`** | `4 Byte` (32 bit) | `0 .. 4.294.967.295` | **Obbligatorio** per memorizzare i millisecondi di `millis()` |
+| **`float`** | `4 Byte` (32 bit) | Decimali con ~`6–7` cifre significative | Temperature (`23.5`), tensioni (`3.32 V`), medie |
+
+:::note[Perché non usare sempre `float` o `long`?]
+Su Arduino UNO hai solo `2.048 Byte` di SRAM e nessuna unità hardware dedicata ai numeri con la virgola: i calcoli in `float` vengono simulati via software e sono molto più lenti dei calcoli su interi. Usa `float` solo quando i decimali ti servono davvero!
+:::
+
+#### 3. Troncamento e Overflow: le Due Trappole Silenziose
+
+Quando provi a forzare un valore nel contenitore sbagliato, il compilatore C++ spesso **non ti ferma**, ma trasforma il dato di nascosto:
+
+1. **Troncamento dei decimali:** se scrivi `int temperatura = 23.9;`, Arduino **non arrotonda a 24**, ma taglia brutalmente tutto ciò che c'è dopo il punto decimale salvando **`23`**. Lo stesso accade nelle divisioni tra interi: `5 / 2` in C++ dà `2` (per ottenere `2.5` occorre scrivere `5.0 / 2.0`).
+2. **Overflow (effetto contachilometri):** un `int` su Arduino UNO ha 16 bit e arriva al massimo a **`+32.767`**. Cosa succede se a `32767` aggiungi `1`? Proprio come un vecchio contachilometri meccanico che dopo `99999` torna a `00000`, il bit più significativo si ribalta e il numero salta di colpo a **`-32.768`**!
+
+Sperimenta subito entrambi i fenomeni nel simulatore di memoria SRAM qui sotto: prova a inserire `23.9` e `32768` dentro un `int`, poi passa alla modalità `#define` e prova a cliccare **Modifica a runtime (+1)**.
+
+<MemoriaTipiSim />
+
+#### 4. Con Segno (`signed`) vs Senza Segno (`unsigned`)
+
+Perché un `int` da 16 bit arriva solo a `+32.767` mentre un `unsigned int` da 16 bit raggiunge `+65.535` pur occupando esattamente gli stessi **2 Byte**?
+
+La risposta è nel **bit più significativo (MSB)**, il bit più a sinistra:
+* Nei tipi **con segno (`signed`)**, l'MSB indica il segno del numero (rappresentazione in **complemento a 2**): metà delle combinazioni rappresentano numeri negativi e metà numeri positivi o zero.
+* Nei tipi **senza segno (`unsigned`)**, rinunciamo ai numeri negativi: tutti i bit contribuiscono al valore positivo, **raddoppiando la portata massima**.
+
+Questo spiega perché **`millis()`** — che conta i millisecondi dall'accensione di Arduino — restituisce un **`unsigned long`** (`32 bit` senza segno): arriva fino a `4.294.967.295 ms`, cioè quasi **49,7 giorni** continui! Se per distrazione salvassi `millis()` dentro un `int`, andrebbe in overflow dopo appena **`32,7 secondi`**!
+
+Osserva in tempo reale come la stessa sequenza di bit cambia significato tra `signed` e `unsigned` cliccando sui pulsanti **Vai a max signed** e **+1**:
+
+<SignedUnsignedSim />
+
+:::tip[Idea chiave]
+Scegli sempre la scatola più piccola che garantisce di contenere **tutti** i valori possibili del tuo problema: `byte` per valori `0–255` (come il PWM), `int` per letture `analogRead()` (`0–1023`), `float` solo quando servono i decimali, e **`unsigned long`** sempre e comunque per qualsiasi variabile che salva il tempo di `millis()`.
+:::
+
+:::caution[Errore tipico in verifica]
+Due errori classici da evitare sia su carta sia in laboratorio:
+1. Usare la **virgola** invece del **punto** nei numeri `float`: in C++ si scrive `23.5`, mai `23,5`!
+2. Salvare il risultato di `millis()` in un `int` (che va in overflow dopo `32,767` secondi) oppure scrivere `#define PIN_LED = 9;` aggiungendo `=` e `;` che rompono la compilazione.
+:::
+
+:::tip[Esperienza di Laboratorio]
+Metterai subito in pratica costanti per i pin, variabili per le letture del sensore e flag `bool` di stato nel [Lab 3.1 — Centralina Allarme a Soglie con if/else e Logica Booleana](/info_reti_seconda/lezioni/03-programmazione-arduino/lab/01-centralina-allarme-soglie/).
+:::
+
+---
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Quanto vale la variabile <code>int voto = 7.9;</code> e quanto vale <code>float meta = 5 / 2;</code> in C++ su Arduino?</summary>
+  <p><code>voto</code> vale <strong><code>7</code></strong> (troncamento della parte decimale, senza arrotondamento). Anche <code>meta</code> vale sorprendentemente <strong><code>2.0</code></strong>, perché <code>5</code> e <code>2</code> sono entrambi interi e la divisione intera avviene prima dell'assegnazione al <code>float</code>! Per ottenere <code>2.5</code> bisogna scrivere <code>5.0 / 2.0</code>.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Un <code>unsigned int</code> su Arduino UNO occupa il doppio della memoria SRAM rispetto a un normale <code>int</code> perché raggiunge il doppio del valore massimo positivo.</summary>
+  <p><strong>Falso.</strong> Entrambi occupano esattamente <strong><code>2 Byte</code> (16 bit)</strong>. L'<code>unsigned int</code> raggiunge <code>65.535</code> invece di <code>32.767</code> semplicemente perché non riserva metà delle combinazioni ai numeri negativi.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Uno studente scrive <code>int tempoTrascorso = millis();</code> e nota che dopo circa 33 secondi il suo timer impazzisce stampando numeri negativi come <code>-32760</code>. Che cosa è successo e come si corregge?</summary>
+  <p>Dopo <code>32.767 ms</code> (<code>32,767</code> secondi), il tipo <code>int</code> a 16 bit va in <strong>overflow</strong> e ribalta il segno diventando negativo. La correzione è dichiarare la variabile come <code>unsigned long tempoTrascorso = millis();</code>.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **SRAM limitata (`2 KB`):** su Arduino UNO scegliere tipi di dato proporzionati evita sprechi di memoria e rallentamenti inutili.
+* **Costanti:** per pin e soglie fisse si preferisce `const int` (sicuro e tipizzato); `#define` effettua una sostituzione di testo prima della compilazione senza `=` né `;`.
+* **Tipi chiave:** `bool` (1 B), `char`/`byte` (1 B), `int`/`unsigned int` (2 B), `long`/`unsigned long` (4 B), `float` (4 B).
+* **Troncamento:** assegnare un decimale a un intero o dividere due interi elimina la parte frazionaria senza arrotondare.
+* **Overflow:** superare il valore massimo di un tipo intero fa ripartire il valore dal limite inferiore (es. `32767 + 1 → -32768` su `int`).
+
+---
+
+### Glossario
+
+* **Costante (`const` / `#define`):** Identificatore il cui valore resta immutabile per tutta la durata del programma.
+* **MSB (Most Significant Bit):** Il bit più a sinistra in una sequenza binaria; nei tipi `signed` determina il segno del numero.
+* **Overflow:** Situazione in cui il risultato di un'operazione supera il massimo valore rappresentabile dal tipo di dato, causando un "riavvolgimento" (*wrap-around*) del numero.
+* **Troncamento:** Perdita della parte decimale di un numero quando viene convertito o memorizzato in un tipo intero (`int`, `long`).
+* **Unsigned:** Modificatore di tipo che elimina i numeri negativi per raddoppiare l'intervallo positivo rappresentabile a parità di bit.

@@ -36,6 +36,9 @@ Dopo aver acceso e spento LED in modo binario (`HIGH`/`LOW`), esploriamo la **mo
 | **LED RGB — Blu (`B`)** | Pin PWM **`~11`** | `1 × 220 Ω` | — |
 | **Buzzer Attivo** | Pin digitale **`D7`** (`+`) | Nessuno | Polo `−` (piedino corto) su rail blu `GND` |
 
+![Schema di cablaggio Lab 2.2: LED RGB a catodo comune su pin PWM ~9, ~10, ~11 con 3 resistori da 220 Ω e Buzzer Attivo su D7](/info_reti_seconda/immagini/circuiti/lab-2-2-rgb-buzzer.svg)
+*Schema di cablaggio della Parte B completa: LED RGB a catodo comune (`R → ~9`, `G → ~10`, `B → ~11` con 3 resistori separati da `220 Ω`, catodo lungo su `GND`) e Buzzer su `D7`.*
+
 ---
 
 ### Fase 1 — Simulazione su Tinkercad Circuits
@@ -183,4 +186,6 @@ Inoltre, controlla sempre i colori reali del tuo LED RGB: se vedi Blu e Verde sc
 
 :::tip[Per chi finisce prima — Sfida Bonus]
 Sperimenta valori intermedi tra `0` e `255` e aggiungi alla sequenza almeno **due colori personalizzati** a tua scelta — per esempio **Arancione** (`R=255, G=70, B=0`), **Viola** (`R=160, G=0, B=220`) oppure **Acquamarina** (`R=0, G=220, B=140`) — chiudendo il ciclo con un doppio segnale acustico (*bip-bip*)!
+
+*Nota tecnica per Tinkercad:* su Arduino UNO la funzione `tone()` utilizza internamente lo stesso timer (Timer2) del PWM sui pin `~3` e `~11`. Se su Tinkercad usi sfumature intermedie sul canale Blu (`1–254`) insieme a `tone()`, sposta il filo del canale Blu sul pin PWM **`~6`** (`PIN_B = 6`). Sul banco reale con il Buzzer Attivo pilotato da `digitalWrite()` il pin `~11` funziona invece normalmente!
 :::

@@ -1,0 +1,164 @@
+---
+title: "3.6 Array, Sequenze di LED e Melodie con tone()"
+description: "Dichiarazione e utilizzo degli array in C++ per Arduino, indicizzazione da 0 a N-1, errore Out of Bounds, scorrimento con il ciclo for per barra LED e generazione di melodie su buzzer passivo con tone()."
+---
+
+import ArrayLedsSim from '/src/components/lim/ArrayLedsSim.astro';
+import BuzzerPianoSim from '/src/components/lim/BuzzerPianoSim.astro';
+
+### Introduzione
+
+Supponi di voler collegare 8 segmenti della **Barra LED** del nostro kit di laboratorio ai pin `D2`–`D9` di Arduino UNO per creare un effetto luminoso scorrevole, oppure di voler memorizzare le 12 note musicali di una melodia da far suonare al **buzzer passivo**. Senza uno strumento apposito dovresti dichiarare `pinLed1`, `pinLed2`, ..., `pinLed8` e scrivere 8 `pinMode()` e 16 `digitalWrite()` quasi identici!
+
+Qui entra in gioco una delle strutture dati più potenti dell'informatica: l'**array** (o vettore). Un array ti permette di raggruppare **molti valori dello stesso tipo** sotto un unico nome ordinato e di controllarli tutti insieme con poche righe di ciclo `for`. In questa lezione impariamo a usare gli array su Arduino e li applichiamo subito sia alle sequenze di LED sia al **buzzer passivo** con `tone()`.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Che Cos'è un Array? La Metafora del Palazzo
+
+Un **array** è una fila ordinata di celle di memoria SRAM contigue che contengono elementi **tutti dello stesso tipo** (es. tutti `int` oppure tutti `byte`). Puoi immaginarlo come un **palazzo con tanti appartamenti numerati** situato a un unico indirizzo stradale (il nome dell'array).
+
+```cpp
+// Dichiarazione e inizializzazione di un array di 5 numeri di pin
+const int NUM_LED = 5;
+const int ledPins[NUM_LED] = {5, 6, 7, 8, 9};
+```
+
+La regola più importante del C++ (e di quasi tutti i linguaggi moderni) riguarda la numerazione degli appartamenti, chiamata **indice**:
+* **Gli indici partono SEMPRE da `0`!**
+* Se un array ha **`N` elementi**, gli indici validi vanno da **`0`** fino a **`N - 1`**.
+* Nell'esempio con `5` elementi (`ledPins[5]`):
+  * `ledPins[0]` contiene `5` (il primo elemento);
+  * `ledPins[1]` contiene `6`;
+  * `ledPins[4]` contiene `9` (l'**ultimo** elemento);
+  * `ledPins[5]` **NON ESISTE!**
+
+#### 2. L'Accoppiata Vincente: Array + Ciclo `for`
+
+Il vero superpotere degli array esplode quando li abbini a un **ciclo `for`** usando la variabile contatore `i` come indice dentro le parentesi quadre `ledPins[i]`:
+
+```cpp
+const int NUM_LED = 5;
+const int ledPins[NUM_LED] = {5, 6, 7, 8, 9};
+
+void setup() {
+  // Configura tutti e 5 i pin in 3 sole righe!
+  for (int i = 0; i < NUM_LED; i++) {
+    pinMode(ledPins[i], OUTPUT);
+  }
+}
+
+void loop() {
+  // Accende i LED in sequenza da sinistra a destra
+  for (int i = 0; i < NUM_LED; i++) {
+    digitalWrite(ledPins[i], HIGH);
+    delay(120);
+    digitalWrite(ledPins[i], LOW);
+  }
+}
+```
+
+Nota quanto è pulito e sicuro scrivere `i < NUM_LED` (strettamente minore!): se `NUM_LED` è `5`, `i` assume esattamente i valori `0, 1, 2, 3, 4` e si ferma prima di sforare. E se domani aggiungi altri 3 LED? Ti basta cambiare `NUM_LED` e l'elenco tra `{ ... }` senza toccare una riga di `setup()` o `loop()`!
+
+#### 3. Il Pericolo Silenzioso: *Out of Bounds* (Fuori Limite)
+
+A differenza di altri linguaggi, il **C++ su Arduino non controlla se l'indice che chiedi supera la fine dell'array**. Se scrivi `ledPins[5]` o `ledPins[6]`, il compilatore spesso non ti avvisa: Arduino va semplicemente a leggere (o peggio, a **sovrascrivere!**) la cella di memoria SRAM adiacente che appartiene a un'altra variabile del programma, causando bug imprevedibili o riavvii improvvisi!
+
+Prova il simulatore del "Palazzo Array" qui sotto: clicca sui singoli elementi, avvia **"Scorri con for ▶"** e poi clicca sul pulsante rosso **"Prova indice [5]!"** per osservare un errore *Out of Bounds*:
+
+<ArrayLedsSim />
+
+#### 4. Buzzer Passivo, `tone()` e Array di Note Musicali
+
+Nella lezione `2.4` abbiamo incontrato il **buzzer attivo** (che emette un solo suono fisso con `digitalWrite(pin, HIGH)`). Nel nostro kit di laboratorio abbiamo però anche il **buzzer passivo** (riconoscibile perché sul retro lascia intravedere il piccolo circuito stampato verde invece della base chiusa nera).
+
+Il buzzer passivo **non ha un oscillatore interno**: è come un minuscolo altoparlante che vibra seguendo l'onda quadra generata dal microcontrollore. Più alta è la **frequenza** dell'onda (in **Hertz, `Hz`**, cioè cicli al secondo), più acuta è la nota musicale che sentiamo!
+
+Arduino ci mette a disposizione due funzioni semplicissime:
+* **`tone(pin, frequenza)`** (oppure `tone(pin, frequenza, durataMs)`): genera un'onda quadra alla frequenza richiesta in `Hz` sul pin indicato (funziona su qualsiasi pin digitale).
+* **`noTone(pin)`**: interrompe il suono riportando il pin a silenzio.
+
+Suona le note della scala musicale qui sotto e osserva sull'oscilloscopio come l'onda quadra si infittisce passando dal **DO4 (`262 Hz`)** al **DO5 (`523 Hz`, frequenza esatta doppia!)**:
+
+<BuzzerPianoSim />
+
+Ora unisci **`tone()` + due array paralleli + un ciclo `for`**: in pochissime righe puoi memorizzare e suonare un'intera melodia!
+
+```cpp
+const int PIN_BUZZ = 11;
+const int NUM_NOTE = 4;
+
+// Due array paralleli: alla posizione i corrispondono nota e durata
+const int note[NUM_NOTE]   = {262, 294, 330, 392}; // DO4, RE4, MI4, SOL4
+const int durate[NUM_NOTE] = {250, 250, 250, 500}; // millisecondi
+
+void suonaMelodia() {
+  for (int i = 0; i < NUM_NOTE; i++) {
+    tone(PIN_BUZZ, note[i], durate[i]);
+    delay(durate[i] + 50); // Piccola pausa tra una nota e la successiva
+  }
+  noTone(PIN_BUZZ);
+}
+```
+
+| Concetto | Sintassi C++ | Esempio pratico su Arduino |
+| :--- | :--- | :--- |
+| **Dichiarazione array** | `tipo nome[N] = {v0, v1, ...};` | `const int ledPins[6] = {2, 3, 4, 5, 6, 7};` |
+| **Accesso a un elemento** | `nome[indice]` (da `0` a `N-1`) | `ledPins[0]` → primo pin (`2`) |
+| **Scorrimento sicuro** | `for (int i = 0; i < N; i++)` | Accende tutti i LED o suona tutte le note |
+| **Suono su buzzer passivo** | `tone(pin, freqHz, durataMs);` | `tone(11, 440, 300);` (nota LA4 per 300 ms) |
+
+:::tip[Idea chiave]
+Quando gestisci più componenti uguali (LED di una barra, pulsanti, note musicali con le rispettive durate), usa sempre **array paralleli + una costante `const int NUM_...` + cicli `for` con `i < NUM_...`**. Il codice diventa cortissimo, elegante e facilissimo da estendere!
+:::
+
+:::caution[Errore tipico in verifica]
+Due trappole classiche su array e `tone()`:
+1. Scrivere `for (int i = 0; i <= 5; i++)` su un array di dimensione `5`: l'ultimo giro con `i = 5` accede a `array[5]`, causando un errore **Out of Bounds**! Con partenza da `0`, la condizione corretta è sempre **`i < dimensione`**.
+2. Usare **`tone()`** contemporaneamente al **PWM (`analogWrite()`) sui pin `~3` e `~11`**: su Arduino UNO `tone()` utilizza internamente il Timer2 del microcontrollore, disabilitando il PWM proprio su quei due pin mentre è attivo. Se usi sia LED RGB PWM sia `tone()`, collega il buzzer passivo a un altro pin digitale (es. `D8` o `D12`) e usa `~5, ~6, ~9, ~10` per il PWM!
+:::
+
+:::tip[Esperienza di Laboratorio]
+Metterai subito all'opera array di pin, cicli `for` avanti/indietro e melodie sul buzzer passivo nel [Lab 3.2 — Barra LED Animata e Melodia con Array, for e Buzzer Passivo](/info_reti_seconda/lezioni/03-programmazione-arduino/lab/02-barra-led-melodia-array/).
+:::
+
+---
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Dato l'array <code>int note[4] = &#123;262, 294, 330, 349&#125;;</code>, quale valore restituisce <code>note[2]</code> e qual è l'indice dell'ultimo elemento?</summary>
+  <p>Poiché gli indici partono da <code>0</code>: <code>note[0] = 262</code>, <code>note[1] = 294</code>, <strong><code>note[2] = 330</code></strong>. L'ultimo elemento (<code>349</code>) ha indice <strong><code>3</code></strong> (<code>4 - 1</code>).</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Un singolo array in C++ può contenere contemporaneamente numeri interi, decimali e testo nella stessa lista, ad esempio <code>&#123;10, 3.5, "OK"&#125;</code>.</summary>
+  <p><strong>Falso.</strong> Gli array C++ sono <strong>omogenei</strong>: tutti gli elementi di uno stesso array devono avere obbligatoriamente lo <strong>stesso tipo di dato</strong> (tutti <code>int</code>, tutti <code>float</code>, tutti <code>char</code>, ecc.).</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Uno studente scrive:<br /><code>int pins[4] = &#123;2, 3, 4, 5&#125;;</code><br /><code>for (int i = 1; i &lt;= 4; i++) &#123; pinMode(pins[i], OUTPUT); &#125;</code><br />Perché il primo LED (pin <code>2</code>) resta fioco e il programma compie un accesso fuori memoria?</summary>
+  <p>Ha fatto partire il ciclo da <code>i = 1</code> fino a <code>i &lt;= 4</code> invece che da <code>0</code> a <code>&lt; 4</code>! Così <strong>salta</strong> <code>pins[0]</code> (il pin <code>2</code> non viene mai impostato in <code>OUTPUT</code>) e all'ultimo giro accede a <code>pins[4]</code>, che è <strong>Out of Bounds</strong>. La riga giusta è <code>for (int i = 0; i &lt; 4; i++)</code>.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Array:** collezione ordinata di elementi tutti dello stesso tipo salvati in celle contigue di SRAM.
+* **Indicizzazione base zero:** per un array di `N` elementi gli indici validi vanno sempre da **`0`** a **`N - 1`**.
+* **Scorrimento con `for`:** la coppia `for (int i = 0; i < N; i++)` + `array[i]` elimina il copia-incolla per barra LED, sensori e sequenze.
+* **Errore *Out of Bounds*:** leggere o scrivere all'indice `N` (o oltre) corrompe memoria SRAM estranea senza necessariamente dare errore in compilazione.
+* **Buzzer passivo e `tone()`:** genera onde quadre a frequenza controllata (`Hz`) per suonare note memorizzate in array paralleli di frequenze e durate.
+
+---
+
+### Glossario
+
+* **Array (Vettore):** Struttura dati composta da un numero fisso di elementi dello stesso tipo accessibili tramite un indice intero tra parentesi quadre `[ ]`.
+* **Array Paralleli:** Due o più array della stessa lunghezza in cui elementi allo stesso indice `i` sono logicamente collegati (es. `note[i]` e `durate[i]`).
+* **Buzzer Passivo:** Trasduttore piezoelettrico privo di oscillatore interno, in grado di riprodurre note e melodie se pilotato da un'onda quadra tramite `tone()`.
+* **Indice:** Numero intero (da `0` a `N - 1`) che identifica la posizione di un singolo elemento all'interno di un array.
+* **Out of Bounds:** Accesso errato a un indice negativo o maggiore/uguale alla dimensione dell'array, che legge o altera aree di memoria SRAM esterne all'array stesso.

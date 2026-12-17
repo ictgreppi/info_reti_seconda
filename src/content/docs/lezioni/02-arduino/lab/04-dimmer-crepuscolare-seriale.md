@@ -32,6 +32,9 @@ In questo quarto laboratorio combiniamo **ingressi analogici (`A0`)**, **Monitor
 | **Parte A** | **Potenziometro `10 kΩ`** | Piedino esterno 1 → rail **`+5 V`** · Piedino **centrale** → **`A0`** · Piedino esterno 2 → rail **`GND`** |
 | **Parte B** | **Partitore `LDR + 10 kΩ`** | Rail **`+5 V`** → **LDR** → **nodo su `A0`** → resistore **`10 kΩ`** → rail **`GND`** |
 
+![Schema di cablaggio Lab 2.4: Parte A dimmer con potenziometro su A0 e Parte B lampione crepuscolare con partitore LDR + 10 kΩ su A0](/info_reti_seconda/immagini/circuiti/lab-2-4-dimmer-e-crepuscolare.svg)
+*Schema comparativo dei due circuiti: a sinistra il dimmer con potenziometro `10 kΩ` su `A0` (Parte A), a destra il partitore `LDR + 10 kΩ` su `A0` (Parte B), entrambi con LED PWM sul pin `~9`.*
+
 ---
 
 ### Fase 1 — Simulazione su Tinkercad Circuits

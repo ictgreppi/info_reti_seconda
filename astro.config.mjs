@@ -4,6 +4,10 @@ import starlight from '@astrojs/starlight';
 export default defineConfig({
 	site: 'https://ictgreppi.github.io',
 	base: '/info_reti_seconda',
+	// Fix per Astro 6.4.x + @astrojs/mdx 5.0.x: riattiva esplicitamente le tabelle GFM nei file .mdx
+	markdown: {
+		gfm: true,
+	},
 
 	integrations: [
 		starlight({
@@ -39,7 +43,6 @@ export default defineConfig({
 			],
 			components: {
 				ThemeSelect: './src/components/MenuToggle.astro',
-				SiteTitle: './src/components/ScrollProgress.astro',
 				Footer: './src/components/PageFooter.astro',
 			},
 			social: [
@@ -87,6 +90,45 @@ export default defineConfig({
 							label: '🧪 Laboratorio Modulo 2',
 							collapsed: false,
 							autogenerate: { directory: 'lezioni/02-arduino/lab' },
+						},
+					],
+				},
+				{
+					label: '💻 Modulo 3 — Programmazione C++ per Arduino',
+					collapsed: true,
+					items: [
+						{ slug: 'lezioni/03-programmazione-arduino/00-overview' },
+						{ slug: 'lezioni/03-programmazione-arduino/01-compilazione-setup-loop' },
+						{ slug: 'lezioni/03-programmazione-arduino/02-variabili-tipi-memoria' },
+						{ slug: 'lezioni/03-programmazione-arduino/03-decisioni-logica-booleana' },
+						{ slug: 'lezioni/03-programmazione-arduino/04-cicli-for-while' },
+						{ slug: 'lezioni/03-programmazione-arduino/05-funzioni-e-scope' },
+						{ slug: 'lezioni/03-programmazione-arduino/06-array-e-sequenze' },
+						{ slug: 'lezioni/03-programmazione-arduino/07-millis-e-debounce' },
+						{ slug: 'lezioni/03-programmazione-arduino/08-ripasso' },
+						{
+							label: '🧪 Laboratorio Modulo 3',
+							collapsed: false,
+							autogenerate: { directory: 'lezioni/03-programmazione-arduino/lab' },
+						},
+					],
+				},
+				{
+					label: '🤖 Modulo 4 — Sensori, Display e Attuatori',
+					collapsed: true,
+					items: [
+						{ slug: 'lezioni/04-sensori-display-attuatori/00-overview' },
+						{ slug: 'lezioni/04-sensori-display-attuatori/01-sensori-distanza-movimento' },
+						{ slug: 'lezioni/04-sensori-display-attuatori/02-sensori-ambientali-librerie' },
+						{ slug: 'lezioni/04-sensori-display-attuatori/03-display-7segmenti-lcd' },
+						{ slug: 'lezioni/04-sensori-display-attuatori/04-keypad-e-joystick' },
+						{ slug: 'lezioni/04-sensori-display-attuatori/05-servo-motore-e-attuazione' },
+						{ slug: 'lezioni/04-sensori-display-attuatori/06-progetto-serratura-smart' },
+						{ slug: 'lezioni/04-sensori-display-attuatori/07-ripasso' },
+						{
+							label: '🧪 Laboratorio Modulo 4',
+							collapsed: false,
+							autogenerate: { directory: 'lezioni/04-sensori-display-attuatori/lab' },
 						},
 					],
 				},

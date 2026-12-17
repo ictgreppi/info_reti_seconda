@@ -1,0 +1,304 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" role="img" aria-label="Lab 1.1 — Circuito 9 V + 1 kΩ con Voltmetro (Parallelo) e Amperometro (Serie)">
+  <defs>
+    <filter id="cardShadow" x="-2%" y="-2%" width="104%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+    <pattern id="bgGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="0.7"/>
+    </pattern>
+  </defs>
+  <!-- Sfondo scheda tecnica ad alto contrasto (perfetto sia in Dark sia in Light Mode) -->
+  <rect x="2" y="2" width="916" height="426" rx="14" fill="#f8faf9" stroke="#94a3b8" stroke-width="1.6"/>
+  <rect x="4" y="48" width="912" height="340" fill="url(#bgGrid)" opacity="0.55"/>
+  <!-- Header -->
+  <path d="M 2 16 Q 2 2 16 2 L 904 2 Q 918 2 918 16 L 918 48 L 2 48 Z" fill="#0c1f16"/>
+  <text x="20" y="24" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="800" fill="#f0fdf4">Lab 1.1 — Circuito 9 V + 1 kΩ con Voltmetro (Parallelo) e Amperometro (Serie)</text>
+  <text x="20" y="41" font-family="system-ui, -apple-system, sans-serif" font-size="10.8" font-weight="500" fill="#86efac">Verifica Legge di Ohm: I = 9 V / 1000 Ω = 9,00 mA · Apri il ramo per inserire l'amperometro in serie</text>
+  <rect x="750" y="12" width="152" height="24" rx="12" fill="#064e3b" stroke="#00e676" stroke-width="1.2"/>
+  <text x="826" y="28" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="800" fill="#6ee7b7">SCHEMA CABLAGGIO</text>
+  <!-- Corpo circuito -->
+  
+  <!-- Batteria 9V a sinistra -->
+  <g filter="url(#cardShadow)">
+    <rect x="30" y="120" width="112" height="196" rx="12" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+    <rect x="30" y="120" width="112" height="58" rx="10" fill="#d97706" stroke="#92400e" stroke-width="1.5"/>
+    <rect x="48" y="106" width="22" height="16" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="1.4"/>
+    <rect x="102" y="106" width="22" height="16" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="1.4"/>
+    <text x="59" y="142" text-anchor="middle" font-family="monospace" font-size="16" font-weight="900" fill="#ffffff">+</text>
+    <text x="113" y="142" text-anchor="middle" font-family="monospace" font-size="16" font-weight="900" fill="#ffffff">−</text>
+    <text x="86" y="218" text-anchor="middle" font-family="system-ui, sans-serif" font-size="24" font-weight="900" fill="#fbbf24">9 V</text>
+    <text x="86" y="242" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#cbd5e1">Batteria DC</text>
+    <text x="86" y="286" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#94a3b8">Rosso = +9 V</text>
+    <text x="86" y="302" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#94a3b8">Nero = 0 V (−)</text>
+  </g>
+
+  <!-- Breadboard compatta centrale con fori, rail e colonne reali -->
+  <g filter="url(#cardShadow)">
+      <rect x="216" y="156" width="388" height="202" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.8"/>
+      <rect x="240" y="270" width="352" height="16" rx="4" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+      <text x="458" y="281" text-anchor="middle" font-family="monospace" font-size="8" font-weight="700" fill="#64748b">CANALE ISOLANTE (a–e | f–i)</text>
+      <rect x="343" y="209" width="14" height="58" rx="3" fill="#fef3c7" opacity="0.85"/>
+      <rect x="463" y="209" width="14" height="58" rx="3" fill="#dbeafe" opacity="0.85"/>
+      <line x1="240" y1="168" x2="590" y2="168" stroke="#ef4444" stroke-width="2"/>
+      <text x="229" y="178" text-anchor="middle" font-family="monospace" font-size="12" font-weight="900" fill="#dc2626">+</text>
+      <line x1="240" y1="194" x2="590" y2="194" stroke="#2563eb" stroke-width="2"/>
+      <text x="229" y="192" text-anchor="middle" font-family="monospace" font-size="13" font-weight="900" fill="#2563eb">−</text>
+      <text x="229" y="217" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#64748b">a</text>
+      <text x="229" y="229" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#64748b">b</text>
+      <text x="229" y="241" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#64748b">c</text>
+      <text x="229" y="253" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#64748b">d</text>
+      <text x="229" y="265" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#64748b">e</text>
+      <text x="229" y="297" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#64748b">f</text>
+      <text x="229" y="309" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#64748b">g</text>
+      <text x="229" y="321" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#64748b">h</text>
+      <text x="229" y="333" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#64748b">i</text>
+      <rect x="251.8" y="171.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="251.8" y="185.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <text x="254" y="206" text-anchor="middle" font-family="monospace" font-size="8" font-weight="700" fill="#94a3b8">1</text>
+      <rect x="251.8" y="211.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="251.8" y="223.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="251.8" y="235.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="251.8" y="247.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="251.8" y="259.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="251.8" y="291.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="251.8" y="303.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="251.8" y="315.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="251.8" y="327.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="275.8" y="171.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="275.8" y="185.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="275.8" y="211.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="275.8" y="223.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="275.8" y="235.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="275.8" y="247.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="275.8" y="259.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="275.8" y="291.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="275.8" y="303.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="275.8" y="315.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="275.8" y="327.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="299.8" y="171.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="299.8" y="185.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="299.8" y="211.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="299.8" y="223.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="299.8" y="235.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="299.8" y="247.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="299.8" y="259.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="299.8" y="291.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="299.8" y="303.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="299.8" y="315.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="299.8" y="327.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="323.8" y="171.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="323.8" y="185.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="323.8" y="211.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="323.8" y="223.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="323.8" y="235.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="323.8" y="247.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="323.8" y="259.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="323.8" y="291.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="323.8" y="303.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="323.8" y="315.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="323.8" y="327.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="347.8" y="171.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="347.8" y="185.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <text x="350" y="206" text-anchor="middle" font-family="monospace" font-size="8" font-weight="700" fill="#94a3b8">5</text>
+      <rect x="347.8" y="211.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="347.8" y="223.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="347.8" y="235.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="347.8" y="247.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="347.8" y="259.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="347.8" y="291.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="347.8" y="303.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="347.8" y="315.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="347.8" y="327.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="371.8" y="171.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="371.8" y="185.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="371.8" y="211.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="371.8" y="223.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="371.8" y="235.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="371.8" y="247.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="371.8" y="259.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="371.8" y="291.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="371.8" y="303.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="371.8" y="315.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="371.8" y="327.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="395.8" y="171.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="395.8" y="185.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="395.8" y="211.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="395.8" y="223.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="395.8" y="235.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="395.8" y="247.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="395.8" y="259.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="395.8" y="291.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="395.8" y="303.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="395.8" y="315.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="395.8" y="327.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="419.8" y="171.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="419.8" y="185.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="419.8" y="211.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="419.8" y="223.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="419.8" y="235.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="419.8" y="247.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="419.8" y="259.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="419.8" y="291.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="419.8" y="303.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="419.8" y="315.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="419.8" y="327.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="443.8" y="171.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="443.8" y="185.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="443.8" y="211.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="443.8" y="223.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="443.8" y="235.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="443.8" y="247.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="443.8" y="259.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="443.8" y="291.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="443.8" y="303.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="443.8" y="315.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="443.8" y="327.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="467.8" y="171.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="467.8" y="185.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <text x="470" y="206" text-anchor="middle" font-family="monospace" font-size="8" font-weight="700" fill="#94a3b8">10</text>
+      <rect x="467.8" y="211.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="467.8" y="223.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="467.8" y="235.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="467.8" y="247.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="467.8" y="259.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="467.8" y="291.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="467.8" y="303.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="467.8" y="315.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="467.8" y="327.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="491.8" y="171.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="491.8" y="185.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="491.8" y="211.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="491.8" y="223.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="491.8" y="235.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="491.8" y="247.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="491.8" y="259.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="491.8" y="291.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="491.8" y="303.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="491.8" y="315.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="491.8" y="327.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="515.8" y="171.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="515.8" y="185.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="515.8" y="211.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="515.8" y="223.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="515.8" y="235.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="515.8" y="247.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="515.8" y="259.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="515.8" y="291.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="515.8" y="303.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="515.8" y="315.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="515.8" y="327.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="539.8" y="171.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="539.8" y="185.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="539.8" y="211.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="539.8" y="223.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="539.8" y="235.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="539.8" y="247.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="539.8" y="259.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="539.8" y="291.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="539.8" y="303.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="539.8" y="315.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="539.8" y="327.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="563.8" y="171.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <rect x="563.8" y="185.8" width="4.4" height="4.4" rx="1" fill="#475569" opacity="0.55"/>
+      <text x="566" y="206" text-anchor="middle" font-family="monospace" font-size="8" font-weight="700" fill="#94a3b8">14</text>
+      <rect x="563.8" y="211.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="563.8" y="223.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="563.8" y="235.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="563.8" y="247.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="563.8" y="259.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="563.8" y="291.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="563.8" y="303.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="563.8" y="315.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <rect x="563.8" y="327.8" width="4.4" height="4.4" rx="1" fill="#334155" opacity="0.45"/>
+      <text x="410" y="349" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.2" font-weight="700" fill="#475569">Breadboard — Resistore R2 = 1 kΩ tra col 5 e col 10</text>
+    </g>
+    <!-- Resistore 1 kOhm su c5 -> c10 -->
+    <g>
+    <line x1="350" y1="238" x2="470" y2="238" stroke="#64748b" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="350" cy="238" r="3" fill="#475569"/>
+    <circle cx="470" cy="238" r="3" fill="#475569"/>
+    <rect x="393" y="231.5" width="34" height="13" rx="4" fill="#fde68a" stroke="#92400e" stroke-width="1.3"/>
+    <rect x="398" y="232.3" width="4" height="11.4" fill="#78350f"/>
+    <rect x="405"  y="232.3" width="4" height="11.4" fill="#0f172a"/>
+    <rect x="412"  y="232.3" width="4" height="11.4" fill="#dc2626"/>
+    <rect x="420" y="232.3" width="3" height="11.4" fill="#eab308"/>
+    <text x="410" y="227" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="#92400e" paint-order="stroke" stroke="#ffffff" stroke-width="3.2">R2 = 1 kΩ (1000 Ω)</text>
+  </g>
+    <!-- Cavi Batteria -> Rail Breadboard -->
+    <g>
+    <polyline points="59,106 59,86 176,86 176,174 254,174" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity="0.75"/>
+    <polyline points="59,106 59,86 176,86 176,174 254,174" fill="none" stroke="#dc2626" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="59" cy="106" r="3.6" fill="#dc2626" stroke="#0f172a" stroke-width="0.9"/>
+    <circle cx="254" cy="174" r="3.6" fill="#dc2626" stroke="#0f172a" stroke-width="0.9"/>
+  </g>
+    <g>
+    <polyline points="113,106 113,96 164,96 164,188 254,188" fill="none" stroke="#ffffff" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round" opacity="0.75"/>
+    <polyline points="113,106 113,96 164,96 164,188 254,188" fill="none" stroke="#1e293b" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="113" cy="106" r="3.6" fill="#1e293b" stroke="#0f172a" stroke-width="0.9"/>
+    <circle cx="254" cy="188" r="3.6" fill="#1e293b" stroke="#0f172a" stroke-width="0.9"/>
+  </g>
+    <!-- Ramo in SERIE attraverso l'Amperometro: Rail + (col 3) -> Rosso A -> Nero A -> a5 -->
+    <g>
+    <polyline points="302,174 302,136" fill="none" stroke="#ffffff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round" opacity="0.75"/>
+    <polyline points="302,174 302,136" fill="none" stroke="#dc2626" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="302" cy="174" r="3.6" fill="#dc2626" stroke="#0f172a" stroke-width="0.9"/>
+    <circle cx="302" cy="136" r="3.6" fill="#dc2626" stroke="#0f172a" stroke-width="0.9"/>
+  </g>
+    <g>
+    <polyline points="388,136 388,148 350,148 350,214" fill="none" stroke="#ffffff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round" opacity="0.75"/>
+    <polyline points="388,136 388,148 350,148 350,214" fill="none" stroke="#ea580c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="388" cy="136" r="3.6" fill="#ea580c" stroke="#0f172a" stroke-width="0.9"/>
+    <circle cx="350" cy="214" r="3.6" fill="#ea580c" stroke="#0f172a" stroke-width="0.9"/>
+  </g>
+    <!-- Chiusura verso Rail −: a10 -> Rail − (col 10) -->
+    <g>
+    <polyline points="470,214 470,188" fill="none" stroke="#ffffff" stroke-width="5.4" stroke-linejoin="round" stroke-linecap="round" opacity="0.75"/>
+    <polyline points="470,214 470,188" fill="none" stroke="#1e293b" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="470" cy="214" r="3.6" fill="#1e293b" stroke="#0f172a" stroke-width="0.9"/>
+    <circle cx="470" cy="188" r="3.6" fill="#1e293b" stroke="#0f172a" stroke-width="0.9"/>
+  </g>
+    <!-- Puntali Voltmetro IN PARALLELO ai due capi di R2 (e5 ed e10) -->
+    <g>
+    <polyline points="350,262 350,312 642,312 642,200 668,200" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity="0.75"/>
+    <polyline points="350,262 350,312 642,312 642,200 668,200" fill="none" stroke="#dc2626" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
+    <circle cx="350" cy="262" r="3.6" fill="#dc2626" stroke="#0f172a" stroke-width="0.9"/>
+    <circle cx="668" cy="200" r="3.6" fill="#dc2626" stroke="#0f172a" stroke-width="0.9"/>
+  </g>
+    <g>
+    <polyline points="470,262 470,298 628,298 628,232 668,232" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity="0.75"/>
+    <polyline points="470,262 470,298 628,298 628,232 668,232" fill="none" stroke="#1e293b" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
+    <circle cx="470" cy="262" r="3.6" fill="#1e293b" stroke="#0f172a" stroke-width="0.9"/>
+    <circle cx="668" cy="232" r="3.6" fill="#1e293b" stroke="#0f172a" stroke-width="0.9"/>
+  </g>
+
+  <!-- Amperometro IN SERIE (in alto al centro) -->
+  <g filter="url(#cardShadow)">
+    <rect x="256" y="64" width="166" height="72" rx="10" fill="#fefce8" stroke="#ca8a04" stroke-width="2"/>
+    <rect x="268" y="72" width="142" height="28" rx="5" fill="#1e293b"/>
+    <text x="339" y="91" text-anchor="middle" font-family="monospace" font-size="15" font-weight="900" fill="#4ade80">9.00 mA</text>
+    <text x="339" y="114" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#854d0e">AMPEROMETRO (A)</text>
+    <text x="339" y="129" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#b45309">Collegato IN SERIE (ramo aperto!)</text>
+  </g>
+
+  <!-- Voltmetro IN PARALLELO (a destra) -->
+  <g filter="url(#cardShadow)">
+    <rect x="668" y="160" width="224" height="114" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+    <rect x="684" y="172" width="192" height="36" rx="6" fill="#1e293b"/>
+    <text x="780" y="196" text-anchor="middle" font-family="monospace" font-size="18" font-weight="900" fill="#38bdf8">9.00 V</text>
+    <text x="780" y="228" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#1e40af">VOLTMETRO (V)</text>
+    <text x="780" y="245" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#1d4ed8">Collegato IN PARALLELO</text>
+    <text x="780" y="260" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" fill="#3b82f6">ai due capi del resistore R2</text>
+  </g>
+
+  <!-- Nota Ohmmetro in basso a destra -->
+  <rect x="668" y="294" width="224" height="64" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+  <text x="780" y="314" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#991b1b">OHMMETRO (Ω)</text>
+  <text x="780" y="331" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#7f1d1d">Misura R sempre A CIRCUITO</text>
+  <text x="780" y="346" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="700" fill="#991b1b">SCOLLEGATO dalla batteria!</text>
+  
+  <!-- Barra legenda inferiore -->
+  <line x1="16" y1="388" x2="904" y2="388" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="26" y="396" width="14" height="10" rx="2.5" fill="#dc2626" stroke="#0f172a" stroke-width="0.8"/><text x="46" y="405" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#1e293b">Positivo (+9 V) / Puntale Rosso</text>
+  <rect x="271.70000000000005" y="396" width="14" height="10" rx="2.5" fill="#1e293b" stroke="#0f172a" stroke-width="0.8"/><text x="291.70000000000005" y="405" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#1e293b">Negativo (0 V) / Puntale Nero</text>
+  <rect x="504.00000000000006" y="396" width="14" height="10" rx="2.5" fill="#ea580c" stroke="#0f172a" stroke-width="0.8"/><text x="524" y="405" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#1e293b">Uscita Amperometro (Serie)</text>
+</svg>

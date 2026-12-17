@@ -43,7 +43,7 @@ const id = 'lim-loop-' + Math.random().toString(36).slice(2, 8);
         <strong class="lim-loop-stat-val" data-role="cnt-nob">0</strong>
       </div>
       <div class="lim-loop-stat good">
-        <span class="lim-loop-stat-lbl">Conteggio CON debounce (<code>delay(250)</code>)</span>
+        <span class="lim-loop-stat-lbl">Conteggio CON debounce (<code>50 ms</code>)</span>
         <strong class="lim-loop-stat-val" data-role="cnt-deb">0</strong>
       </div>
     </div>
@@ -328,7 +328,7 @@ const id = 'lim-loop-' + Math.random().toString(36).slice(2, 8);
       cntReal.textContent = String(realClicks);
       cntNob.textContent = String(noDeb);
       cntDeb.textContent = String(withDeb);
-      debMsg.textContent = `Hai premuto 1 sola volta, ma le lamelle hanno generato ${pat.bounces} fronti di salita in 15 ms! Senza debounce Arduino conta +${pat.bounces}; con delay(250) ignora i rimbalzi e conta esattamente +1.`;
+      debMsg.textContent = `Hai premuto 1 sola volta, ma le lamelle hanno generato ${pat.bounces} fronti di salita in 15 ms! Senza debounce Arduino conta +${pat.bounces}; con una finestra di debounce da 50 ms ignora i rimbalzi e conta esattamente +1.`;
     });
 
     root.querySelector('[data-role="reset-deb"]').addEventListener('click', () => {

@@ -10,7 +10,7 @@ import AdcSerialSim from '/src/components/lim/AdcSerialSim.astro';
 
 Un pulsante ci dice soltanto "sì" o "no" (`HIGH` o `LOW`), ma la maggior parte dei fenomeni che ci circondano non è bianca o nera: la luce in una stanza cambia gradualmente dal buio al pieno sole, la temperatura sale grado dopo grado, la manopola del volume ruota con continuità. Per misurare queste sfumature, **Arduino UNO** mette a disposizione una fila dedicata di 6 pin — da **`A0`** ad **`A5`** — collegati a un convertitore analogico-digitale interno.
 
-Ma quando Arduino misura una luce o una temperatura, come facciamo noi a **vedere** quel numero sullo schermo del computer per verificare se il sensore funziona davvero? Ecco che entra in gioco il secondo protagonista di questa lezione: il **Monitor Seriale**, la "finestra di dialogo" tra la scheda e il PC. Unendo **Legge di Ohm (`1.2`)**, **conversione ADC (`1.5`)** e **partitore di tensione**, impareremo a leggere tutti e tre i sensori analogici del nostro kit di laboratorio: **Potenziometro**, **Fotoresistenza (`LDR`)** e **Termistore (`NTC`)**.
+Ma quando Arduino misura una luce o una temperatura, come facciamo noi a **vedere** quel numero sullo schermo del computer per verificare se il sensore funziona davvero? Ecco che entra in gioco il secondo protagonista di questa lezione: il **Monitor Seriale**, la "finestra di dialogo" tra la scheda e il PC. Unendo **Legge di Ohm (`1.2`)**, **conversione ADC (`1.6`)** e **partitore di tensione**, impareremo a leggere tutti e tre i sensori analogici del nostro kit di laboratorio: **Potenziometro**, **Fotoresistenza (`LDR`)** e **Termistore (`NTC`)**.
 
 ---
 
@@ -43,7 +43,7 @@ La **risoluzione** dell'ADC — cioè la più piccola variazione di tensione che
   Risoluzione = 5 V / 1024 ≈ 0,00488 V ≈ 4,88 mV per step
 </div>
 
-Per riconvertire nello sketch il numero intero `adc` (`0–1023`) nella tensione espressa in Volt, basta la proporzione `tensione = adc * (5.0 / 1023.0);`.
+Per riconvertire nello sketch il numero intero `adc` (`0–1023`) nella tensione espressa in Volt, si usa spesso la proporzione `tensione = adc * (5.0 / 1023.0);`: la risoluzione teorica divide per **`1024`** (il numero complessivo di livelli/intervalli del convertitore a 10 bit), mentre nel codice si divide spesso per **`1023.0`** (il valore intero massimo restituito da `analogRead()`) così che la lettura `1023` corrisponda esattamente a `5,00 V` sul Monitor Seriale (la differenza pratica è inferiore allo `0,1%`).
 
 Individua sulla scheda **Arduino UNO** i 6 pin analogici **`A0–A5`**, i pin **`5V`/`GND`** che alimentano i partitori e il canale **USB / Seriale (`TX`/`RX`)**:
 

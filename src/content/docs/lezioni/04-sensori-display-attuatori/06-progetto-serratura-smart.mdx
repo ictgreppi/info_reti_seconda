@@ -1,0 +1,160 @@
+---
+title: "4.6 Progetto Integrato (UdA): Architettura della Serratura Smart"
+description: "Progettazione completa di un sistema embedded integrato su Arduino UNO: budget dei 18 pin I/O usando A0-A5 come pin digitali, macchina a stati con switch/case, funzioni modulari e timeout di sicurezza con millis()."
+---
+
+### Introduzione
+
+Arriviamo al traguardo finale dell'intero anno scolastico: mettere insieme **tutto** ciò che abbiamo imparato — circuiti, Arduino UNO, programmazione C++ modulare con `millis()` e i componenti del Modulo 4 — per progettare un vero dispositivo reale: la **Serratura Smart Automatica**.
+
+Ecco il comportamento che vogliamo ottenere:
+1. La porta parte **bloccata** (Servo a `0°`, LED Verde spento) e l'`LCD 16×2` invita l'utente a digitare il PIN sul **`Keypad 4×4`** mostrando asterischi `****`.
+2. Se il PIN confermato con **`#`** è corretto, il **Servo ruota a `90°`**, il **LED Verde si accende** e l'LCD avvisa `"PORTA APERTA"`.
+3. Il **sensore a ultrasuoni `HC-SR04`** controlla il varco: appena rileva il **passaggio della persona** (`distanza < 25 cm`), attende che il varco torni libero (`distanza > 35 cm`) e **richiude automaticamente il Servo a `0°`**!
+4. E se qualcuno inserisce il PIN corretto ma poi **non entra**? Un **timeout di sicurezza con `millis()` (`10 secondi`)** richiude automaticamente la porta per non lasciarla mai aperta incustodita!
+
+Prima di collegare anche un solo cavo sul banco, impariamo a **progettare come veri tecnici**: partendo dal **budget dei pin** e dal **diagramma degli stati**.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Il Budget dei Pin su Arduino UNO: Come Farci Stare Tutto (18 / 18 Pin!)
+
+Quando si combinano `5` periferiche diverse su Arduino UNO, la prima domanda da farsi non è *"cosa scrivo in `loop()`?"*, bensì **"ho abbastanza pin e non ci sono conflitti?"**. Contiamo i pin richiesti:
+
+* **`LCD 16×2`** (modalità parallela 4 bit): **`6` pin** (`RS, E, D4, D5, D6, D7`)
+* **`Keypad 4×4`**: **`8` pin** (`4` righe + `4` colonne)
+* **`HC-SR04`** (ultrasuoni): **`2` pin** (`TRIG` + `ECHO`)
+* **`Servo motore`**: **`1` pin** (`SIG`)
+* **`LED Verde`** di stato: **`1` pin**
+
+Totale: **`6 + 8 + 2 + 1 + 1 = 18 pin`**! A prima vista sembrerebbe impossibile, perché i pin digitali liberi (tenendo `D0` e `D1` liberi per USB e Monitor Seriale!) sono soltanto **`12`** (`D2` – `D13`).
+
+Qui entra in gioco una caratteristica preziosissima dell'hardware di **Arduino UNO**: **tutti e 6 i pin analogici `A0 – A5` sono anche normalissimi pin digitali (`INPUT` / `INPUT_PULLUP` / `OUTPUT`)!** Collegando 6 degli 8 fili del `Keypad 4×4` ai pin `A0 – A5`, arriviamo esattamente a **`12 + 6 = 18` pin disponibili**, tenendo `D0/D1` liberi e **senza usare alcun bus o adattatore esterno**!
+
+| Sottosistema | Pin assegnati su Arduino UNO | Note tecniche e assenza conflitti |
+| :--- | :--- | :--- |
+| **Display `LCD 16×2`** (`6` pin) | `RS=D12`, `E=D11`, `D4=D5`, `D5=D4`, `D6=D3`, `D7=D2` | Solo `digitalWrite` (nessun PWM); `RW→GND`, `V0→Pot 10 kΩ`, `A→220 Ω` |
+| **Tastierino `Keypad 4×4`** (`8` pin) | Righe `R1–R4 = A0, A1, A2, A3` · Colonne `C1–C4 = A4, A5, D8, D7` | Sfrutta `A0–A5` come pin digitali con pull-up gestiti da `Keypad.h` |
+| **Sensore `HC-SR04`** (`2` pin) | `TRIG = D6`, `ECHO = D10` | Usa `digitalWrite` + `pulseIn` (compatibile con `Servo.h` su `D9`!) |
+| **Servo Motore** (`1` pin) | `SIG = D9` | `Servo.h` disabilita solo `analogWrite` su `~9`/`~10`, non l'I/O digitale! |
+| **LED Verde Stato** (`1` pin) | `D13` (+ resistore `220 Ω` → `GND`) | Acceso fisso quando la porta è sbloccata (specchiato anche sul LED `L` di bordo!) |
+
+![Mappa completa dei 18 pin e dei 5 sottosistemi della Serratura Smart Automatica](/info_reti_seconda/immagini/circuiti/lab-4-4-serratura-smart.svg)
+
+*Mappa progettuale completa dei 18 pin della Serratura Smart Automatica su Arduino UNO, con `D0/D1` liberi per la diagnostica seriale.*
+
+#### 2. Progettare la Logica con 4 Stati (`switch / case`)
+
+Scrivere la logica della serratura con tanti `if` annidati e `delay()` lunghi renderebbe il programma caotico e sordo ai comandi. Usiamo invece la tecnica più pulita dell'informatica embedded: **suddividiamo il funzionamento in 4 stati precisi** gestiti da una variabile globale `int stato = STATO_BLOCCATA;` e da uno **`switch (stato)`**!
+
+<figure class="schema-svg">
+  <svg viewBox="0 0 760 278" width="760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagramma a stati della Serratura Smart Automatica: Bloccata, Aperta in attesa passaggio, Passaggio rilevato, Chiusura automatica e gestione PIN errato">
+  <rect x="24" y="34" width="190" height="84" rx="12" fill="var(--diag-surface)" stroke="var(--diag-rose)" stroke-width="2.2" />
+  <text x="119" y="59" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="var(--diag-rose)">1. STATO_BLOCCATA</text>
+  <text x="119" y="80" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="var(--diag-text)">Servo 0° · LED OFF</text>
+  <text x="119" y="99" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="var(--diag-muted)">Legge PIN da Keypad 4×4</text>
+  <line x1="214" y1="76" x2="278" y2="76" stroke="var(--diag-green)" stroke-width="2.4" />
+  <polygon points="274,70 286,76 274,82" fill="var(--diag-green)" />
+  <text x="246" y="66" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="var(--diag-green)">PIN OK (#)</text>
+  <rect x="286" y="34" width="206" height="84" rx="12" fill="var(--diag-surface)" stroke="var(--diag-green)" stroke-width="2.2" />
+  <text x="389" y="59" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="var(--diag-green)">2. STATO_APERTA</text>
+  <text x="389" y="80" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="var(--diag-text)">Servo 90° · LED ON</text>
+  <text x="389" y="99" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="var(--diag-muted)">Controlla HC-SR04 + timer 10 s</text>
+  <line x1="492" y1="76" x2="548" y2="76" stroke="var(--diag-accent)" stroke-width="2.4" />
+  <polygon points="544,70 556,76 544,82" fill="var(--diag-accent)" />
+  <text x="520" y="65" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="800" fill="var(--diag-accent)">d &lt; 25 cm</text>
+  <rect x="556" y="34" width="182" height="84" rx="12" fill="var(--diag-surface)" stroke="var(--diag-accent)" stroke-width="2.2" />
+  <text x="647" y="59" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="var(--diag-accent)">3. STATO_PASSAGGIO</text>
+  <text x="647" y="80" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="var(--diag-text)">LCD: "PASSAGGIO OK"</text>
+  <text x="647" y="99" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="var(--diag-muted)">Attende varco libero (&gt; 35 cm)</text>
+  <path d="M 647 118 V 214 H 524" fill="none" stroke="var(--diag-amber)" stroke-width="2.4" />
+  <polygon points="528,208 516,214 528,220" fill="var(--diag-amber)" />
+  <text x="644" y="168" text-anchor="end" font-family="monospace" font-size="9.5" font-weight="800" fill="var(--diag-amber)">d &gt; 35 cm  </text>
+  <rect x="308" y="176" width="208" height="76" rx="12" fill="var(--diag-surface-2)" stroke="var(--diag-amber)" stroke-width="2" />
+  <text x="412" y="200" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="var(--diag-amber)">4. CHIUDI PORTA()</text>
+  <text x="412" y="220" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="var(--diag-text)">LCD: "CHIUSURA..."</text>
+  <text x="412" y="238" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="var(--diag-muted)">Servo → 0° · LED OFF → Stato 1</text>
+  <path d="M 389 118 V 168" fill="none" stroke="var(--diag-amber)" stroke-width="2.2" stroke-dasharray="5 3" />
+  <polygon points="383,164 395,164 389,176" fill="var(--diag-amber)" />
+  <text x="398" y="150" font-family="monospace" font-size="9.2" font-weight="800" fill="var(--diag-amber)">Timeout 10 s (millis)</text>
+  <path d="M 308 214 H 119 V 126" fill="none" stroke="var(--diag-rose)" stroke-width="2.2" />
+  <polygon points="113,130 125,130 119,118" fill="var(--diag-rose)" />
+  <text x="212" y="206" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" font-weight="700" fill="var(--diag-rose)">Ritorno in attesa PIN</text>
+  <path d="M 60 118 V 154 H 178 V 126" fill="none" stroke="var(--diag-muted)" stroke-width="1.8" stroke-dasharray="4 3" />
+  <polygon points="173,130 183,130 178,118" fill="var(--diag-muted)" />
+  <text x="119" y="168" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="var(--diag-muted)">PIN errato → avviso 2 s</text>
+  </svg>
+  <figcaption>Flusso completo degli stati della Serratura Smart Automatica: ogni transizione è controllata da eventi chiari (PIN, ultrasuoni HC-SR04 o timeout non bloccante con millis()).</figcaption>
+</figure>
+
+#### 3. Perché Usare Due Soglie Diverse (`< 25 cm` e `> 35 cm`)? L'Isteresi!
+
+Nota un piccolo dettaglio da professionisti nello schema sopra:
+* La persona viene rilevata quando la distanza scende **sotto `25 cm`**;
+* Il varco viene dichiarato nuovamente libero solo quando la distanza risale **sopra `35 cm`**.
+
+Perché non usare la stessa soglia (`< 25 cm` e `> 25 cm`)? Perché se una persona si ferma proprio attorno a `25 cm`, il sensore `HC-SR04` può oscillare rapidamente tra `24,8 cm` e `25,3 cm` facendo richiudere subito la porta mentre sta ancora passando! Separare le due soglie di `10 cm` (una fascia di sicurezza chiamata **isteresi**) rende la chiusura fluida, sicura e priva di falsi scatti.
+
+#### 4. Scomposizione Modulare in Funzioni + Strategia di Test Incrementale
+
+Nel progetto finale di laboratorio (`Lab 4.4`) non scriveremo tutto in un blocco unico dentro `loop()`, ma separeremo ogni responsabilità in **funzioni dedicate** (Modulo 3, lezione `3.5`):
+
+* `float misuraDistanzaCm()` → legge l'`HC-SR04` con timeout `30000 µs`;
+* `void mostraSchermata(String riga1, String riga2)` → aggiorna l'`LCD 16×2` in modo pulito solo quando cambia stato (zero sfarfallio!);
+* `void apriPorta()` → porta il Servo a `90°`, accende il LED Verde, avvia il timer `tempoApertura = millis()`;
+* `void chiudiPorta()` → mostra `"CHIUSURA..."`, riporta il Servo a `0°`, spegne il LED Verde e torna in `STATO_BLOCCATA`.
+
+**Regola d'oro del collaudo in laboratorio (Integrazione Incrementale):** quando costruisci un sistema complesso con 5 componenti, **non montare mai tutto insieme sperando che funzioni al primo colpo!** Collauda prima `LCD` + `Servo`, poi aggiungi `Keypad 4×4` verificando i tasti sul Monitor Seriale, infine collega `HC-SR04` e `LED Verde`. Se qualcosa non va, saprai all'istante quale singolo pezzo controllare!
+
+:::tip[Idea chiave]
+La complessità si vince con **tre armi**: **1)** una **mappa dei pin** progettata prima di toccare i fili (ricordando che `A0–A5` funzionano anche come pin digitali!), **2)** una logica suddivisa in **stati chiari con `switch / case` + `millis()`**, e **3)** il **collaudo un modulo alla volta**.
+:::
+
+:::caution[Errore tipico in verifica]
+Due errori classici nei progetti cumulativi:
+1. Aggiornare `lcd.clear()` a ogni singolo giro di `loop()`: lo schermo diventa illeggibile perché lampeggia centinaia di volte al secondo. L'LCD va ridisegnato **solo al cambio di stato o quando l'utente preme un tasto**!
+2. Dimenticare il **timeout di sicurezza con `millis()`** nello stato `STATO_APERTA`: se l'utente inserisce il PIN ma cambia idea e non attraversa la porta, il sistema resterebbe sbloccato per sempre in attesa dell'`HC-SR04`!
+:::
+
+:::tip[Esperienza di Laboratorio]
+È il momento di costruire dal vivo il tuo capolavoro di fine anno: passa alla scheda completa [Lab 4.4 — Progetto Finale: Serratura Smart Automatica](/info_reti_seconda/lezioni/04-sensori-display-attuatori/lab/04-progetto-serratura-smart/)!
+:::
+
+---
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Come riesce Arduino UNO a gestire tutti i <code>18</code> pin richiesti dalla Serratura Smart lasciando liberi i pin <code>D0</code> e <code>D1</code> per la Seriale e senza usare adattatori esterni?</summary>
+  <p>Perché su Arduino UNO tutti e 6 i pin analogici (<code>A0–A5</code>) funzionano anche come normali <strong>pin digitali</strong>! Sommati ai 12 pin digitali <code>D2–D13</code> forniscono esattamente <code>12 + 6 = 18</code> pin I/O disponibili.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Nella Serratura Smart il pin <code>D10</code> non può essere usato per il pin <code>ECHO</code> dell'<code>HC-SR04</code> perché <code>Servo.h</code> è attivo sul pin <code>D9</code>.</summary>
+  <p><strong>Falso.</strong> La libreria <code>Servo.h</code> disabilita soltanto il <strong>PWM (<code>analogWrite</code>)</strong> sui pin <code>~9</code> e <code>~10</code>, ma lascia intatte tutte le funzioni digitali normali come <code>digitalRead()</code>, <code>digitalWrite()</code> e <code>pulseIn()</code>!</p>
+</details>
+
+<details>
+  <summary><strong>3. Ragionamento progettuale:</strong> A cosa serve il timeout di <code>10 secondi</code> gestito con <code>millis()</code> nello stato <code>STATO_APERTA</code>, e perché usiamo due soglie diverse (<code>&lt; 25 cm</code> e <code>&gt; 35 cm</code>) per l'<code>HC-SR04</code>?</summary>
+  <p>Il <strong>timeout da 10 s</strong> richiude automaticamente la porta per sicurezza se l'utente digita il PIN ma poi non attraversa il varco. Le <strong>due soglie separate (isteresi)</strong> evitano che piccole oscillazioni della misura attorno a <code>25 cm</code> facciano scattare prematuramente la chiusura mentre la persona sta ancora passando.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Budget dei pin (`18/18`):** `LCD 16×2` (6 pin), `Keypad 4×4` (8 pin sfruttando `A0–A5` come digitali), `HC-SR04` (2 pin), `Servo` (1 pin), `LED Verde` (1 pin), lasciando `D0/D1` liberi per la Seriale.
+* **Architettura a stati (`switch / case`):** `STATO_BLOCCATA` → `STATO_APERTA` → `STATO_PASSAGGIO` → chiusura automatica e ritorno a `STATO_BLOCCATA`.
+* **Sicurezza software:** isteresi tra rilevamento passaggio (`< 25 cm`) e varco libero (`> 35 cm`) + **timeout di `10 s` con `millis()`** se nessuno passa.
+* **Integrazione incrementale:** montare e verificare un sottosistema alla volta (LCD → Servo → Keypad → HC-SR04) prima del collaudo completo.
+
+---
+
+### Glossario
+
+* **Budget dei Pin:** Pianificazione preliminare di tutti i pin di ingresso e uscita richiesti da un progetto per verificare che rientrino nelle risorse della scheda senza conflitti hardware.
+* **Integrazione Incrementale:** Metodo di montaggio e test in cui si aggiunge e collauda un solo componente alla volta per isolare subito eventuali guasti.
+* **Isteresi:** Differenza intenzionale tra la soglia di attivazione (es. `< 25 cm`) e quella di disattivazione (es. `> 35 cm`) per evitare commutazioni rapide e indesiderate dovute al rumore di misura.
+* **Timeout di Sicurezza:** Limite massimo di attesa gestito con `millis()` oltre il quale il sistema ritorna automaticamente in uno stato sicuro (es. chiusura automatica della serratura).

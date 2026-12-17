@@ -1,0 +1,162 @@
+---
+title: "3.3 Decisioni, Logica Booleana e switch / case"
+description: "Controllo del flusso in C++ per Arduino: operatori di confronto (== vs =), catena if / else if / else, operatori logici (&&, ||, !), tecnica del toggle e selezione multipla con switch / case e break."
+---
+
+import IfElseFlowSim from '/src/components/lim/IfElseFlowSim.astro';
+import LogicaBooleanaSim from '/src/components/lim/LogicaBooleanaSim.astro';
+import SwitchCaseSim from '/src/components/lim/SwitchCaseSim.astro';
+
+### Introduzione
+
+Un sistema embedded diventa davvero "intelligente" nel momento in cui smette di ripetere sempre la stessa sequenza fissa e inizia a **prendere decisioni** in base ai dati letti dai sensori o ai comandi ricevuti dall'utente. *Se è buio **e** l'allarme è armato, accendi la sirena; se la temperatura è sotto i `20 °C`, accendi il LED blu; se l'utente seleziona la modalità `2`, attiva il risparmio energetico.*
+
+In questa lezione impariamo i tre pilastri decisionali del C++ su Arduino: la catena **`if / else if / else`**, gli **operatori logici booleani** (`&&`, `||`, `!`) per combinare più condizioni contemporaneamente, e il costrutto **`switch / case`** per gestire menu e modalità in modo ordinato e leggibile.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Confronti e Catena `if / else if / else`
+
+Ogni decisione nasce da una **condizione**: un'espressione che può risultare soltanto **`true` (vero)** oppure **`false` (falso)**. Per confrontare due valori usiamo i 6 **operatori relazionali**:
+
+| Operatore | Significato | Esempio | Risultato se `temp = 25` |
+| :--- | :--- | :--- | :--- |
+| **`==`** | Uguale a *(doppio uguale!)* | `temp == 25` | `true` |
+| **`!=`** | Diverso da | `temp != 30` | `true` |
+| **`>`** | Maggiore di | `temp > 30` | `false` |
+| **`>=`** | Maggiore o uguale a | `temp >= 25` | `true` |
+| **`<`** | Minore di | `temp < 20` | `false` |
+| **`<=`** | Minore o uguale a | `temp <= 24` | `false` |
+
+Quando abbiamo **più fasce alternative che si escludono a vicenda** (es. caldo / mite / freddo), leghiamo le condizioni in una catena **`if / else if / else`**. Arduino valuta le condizioni **dall'alto verso il basso** e, non appena trova la **prima vera**, esegue solo quel blocco e **salta automaticamente tutti i rami successivi**.
+
+```cpp
+if (temp >= 30) {
+  digitalWrite(LED_ROSSO, HIGH);   // Solo se >= 30 °C
+} else if (temp >= 20) {
+  digitalWrite(LED_VERDE, HIGH);   // Solo se tra 20 e 29 °C
+} else {
+  digitalWrite(LED_BLU, HIGH);     // Tutti i casi restanti (< 20 °C)
+}
+```
+
+Trascina lo slider della temperatura qui sotto e osserva soprattutto cosa accade sulle soglie esatte (`20 °C` e `30 °C`) e perché, con `38 °C`, il ramo `else if (temp >= 20)` viene **saltato** anche se `38 >= 20` sarebbe vero:
+
+<IfElseFlowSim />
+
+#### 2. Logica Booleana: Combinare Condizioni (`&&`, `||`, `!`)
+
+Nella realtà raramente una decisione dipende da un solo segnale. Per combinare più condizioni dentro un unico `if` usiamo i tre **operatori logici booleani**:
+
+* **AND logico (`&&`) — "E contemporaneamente":** è vero **solo se entrambe** le condizioni sono vere. Esempio: un allarme scatta solo se il sistema è armato **e** il sensore rileva buio/intrusione:
+  ```cpp
+  if (sistemaArmato == true && valoreLuce < 300) {
+    digitalWrite(PIN_BUZZ, HIGH);
+  }
+  ```
+* **OR logico (`||`) — "OPPURE almeno uno":** è vero se **almeno una** delle due condizioni è vera (anche entrambe). Esempio: accendi il LED di emergenza se viene premuto il pulsante di test **oppure** se la temperatura supera la soglia critica:
+  ```cpp
+  if (pulsantePremuto || temperatura > 45) {
+    digitalWrite(PIN_ALLARME, HIGH);
+  }
+  ```
+* **NOT logico (`!`) — "Inversione / Negazione":** trasforma `true` in `false` e `false` in `true`. È utilissimo per due motivi su Arduino:
+  1. leggere in modo naturale un pulsante con `INPUT_PULLUP` (`bool premuto = !digitalRead(PIN_BTN);`);
+  2. realizzare il celebre **toggle** (interruttore a stato alternato): `statoLed = !statoLed;` inverte lo stato del LED a ogni chiamata senza scrivere alcun `if`!
+
+| `A` | `B` | `A && B` (AND) | `A \|\| B` (OR) | `!A` (NOT) |
+| :--- | :--- | :--- | :--- | :--- |
+| `false` | `false` | `false` | `false` | `true` |
+| `false` | `true` | `false` | `true` | `true` |
+| `true` | `false` | `false` | `true` | `false` |
+| `true` | `true` | `true` | `true` | `false` |
+
+Sperimenta interattivamente tutte le combinazioni della tabella di verità e prova il pulsante **Toggle (`stato = !stato`)**:
+
+<LogicaBooleanaSim />
+
+#### 3. Selezione Multipla Pulita: `switch / case` e il Ruolo di `break`
+
+Quando devi confrontare **una sola variabile intera o carattere** (`int`, `byte`, `char`) contro una lista di valori fissi e precisi — come le modalità di funzionamento di un dispositivo (`1`, `2`, `3`), le fasi di un semaforo o i comandi `'A'`, `'S'`, `'R'` inviati dal Monitor Seriale — una lunga pila di `else if` diventa pesante da leggere.
+
+In questi casi il costrutto **`switch / case`** è molto più chiaro ed elegante:
+
+```cpp
+switch (modalita) {
+  case 1:
+    Serial.println("Modalità ECO");
+    break;
+  case 2:
+    Serial.println("Modalità TRAIL");
+    break;
+  case 3:
+    Serial.println("Modalità BOOST");
+    break;
+  default:
+    Serial.println("Modalità non valida!");
+    break;
+}
+```
+
+Due regole fondamentali dello `switch`:
+1. **`break;` è il freno di uscita:** dice ad Arduino di uscire subito dallo `switch` appena finito quel `case`. Se lo dimentichi si verifica il cosiddetto **fall-through**: l'esecuzione "cade giù" ed esegue anche tutti i `case` successivi fino al primo `break`!
+2. **`default:` è la rete di sicurezza:** funziona esattamente come l'`else` finale e cattura qualsiasi valore imprevisto.
+
+Attiva la casella **"Rimuovi tutti i `break;`"** nel simulatore qui sotto per osservare con i tuoi occhi l'effetto *fall-through* sul Monitor Seriale:
+
+<SwitchCaseSim />
+
+:::tip[Idea chiave]
+Usa **`if / else if / else`** quando devi testare **intervalli** (`temp >= 30`, `luce < 400`) o combinazioni booleane (`&&`, `||`). Usa invece **`switch / case`** quando controlli **valori discreti esatti** della stessa variabile (`1, 2, 3` oppure `'r', 'g', 'b'`), ricordando sempre il **`break;`** al termine di ogni caso!
+:::
+
+:::caution[Errore tipico in verifica]
+L'errore numero uno nel C++ (che spesso compila senza nemmeno fermarti!): scrivere **un solo uguale `=`** invece del **doppio uguale `==`** dentro una condizione!
+* `if (stato == 1)` → **confronta** se `stato` vale `1` (corretto).
+* `if (stato = 1)` → **assegna** il valore `1` a `stato` distruggendo il valore precedente, e la condizione risulta sempre vera!
+:::
+
+:::tip[Esperienza di Laboratorio]
+Metti subito alla prova `if / else if / else`, operatori booleani `&&` / `||` e `switch / case` in due esperienze pratiche:
+* [Lab 3.1 — Centralina Allarme a Soglie con if/else e Logica Booleana](/info_reti_seconda/lezioni/03-programmazione-arduino/lab/01-centralina-allarme-soglie/)
+* [Lab 3.3 — Semaforo Pedonale a Fasi con Funzioni e switch / case](/info_reti_seconda/lezioni/03-programmazione-arduino/lab/03-semaforo-pedonale-funzioni/)
+:::
+
+---
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Se <code>armato = true</code> e <code>luce = 600</code>, qual è il risultato dell'espressione <code>(armato &amp;&amp; luce &lt; 400) || (luce &gt; 500)</code>?</summary>
+  <p>Il risultato è <strong><code>true</code></strong>. La prima parentesi <code>(true &amp;&amp; false)</code> vale <code>false</code>, ma la seconda parentesi <code>(600 &gt; 500)</code> vale <code>true</code>. Poiché le due parti sono unite da <code>||</code> (OR), basta che una sola sia vera.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Il costrutto <code>switch / case</code> può essere usato per verificare intervalli di numeri decimali come <code>case temp &gt; 25.5:</code>.</summary>
+  <p><strong>Falso.</strong> Lo <code>switch</code> in C++ accetta soltanto <strong>valori interi o caratteri esatti e costanti</strong> (<code>case 1:</code>, <code>case 'A':</code>). Per intervalli o numeri <code>float</code> si deve usare <code>if / else if / else</code>.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Uno studente scrive:<br /><code>if (valore = 0) &#123; Serial.println("Zero!"); &#125;</code><br />ma il messaggio non viene mai stampato e inoltre <code>valore</code> si azzera sempre. Perché?</summary>
+  <p>Ha scritto l'operatore di assegnazione <code>=</code> invece del confronto <code>==</code>! Così sovrascrive <code>valore</code> con <code>0</code>, e poiché in C++ il valore <code>0</code> equivale a <code>false</code>, l'<code>if</code> non entra mai. La riga corretta è <code>if (valore == 0)</code>.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Confronto vs assegnazione:** `==` confronta due valori, `=` assegna un valore a una variabile; `!=`, `<`, `<=`, `>`, `>=` completano gli operatori relazionali.
+* **Catena `if / else if / else`:** valuta le condizioni in ordine e esegue solo il primo ramo vero, saltando tutti i successivi.
+* **Operatori booleani:** `&&` (entrambi veri), `||` (almeno uno vero) e `!` (negazione, utilissima per il toggle `stato = !stato`).
+* **Costrutto `switch / case`:** ideale per menu, comandi seriali e fasi numerate; richiede `break;` per evitare il *fall-through* e `default:` per gestire casi imprevisti.
+
+---
+
+### Glossario
+
+* **Espressione Booleana:** Espressione logica che può essere valutata esclusivamente come `true` (vero) o `false` (falso).
+* **Fall-Through:** Comportamento dello `switch` in cui, omettendo `break;`, l'esecuzione prosegue automaticamente nei `case` sottostanti anche se non corrispondono al valore testato.
+* **Operatore Relazionale:** Simbolo (`==`, `!=`, `<`, `<=`, `>`, `>=`) che confronta due grandezze restituendo un risultato booleano.
+* **Toggle:** Inversione di uno stato binario (`true ↔ false`, `HIGH ↔ LOW`) ottenuta tipicamente con l'istruzione `stato = !stato;`.

@@ -1,0 +1,161 @@
+---
+title: "3.4 Cicli e Ripetizioni: for, while e do-while"
+description: "Iterazione in C++ per Arduino: anatomia del ciclo for, cicli while e do-while a condizione, scelta tra for e while e prevenzione della trappola del ciclo infinito."
+---
+
+import ForStepperSim from '/src/components/lim/ForStepperSim.astro';
+import WhileStepperSim from '/src/components/lim/WhileStepperSim.astro';
+
+### Introduzione
+
+Immagina di dover configurare come `OUTPUT` tutti gli 8 LED della barra LED del nostro kit di laboratorio e poi accenderli uno dopo l'altro per creare un'animazione fluida, oppure di voler sfumare un LED PWM da `0` a `255`. Scrivere manualmente 256 righe di `analogWrite()` sarebbe assurdo, lento e pieno di errori di copia-incolla!
+
+I computer e i microcontrollori eccellono proprio nell'eseguire azioni ripetitive con precisione millimetrica. In C++ questo superpotere si chiama **iterazione** e si realizza con i **cicli** (`for`, `while` e `do-while`). In questa lezione vedremo come funzionano passo dopo passo e come evitare l'errore che "congela" Arduino: il **ciclo infinito**.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Il Ciclo `for`: Ripetere un Numero Noto di Volte
+
+Quando sai già **quante volte** vuoi ripetere un blocco di istruzioni — ad esempio 5 lampeggi, i 10 segmenti di una barra LED o i livelli PWM da `0` a `255` — il ciclo **`for`** è lo strumento perfetto perché racchiude tutto il controllo in una sola riga ordinata composta da **tre sezioni separate da `;`**:
+
+```cpp
+for (int i = 0; i < 5; i++) {
+  Serial.println(i);   // Corpo eseguito per i = 0, 1, 2, 3, 4
+}
+```
+
+L'ordine esatto di esecuzione delle 4 fasi è fondamentale:
+1. **Inizializzazione (`int i = 0`):** viene eseguita **una sola volta** all'ingresso del ciclo e crea la variabile contatore.
+2. **Condizione (`i < 5`):** viene controllata **prima di ogni giro**. Se è vera si entra nel corpo; se è falsa il ciclo termina immediatamente.
+3. **Corpo (`{ ... }`):** esegue tutte le istruzioni interne usando il valore corrente di `i`.
+4. **Aggiornamento (`i++`):** al termine del corpo aggiorna il contatore (es. `i++` aggiunge 1, `i--` sottrae 1, `i += 2` salta di 2 in 2) e torna subito alla fase 2!
+
+<figure class="schema-svg">
+  <svg viewBox="0 0 740 185" width="740" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flusso di esecuzione in 4 fasi del ciclo for: inizializzazione, controllo condizione, corpo e aggiornamento">
+  <rect x="18" y="48" width="142" height="58" rx="10" fill="var(--diag-surface)" stroke="#38bdf8" stroke-width="2" />
+  <text x="89" y="72" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#38bdf8">1. Inizializzazione</text>
+  <text x="89" y="92" text-anchor="middle" font-family="monospace" font-size="11.5" fill="var(--diag-text)">int i = 0</text>
+  <line x1="160" y1="77" x2="196" y2="77" stroke="var(--diag-accent)" stroke-width="2.2" />
+  <polygon points="196,71 208,77 196,83" fill="var(--diag-accent)" />
+  <rect x="210" y="48" width="148" height="58" rx="10" fill="var(--diag-surface)" stroke="var(--diag-amber)" stroke-width="2" />
+  <text x="284" y="72" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="var(--diag-amber)">2. Condizione</text>
+  <text x="284" y="92" text-anchor="middle" font-family="monospace" font-size="11.5" fill="var(--diag-text)">i &lt; 5 ?</text>
+  <line x1="358" y1="77" x2="404" y2="77" stroke="var(--diag-green)" stroke-width="2.2" />
+  <polygon points="404,71 416,77 404,83" fill="var(--diag-green)" />
+  <text x="382" y="68" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="800" fill="var(--diag-green)">VERO</text>
+  <rect x="418" y="48" width="142" height="58" rx="10" fill="var(--diag-surface)" stroke="var(--diag-green)" stroke-width="2" />
+  <text x="489" y="72" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="var(--diag-green)">3. Corpo &#123; &#125;</text>
+  <text x="489" y="92" text-anchor="middle" font-family="monospace" font-size="11" fill="var(--diag-text)">esegui istruzioni</text>
+  <line x1="560" y1="77" x2="588" y2="77" stroke="var(--diag-purple)" stroke-width="2.2" />
+  <polygon points="588,71 600,77 588,83" fill="var(--diag-purple)" />
+  <rect x="602" y="48" width="120" height="58" rx="10" fill="var(--diag-surface)" stroke="var(--diag-purple)" stroke-width="2" />
+  <text x="662" y="72" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="var(--diag-purple)">4. Update</text>
+  <text x="662" y="92" text-anchor="middle" font-family="monospace" font-size="11.5" fill="var(--diag-text)">i++</text>
+  <path d="M 662 48 V 20 H 284 V 38" fill="none" stroke="var(--diag-purple)" stroke-width="2" stroke-dasharray="5 3" />
+  <polygon points="278,38 284,48 290,38" fill="var(--diag-purple)" />
+  <text x="474" y="15" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="var(--diag-purple)">Ricontrolla la condizione al giro successivo</text>
+  <line x1="284" y1="106" x2="284" y2="140" stroke="var(--diag-rose)" stroke-width="2.2" />
+  <polygon points="278,140 284,150 290,140" fill="var(--diag-rose)" />
+  <text x="252" y="130" text-anchor="end" font-family="system-ui, sans-serif" font-size="10.5" font-weight="800" fill="var(--diag-rose)">FALSO</text>
+  <rect x="218" y="152" width="132" height="24" rx="6" fill="var(--diag-rose-soft)" stroke="var(--diag-rose)" stroke-width="1.5" />
+  <text x="284" y="168" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="var(--diag-rose)">Uscita dal ciclo</text>
+  </svg>
+  <figcaption>Le quattro fasi del ciclo for: l'inizializzazione avviene una sola volta, poi condizione, corpo e aggiornamento si alternano finché la condizione diventa falsa.</figcaption>
+</figure>
+
+Usa il simulatore qui sotto premendo **Passo ▶** per vedere in che ordine si illuminano le quattro parti del `for`, e prova anche i preset *Conto alla rovescia* e *Solo pari*:
+
+<ForStepperSim />
+
+#### 2. Il Ciclo `while`: Ripetere Finché una Condizione Resta Vera
+
+A volte **non sai in anticipo** quante iterazioni serviranno, perché la durata dipende da un evento esterno sul circuito: *"finché il pulsante è premuto, tieni acceso il buzzer"*, oppure *"finché il sensore legge buio, attendi"*. In questi scenari si usa il ciclo **`while`** (*"mentre / finché"*):
+
+```cpp
+// Attende finché l'utente rilascia il pulsante (INPUT_PULLUP: premuto = LOW)
+while (digitalRead(PIN_PULSANTE) == LOW) {
+  digitalWrite(PIN_LED, HIGH);
+}
+digitalWrite(PIN_LED, LOW);
+```
+
+A differenza del `for`, il `while` contiene nella riga di intestazione **solo la condizione**. Se usi un contatore `i` dentro un `while`, devi ricordarti tu di inizializzarlo prima del ciclo e soprattutto di **aggiornarlo dentro il corpo** (`i++`): dimenticare l'aggiornamento crea un **ciclo infinito** che blocca per sempre lo sketch!
+
+Prova la modalità normale e poi spunta la casella rossa **"Dimentica `i++;`"** nel simulatore qui sotto:
+
+<WhileStepperSim />
+
+#### 3. Il Ciclo `do-while` e il Confronto tra i Tre Cicli
+
+Esiste una terza variante, il **`do-while`**, identica al `while` ma con il controllo della condizione **in fondo** (chiuso obbligatoriamente da un punto e virgola `;`):
+
+```cpp
+int lettura;
+do {
+  lettura = analogRead(A0);
+  Serial.println(lettura);
+  delay(200);
+} while (lettura < 500);
+```
+
+La differenza chiave: un `while` controlla la condizione *prima* di iniziare, quindi può eseguire il corpo **0 volte** se la condizione è già falsa; un `do-while` esegue il corpo **almeno 1 volta garantita**, e solo dopo decide se ripetere.
+
+| Costrutto | Controllo condizione | Esecuzioni minime | Quando sceglierlo su Arduino |
+| :--- | :--- | :--- | :--- |
+| **`for`** | Prima del corpo (in testa) | `0` | Numero noto di iterazioni: scorrere LED, array, fading PWM, conti alla rovescia |
+| **`while`** | Prima del corpo (in testa) | `0` | Ripetizione legata a un sensore o a un pulsante finché dura una condizione |
+| **`do-while`** | Dopo il corpo (in coda) | **`1`** | Quando devi leggere almeno una misura o eseguire un'azione prima di testare la soglia |
+
+:::tip[Idea chiave]
+Ricorda che su Arduino **`loop()` è già un ciclo infinito** gestito dal sistema! Usa `for` e `while` per piccole sequenze brevi o per scorrere array e pin; evita invece cicli `while` che tengono bloccato Arduino per molti secondi se nel frattempo la scheda deve ascoltare altri pulsanti o sensori.
+:::
+
+:::caution[Errore tipico in verifica]
+Due errori frequentissimi sui cicli:
+1. Mettere un **punto e virgola subito dopo la parentesi del `for` o del `while`**: `for (int i = 0; i < 5; i++); { ... }` crea un corpo vuoto che gira a vuoto 5 volte e poi esegue le graffe una sola volta!
+2. Sbagliare il segno del confronto con un passo negativo: `for (int i = 5; i < 0; i--)` parte con `5 < 0` già **falso** e fa `0` giri; per scendere da `5` a `1` serve `i >= 1`.
+:::
+
+:::tip[Esperienza di Laboratorio]
+Metterai subito al lavoro il ciclo `for` (avanti e indietro) insieme agli array per animare una barra LED e comporre melodie nel [Lab 3.2 — Barra LED Animata e Melodia con Array, for e Buzzer Passivo](/info_reti_seconda/lezioni/03-programmazione-arduino/lab/02-barra-led-melodia-array/).
+:::
+
+---
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Quante volte viene eseguita l'istruzione interna al ciclo <code>for (int i = 1; i &lt;= 10; i += 2)</code> e quali valori assume <code>i</code>?</summary>
+  <p>Viene eseguita <strong>5 volte</strong>, con i valori dispari: <code>1, 3, 5, 7, 9</code>. Al passo successivo <code>i</code> diventa <code>11</code>, la condizione <code>11 &lt;= 10</code> risulta falsa e il ciclo termina.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Un ciclo <code>while</code> esegue sempre il proprio corpo almeno una volta prima di verificare la condizione.</summary>
+  <p><strong>Falso.</strong> Questa è la caratteristica del <strong><code>do-while</code></strong>. Il <code>while</code> verifica la condizione all'ingresso: se è subito falsa, il corpo non viene eseguito nemmeno una volta.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Uno studente vuole stampare i numeri da <code>10</code> a <code>1</code> con <code>for (int i = 10; i &gt;= 1; i++) &#123; Serial.println(i); &#125;</code>. Cosa succede in realtà?</summary>
+  <p>Ha scritto <code>i++</code> (incremento) invece di <code>i--</code> (decremento)! Partendo da <code>10</code>, il valore cresce (<code>11, 12, 13...</code>) restando sempre <code>&gt;= 1</code> (fino all'overflow dell'<code>int</code> a <code>32767</code>!). La versione corretta è <code>for (int i = 10; i &gt;= 1; i--)</code>.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Ciclo `for`:** ideale quando il numero di ripetizioni è noto; racchiude `inizializzazione`, `condizione` e `aggiornamento` nella stessa intestazione.
+* **Ordine nel `for`:** `init` (una volta) → `condizione` → `corpo` → `update` → nuova `condizione`.
+* **Ciclo `while`:** ripete un blocco finché una condizione resta vera; occorre sempre garantire che qualcosa dentro il ciclo modifichi la condizione per evitare cicli infiniti.
+* **Ciclo `do-while`:** testa la condizione alla fine, garantendo almeno una esecuzione del corpo.
+* **Attenzione al `;`:** un punto e virgola errato dopo `for (...)` o `while (...)` separa il ciclo dal suo blocco `{ }`.
+
+---
+
+### Glossario
+
+* **Ciclo Infinito:** Ciclo la cui condizione di permanenza rimane sempre vera, impedendo al programma di proseguire verso le istruzioni successive.
+* **Contatore (o Indice):** Variabile intera (spesso chiamata `i` o `j`) usata per tenere traccia dell'iterazione corrente di un ciclo.
+* **Incremento / Decremento (`++` / `--`):** Operatori compatti del C++ che sommano (`i++` equivale a `i = i + 1`) o sottraggono `1` (`i--`) a una variabile.
+* **Iterazione:** Singola esecuzione completa del blocco di istruzioni contenuto all'interno di un ciclo.

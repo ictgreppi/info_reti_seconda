@@ -44,36 +44,36 @@ Una scheda Arduino UNO funziona internamente a **`5 V`** in corrente continua (D
 
 <figure class="schema-svg">
   <svg viewBox="0 0 760 286" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schema della catena di alimentazione sicura di Arduino UNO da USB 5V o Jack DC 7-12V fino alle uscite 5V, 3.3V e massa comune GND">
-    <rect x="18" y="22" width="186" height="78" rx="10" fill="var(--diag-surface)" stroke="var(--diag-accent)" stroke-width="1.8" />
-    <text x="111" y="45" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="800" fill="var(--diag-accent)">Porta USB (5 V)</text>
-    <text x="111" y="66" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--diag-text)">USB-B / USB-C da PC</text>
-    <text x="111" y="85" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--diag-muted)">Fusibile ~500 mA</text>
-    <rect x="18" y="128" width="186" height="88" rx="10" fill="var(--diag-surface)" stroke="var(--diag-amber)" stroke-width="1.8" />
-    <text x="111" y="151" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="800" fill="var(--diag-amber)">Jack DC / Pin Vin</text>
-    <text x="111" y="172" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-text)">Consigliati: 7–12 V</text>
-    <text x="111" y="191" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="var(--diag-rose)">Limite assoluto: 20 V</text>
-    <text x="111" y="207" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" fill="var(--diag-muted)">Polo positivo al centro</text>
-    <line x1="204" y1="172" x2="250" y2="172" stroke="var(--diag-amber)" stroke-width="2.2" />
-    <polygon points="246,166 246,178 256,172" fill="var(--diag-amber)" />
-    <rect x="256" y="128" width="176" height="88" rx="10" fill="var(--diag-amber-soft)" stroke="var(--diag-amber)" stroke-width="1.8" />
-    <text x="344" y="153" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="800" fill="var(--diag-text)">Regolatore 5 V</text>
-    <text x="344" y="175" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--diag-text)">7–12 V → 5,0 V DC</text>
-    <text x="344" y="196" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="var(--diag-muted)">Dissipa l'eccesso in calore</text>
-    <line x1="204" y1="61" x2="476" y2="61" stroke="var(--diag-accent)" stroke-width="2.2" />
-    <polygon points="472,55 472,67 482,61" fill="var(--diag-accent)" />
-    <path d="M 432 172 H 456 V 85 H 476" fill="none" stroke="var(--diag-amber)" stroke-width="2.2" />
-    <polygon points="472,79 472,91 482,85" fill="var(--diag-amber)" />
-    <rect x="482" y="22" width="260" height="90" rx="10" fill="var(--diag-green-soft)" stroke="var(--diag-green)" stroke-width="1.8" />
-    <text x="612" y="45" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="800" fill="var(--diag-accent)">Bus Stabilizzato 5 V</text>
-    <text x="612" y="68" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--diag-text)">→ ATmega328P (logica 5 V)</text>
-    <text x="612" y="90" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--diag-text)">→ Pin 5V + I/O (≤ 20 mA/pin)</text>
-    <line x1="612" y1="112" x2="612" y2="140" stroke="var(--diag-accent)" stroke-width="2" />
-    <polygon points="606,136 618,136 612,145" fill="var(--diag-accent)" />
-    <rect x="482" y="145" width="260" height="71" rx="10" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.8" />
-    <text x="612" y="170" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="var(--diag-text)">Regolatore 3,3 V → Pin 3.3V</text>
-    <text x="612" y="193" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--diag-muted)">Sensori a bassa tensione (max 50 mA)</text>
-    <rect x="18" y="236" width="724" height="32" rx="8" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.6" />
-    <text x="380" y="256" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="var(--diag-text)">Massa Comune GND (0 V) — Riferimento condiviso tra USB, Jack DC, Arduino e Breadboard</text>
+  <rect x="18" y="22" width="186" height="78" rx="10" fill="var(--diag-surface)" stroke="var(--diag-accent)" stroke-width="1.8" />
+  <text x="111" y="45" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="800" fill="var(--diag-accent)">Porta USB (5 V)</text>
+  <text x="111" y="66" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--diag-text)">USB-B / USB-C da PC</text>
+  <text x="111" y="85" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--diag-muted)">Fusibile ~500 mA</text>
+  <rect x="18" y="128" width="186" height="88" rx="10" fill="var(--diag-surface)" stroke="var(--diag-amber)" stroke-width="1.8" />
+  <text x="111" y="151" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="800" fill="var(--diag-amber)">Jack DC / Pin Vin</text>
+  <text x="111" y="172" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-text)">Consigliati: 7–12 V</text>
+  <text x="111" y="191" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="var(--diag-rose)">Limite assoluto: 20 V</text>
+  <text x="111" y="207" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" fill="var(--diag-muted)">Polo positivo al centro</text>
+  <line x1="204" y1="172" x2="250" y2="172" stroke="var(--diag-amber)" stroke-width="2.2" />
+  <polygon points="246,166 246,178 256,172" fill="var(--diag-amber)" />
+  <rect x="256" y="128" width="176" height="88" rx="10" fill="var(--diag-amber-soft)" stroke="var(--diag-amber)" stroke-width="1.8" />
+  <text x="344" y="153" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="800" fill="var(--diag-text)">Regolatore 5 V</text>
+  <text x="344" y="175" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--diag-text)">7–12 V → 5,0 V DC</text>
+  <text x="344" y="196" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="var(--diag-muted)">Dissipa l'eccesso in calore</text>
+  <line x1="204" y1="61" x2="476" y2="61" stroke="var(--diag-accent)" stroke-width="2.2" />
+  <polygon points="472,55 472,67 482,61" fill="var(--diag-accent)" />
+  <path d="M 432 172 H 456 V 85 H 476" fill="none" stroke="var(--diag-amber)" stroke-width="2.2" />
+  <polygon points="472,79 472,91 482,85" fill="var(--diag-amber)" />
+  <rect x="482" y="22" width="260" height="90" rx="10" fill="var(--diag-green-soft)" stroke="var(--diag-green)" stroke-width="1.8" />
+  <text x="612" y="45" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="800" fill="var(--diag-accent)">Bus Stabilizzato 5 V</text>
+  <text x="612" y="68" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--diag-text)">→ ATmega328P (logica 5 V)</text>
+  <text x="612" y="90" text-anchor="middle" font-family="monospace" font-size="10.5" fill="var(--diag-text)">→ Pin 5V + I/O (≤ 20 mA/pin)</text>
+  <line x1="612" y1="112" x2="612" y2="140" stroke="var(--diag-accent)" stroke-width="2" />
+  <polygon points="606,136 618,136 612,145" fill="var(--diag-accent)" />
+  <rect x="482" y="145" width="260" height="71" rx="10" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.8" />
+  <text x="612" y="170" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="var(--diag-text)">Regolatore 3,3 V → Pin 3.3V</text>
+  <text x="612" y="193" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--diag-muted)">Sensori a bassa tensione (max 50 mA)</text>
+  <rect x="18" y="236" width="724" height="32" rx="8" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.6" />
+  <text x="380" y="256" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="var(--diag-text)">Massa Comune GND (0 V) — Riferimento condiviso tra USB, Jack DC, Arduino e Breadboard</text>
   </svg>
   <figcaption>Figura 1: Catena di alimentazione sicura di Arduino UNO — ingresso diretto a 5 V via USB oppure 7–12 V via Jack DC / Vin attraverso il regolatore di bordo.</figcaption>
 </figure>
@@ -84,7 +84,7 @@ Lungo i due bordi lunghi della scheda trovano posto le file di connettori femmin
 
 * **Pin Digitali (`0` – `13`):** 14 pin configurabili via software come ingressi (`INPUT`) o uscite (`OUTPUT`). Gestiscono due soli stati elettrici: **`LOW` (`0 V`)** e **`HIGH` (`5 V`)**. I pin **`0` (RX)** e **`1` (TX)** sono dedicati alla comunicazione seriale con il computer: meglio lasciarli liberi durante i normali montaggi per non disturbare il caricamento degli sketch!
 * **Pin PWM (`~3`, `~5`, `~6`, `~9`, `~10`, `~11`):** sono 6 pin digitali contrassegnati dal simbolo tilde (`~`). Grazie alla **modulazione a larghezza di impulso (PWM)**, accendono e spengono il pin centinaia di volte al secondo simulando una tensione media intermedia tra `0 V` e `5 V` (da `0` a `255`), ideale per regolare la luminosità dei LED o miscelare colori su un LED RGB.
-* **Pin Analogici (`A0` – `A5`):** 6 ingressi collegati al convertitore **ADC a 10 bit** interno all'ATmega328P. Trasformano una tensione continua tra `0 V` e `5 V` in un numero intero compreso tra **`0` e `1023`** (`2¹⁰ = 1024` livelli), come abbiamo studiato nel Modulo 1 (`1.5`).
+* **Pin Analogici (`A0` – `A5`):** 6 ingressi collegati al convertitore **ADC a 10 bit** interno all'ATmega328P. Trasformano una tensione continua tra `0 V` e `5 V` in un numero intero compreso tra **`0` e `1023`** (`2¹⁰ = 1024` livelli), come abbiamo studiato nel Modulo 1 (`1.6`).
 
 Sulla scheda sono inoltre saldati **4 piccoli LED di stato** e il pulsante **`RESET`**:
 

@@ -31,6 +31,9 @@ In questo laboratorio rendiamo Arduino **interattivo** collegando un ingresso di
 | **`pinMode` nello sketch** | `pinMode(2, INPUT);` | `pinMode(2, INPUT_PULLUP);` |
 | **Condizione di pressione** | `stato == HIGH` *(logica diretta)* | `stato == LOW` *(logica invertita)* |
 
+![Schema di cablaggio Lab 2.3: confronto su breadboard tra pulsante Pull-Down esterno da 10 kΩ e modalità INPUT_PULLUP senza resistori esterni](/info_reti_seconda/immagini/circuiti/lab-2-3-pulsante-pulldown-vs-pullup.svg)
+*Confronto visivo tra lo Step A (Pull-Down esterno `10 kΩ` con logica diretta `HIGH`) e lo Step B (`INPUT_PULLUP` diretto su `GND` con logica invertita `LOW`).*
+
 ---
 
 ### Fase 1 — Simulazione su Tinkercad Circuits
@@ -139,7 +142,7 @@ Nel simulatore matematico di **Tinkercad** non esistono lampade al neon, Wi-Fi o
 
 <details>
   <summary><strong>2.</strong> Quando passi da Pull-Down esterno a <code>INPUT_PULLUP</code>, quali due cose devi ricordare di cambiare?</summary>
-  <p>1) Nel cablaggio: il pulsante si collega tra il pin e <strong><code>GND</code></strong> (togliendo `+5 V` e resistore esterno); 2) nel codice: <code>pinMode(pin, INPUT_PULLUP)</code> e condizione invertita <strong><code>stato == LOW</code></strong> quando premuto.</p>
+  <p>1) Nel cablaggio: il pulsante si collega tra il pin e <strong><code>GND</code></strong> (togliendo <code>+5 V</code> e resistore esterno); 2) nel codice: <code>pinMode(pin, INPUT_PULLUP)</code> e condizione invertita <strong><code>stato == LOW</code></strong> quando premuto.</p>
 </details>
 
 <details>

@@ -75,48 +75,48 @@ Lo schema seguente riassume visivamente la differenza strutturale tra la logica 
 
 <figure class="schema-svg">
   <svg viewBox="0 0 760 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Confronto architetturale tra Microcontrollore Arduino UNO e Microprocessore PC o Raspberry Pi">
-    <rect x="18" y="18" width="340" height="274" rx="12" fill="var(--diag-surface)" stroke="var(--diag-accent)" stroke-width="2" />
-    <rect x="18" y="18" width="340" height="44" rx="12" fill="var(--diag-accent-soft)" />
-    <line x1="18" y1="62" x2="358" y2="62" stroke="var(--diag-border)" stroke-width="1.5" />
-    <text x="188" y="45" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="800" fill="var(--diag-accent)">MICROCONTROLLORE (Arduino UNO)</text>
-    <rect x="40" y="78" width="296" height="94" rx="9" fill="var(--diag-bg)" stroke="var(--diag-border)" stroke-width="1.6" />
-    <text x="188" y="100" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="var(--diag-text)">ATmega328P — Tutto in un solo chip</text>
-    <rect x="52" y="114" width="84" height="44" rx="6" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.2" />
-    <text x="94" y="133" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-accent)">CPU 8-bit</text>
-    <text x="94" y="149" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--diag-muted)">16 MHz</text>
-    <rect x="146" y="114" width="84" height="44" rx="6" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.2" />
-    <text x="188" y="133" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-accent)">Flash</text>
-    <text x="188" y="149" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--diag-muted)">32 KB</text>
-    <rect x="240" y="114" width="84" height="44" rx="6" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.2" />
-    <text x="282" y="133" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-accent)">SRAM / ADC</text>
-    <text x="282" y="149" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--diag-muted)">2 KB · 10 bit</text>
-    <line x1="188" y1="172" x2="188" y2="196" stroke="var(--diag-accent)" stroke-width="2.2" />
-    <polygon points="182,191 194,191 188,199" fill="var(--diag-accent)" />
-    <rect x="40" y="202" width="296" height="38" rx="8" fill="var(--diag-green-soft)" stroke="var(--diag-green)" stroke-width="1.4" />
-    <text x="188" y="225" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="var(--diag-text)">Pin I/O diretti: LED · Sensori · Pulsanti · Buzzer</text>
-    <text x="188" y="268" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-muted)">Avvio &lt; 1 s · Nessun OS · Real-Time</text>
-    <circle cx="380" cy="155" r="19" fill="var(--diag-bg)" stroke="var(--diag-amber)" stroke-width="2" />
-    <text x="380" y="160" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="var(--diag-amber)">VS</text>
-    <rect x="402" y="18" width="340" height="274" rx="12" fill="var(--diag-surface)" stroke="var(--diag-amber)" stroke-width="2" />
-    <rect x="402" y="18" width="340" height="44" rx="12" fill="var(--diag-amber-soft)" />
-    <line x1="402" y1="62" x2="742" y2="62" stroke="var(--diag-border)" stroke-width="1.5" />
-    <text x="572" y="45" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="800" fill="var(--diag-amber)">MICROPROCESSORE (PC / Raspberry Pi)</text>
-    <rect x="424" y="78" width="296" height="94" rx="9" fill="var(--diag-bg)" stroke="var(--diag-border)" stroke-width="1.6" />
-    <text x="572" y="100" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="var(--diag-text)">CPU Multi-Core + Moduli Esterni</text>
-    <rect x="436" y="114" width="84" height="44" rx="6" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.2" />
-    <text x="478" y="133" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-amber)">RAM</text>
-    <text x="478" y="149" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--diag-muted)">1–32 GB</text>
-    <rect x="530" y="114" width="84" height="44" rx="6" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.2" />
-    <text x="572" y="133" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-amber)">SSD / SD</text>
-    <text x="572" y="149" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--diag-muted)">Archivio OS</text>
-    <rect x="624" y="114" width="84" height="44" rx="6" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.2" />
-    <text x="666" y="133" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-amber)">GPU / Rete</text>
-    <text x="666" y="149" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--diag-muted)">Video · Wi-Fi</text>
-    <line x1="572" y1="172" x2="572" y2="196" stroke="var(--diag-amber)" stroke-width="2.2" />
-    <polygon points="566,191 578,191 572,199" fill="var(--diag-amber)" />
-    <rect x="424" y="202" width="296" height="38" rx="8" fill="var(--diag-amber-soft)" stroke="var(--diag-amber)" stroke-width="1.4" />
-    <text x="572" y="225" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="var(--diag-text)">Sistema Operativo (Linux / Windows / macOS)</text>
-    <text x="572" y="268" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-muted)">Multitasking · Browser · Database · Video</text>
+  <rect x="18" y="18" width="340" height="274" rx="12" fill="var(--diag-surface)" stroke="var(--diag-accent)" stroke-width="2" />
+  <rect x="18" y="18" width="340" height="44" rx="12" fill="var(--diag-accent-soft)" />
+  <line x1="18" y1="62" x2="358" y2="62" stroke="var(--diag-border)" stroke-width="1.5" />
+  <text x="188" y="45" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="800" fill="var(--diag-accent)">MICROCONTROLLORE (Arduino UNO)</text>
+  <rect x="40" y="78" width="296" height="94" rx="9" fill="var(--diag-bg)" stroke="var(--diag-border)" stroke-width="1.6" />
+  <text x="188" y="100" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="var(--diag-text)">ATmega328P — Tutto in un solo chip</text>
+  <rect x="52" y="114" width="84" height="44" rx="6" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.2" />
+  <text x="94" y="133" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-accent)">CPU 8-bit</text>
+  <text x="94" y="149" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--diag-muted)">16 MHz</text>
+  <rect x="146" y="114" width="84" height="44" rx="6" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.2" />
+  <text x="188" y="133" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-accent)">Flash</text>
+  <text x="188" y="149" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--diag-muted)">32 KB</text>
+  <rect x="240" y="114" width="84" height="44" rx="6" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.2" />
+  <text x="282" y="133" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-accent)">SRAM / ADC</text>
+  <text x="282" y="149" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--diag-muted)">2 KB · 10 bit</text>
+  <line x1="188" y1="172" x2="188" y2="196" stroke="var(--diag-accent)" stroke-width="2.2" />
+  <polygon points="182,191 194,191 188,199" fill="var(--diag-accent)" />
+  <rect x="40" y="202" width="296" height="38" rx="8" fill="var(--diag-green-soft)" stroke="var(--diag-green)" stroke-width="1.4" />
+  <text x="188" y="225" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="var(--diag-text)">Pin I/O diretti: LED · Sensori · Pulsanti · Buzzer</text>
+  <text x="188" y="268" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-muted)">Avvio &lt; 1 s · Nessun OS · Real-Time</text>
+  <circle cx="380" cy="155" r="19" fill="var(--diag-bg)" stroke="var(--diag-amber)" stroke-width="2" />
+  <text x="380" y="160" text-anchor="middle" font-family="monospace" font-size="12" font-weight="800" fill="var(--diag-amber)">VS</text>
+  <rect x="402" y="18" width="340" height="274" rx="12" fill="var(--diag-surface)" stroke="var(--diag-amber)" stroke-width="2" />
+  <rect x="402" y="18" width="340" height="44" rx="12" fill="var(--diag-amber-soft)" />
+  <line x1="402" y1="62" x2="742" y2="62" stroke="var(--diag-border)" stroke-width="1.5" />
+  <text x="572" y="45" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="800" fill="var(--diag-amber)">MICROPROCESSORE (PC / Raspberry Pi)</text>
+  <rect x="424" y="78" width="296" height="94" rx="9" fill="var(--diag-bg)" stroke="var(--diag-border)" stroke-width="1.6" />
+  <text x="572" y="100" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="var(--diag-text)">CPU Multi-Core + Moduli Esterni</text>
+  <rect x="436" y="114" width="84" height="44" rx="6" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.2" />
+  <text x="478" y="133" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-amber)">RAM</text>
+  <text x="478" y="149" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--diag-muted)">1–32 GB</text>
+  <rect x="530" y="114" width="84" height="44" rx="6" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.2" />
+  <text x="572" y="133" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-amber)">SSD / SD</text>
+  <text x="572" y="149" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--diag-muted)">Archivio OS</text>
+  <rect x="624" y="114" width="84" height="44" rx="6" fill="var(--diag-surface-2)" stroke="var(--diag-border)" stroke-width="1.2" />
+  <text x="666" y="133" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-amber)">GPU / Rete</text>
+  <text x="666" y="149" text-anchor="middle" font-family="monospace" font-size="9.5" fill="var(--diag-muted)">Video · Wi-Fi</text>
+  <line x1="572" y1="172" x2="572" y2="196" stroke="var(--diag-amber)" stroke-width="2.2" />
+  <polygon points="566,191 578,191 572,199" fill="var(--diag-amber)" />
+  <rect x="424" y="202" width="296" height="38" rx="8" fill="var(--diag-amber-soft)" stroke="var(--diag-amber)" stroke-width="1.4" />
+  <text x="572" y="225" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="var(--diag-text)">Sistema Operativo (Linux / Windows / macOS)</text>
+  <text x="572" y="268" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-muted)">Multitasking · Browser · Database · Video</text>
   </svg>
   <figcaption>Figura 1: Confronto tra l'architettura integrata di un microcontrollore (Arduino UNO) e un sistema completo a microprocessore (PC o Raspberry Pi).</figcaption>
 </figure>

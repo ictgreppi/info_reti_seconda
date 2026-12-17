@@ -1,0 +1,168 @@
+---
+title: "3.1 Dal Codice C++ al Microcontrollore: Compilazione, setup() e loop()"
+description: "Come Arduino trasforma uno sketch C++ in codice macchina nella memoria Flash, regole fondamentali di sintassi, ciclo di vita setup()/loop(), pinMode() e differenza tra errori di compilazione ed errori logici."
+---
+
+import CompilatoreCheckerSim from '/src/components/lim/CompilatoreCheckerSim.astro';
+import SetupConfigSim from '/src/components/lim/SetupConfigSim.astro';
+
+### Introduzione
+
+Nel Modulo 2 abbiamo caricato i nostri primi sketch su **Arduino UNO** premendo i pulsanti `✓ Verifica` e `→ Carica` in **Arduino IDE 2**. Ma che cosa succede davvero dietro le quinte nei pochi secondi che trascorrono tra il clic del mouse e l'accensione del primo LED sulla breadboard? Perché il microcontrollore `ATmega328P` — che in fondo è un circuito elettronico fatto di milioni di microscopici transistor capaci di distinguere soltanto `0 V` e `5 V` — riesce a capire parole inglesi come `pinMode`, `digitalWrite` o `Serial.println`?
+
+In questa prima lezione del Modulo 3 apriamo il "cofano" del linguaggio **C++ per Arduino**: vedremo il viaggio del codice sorgente fino alla memoria Flash, le regole di sintassi che il compilatore pretende con severità assoluta, la differenza tra errori di compilazione ed errori logici, e il ruolo insostituibile di `setup()` e `loop()`.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Il Viaggio dallo Sketch al Silicio: la Compilazione
+
+Un essere umano ragiona comodamente con istruzioni scritte in un **linguaggio ad alto livello** come il **C++** (quello che usiamo negli sketch `.ino`). Il microcontrollore `ATmega328P` di Arduino UNO, invece, comprende esclusivamente il **linguaggio macchina**: lunghe sequenze di bit (`0` e `1`) che corrispondono a segnali elettrici precisi eseguiti uno dopo l'altro al ritmo del clock da `16 MHz`.
+
+Il traduttore che collega questi due mondi si chiama **compilatore** (per Arduino UNO si usa `avr-g++`). Quando premi **`✓ Verifica`** oppure **`→ Carica`** nell'IDE, avvengono quattro passaggi ben precisi:
+
+1. **Pre-elaborazione:** il sistema include automaticamente la libreria core `Arduino.h` (che definisce `HIGH`, `LOW`, `OUTPUT`, `digitalWrite()`, ecc.) e sostituisce eventuali direttive `#define`.
+2. **Analisi e Compilazione:** il compilatore legge ogni singola riga del tuo codice. Se trova anche una sola virgola o parentesi fuori posto, **blocca tutto** e mostra un messaggio rosso in console.
+3. **Generazione del file binario (`.hex`):** se il codice è sintatticamente corretto, viene tradotto in istruzioni binarie ottimizzate per l'architettura AVR di `ATmega328P`.
+4. **Caricamento (*Upload*):** tramite il cavo USB e il piccolo programma *bootloader* presente sulla scheda, i byte vengono scritti nella **memoria Flash** (`32 KB`, non volatile). Da quel momento lo sketch resta memorizzato anche quando scolleghi il cavo USB.
+
+<figure class="schema-svg">
+  <svg viewBox="0 0 760 190" width="760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pipeline di compilazione dallo sketch .ino al codice macchina nella Flash di Arduino UNO">
+  <rect x="16" y="34" width="150" height="106" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.8" />
+  <text x="91" y="64" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="var(--diag-accent)">1. Sketch (.ino)</text>
+  <text x="91" y="88" text-anchor="middle" font-family="monospace" font-size="11" fill="var(--diag-text)">digitalWrite(9, HIGH);</text>
+  <text x="91" y="114" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="var(--diag-muted)">Codice C++ umano</text>
+  <line x1="166" y1="87" x2="202" y2="87" stroke="var(--diag-accent)" stroke-width="2.4" />
+  <polygon points="202,81 214,87 202,93" fill="var(--diag-accent)" />
+  <rect x="216" y="34" width="154" height="106" rx="12" fill="var(--diag-surface)" stroke="var(--diag-accent)" stroke-width="2" />
+  <text x="293" y="64" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="var(--diag-accent)">2. Compilatore</text>
+  <text x="293" y="88" text-anchor="middle" font-family="monospace" font-size="11" fill="var(--diag-text)">avr-g++ (Verifica)</text>
+  <text x="293" y="114" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="var(--diag-muted)">Controlla sintassi e tipi</text>
+  <line x1="370" y1="87" x2="406" y2="87" stroke="var(--diag-accent)" stroke-width="2.4" />
+  <polygon points="406,81 418,87 406,93" fill="var(--diag-accent)" />
+  <rect x="420" y="34" width="144" height="106" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.8" />
+  <text x="492" y="64" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="var(--diag-amber)">3. Binario (.hex)</text>
+  <text x="492" y="88" text-anchor="middle" font-family="monospace" font-size="11" fill="var(--diag-text)">10010100 00101101</text>
+  <text x="492" y="114" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="var(--diag-muted)">Istruzioni macchina</text>
+  <line x1="564" y1="87" x2="600" y2="87" stroke="var(--diag-accent)" stroke-width="2.4" />
+  <polygon points="600,81 612,87 600,93" fill="var(--diag-accent)" />
+  <rect x="614" y="34" width="130" height="106" rx="12" fill="var(--diag-surface-2)" stroke="var(--diag-green)" stroke-width="2" />
+  <text x="679" y="64" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="var(--diag-green)">4. Flash (32 KB)</text>
+  <text x="679" y="88" text-anchor="middle" font-family="monospace" font-size="11" fill="var(--diag-text)">ATmega328P</text>
+  <text x="679" y="114" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="var(--diag-muted)">Esecuzione autonoma</text>
+  <text x="380" y="170" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" fill="var(--diag-muted)">Se al passo 2 compare un errore di sintassi, la catena si ferma e nulla viene caricato sulla scheda.</text>
+  </svg>
+  <figcaption>Dallo sketch C++ alla memoria Flash di Arduino UNO: il compilatore traduce il programma in codice binario solo se la sintassi è priva di errori.</figcaption>
+</figure>
+
+#### 2. Le Cinque Regole d'Oro della Sintassi C++
+
+Il compilatore non "intuisce" cosa volevi scrivere: applica regole rigide e precise. Conoscerle fin da subito ti risparmia il 90% dei blocchi in laboratorio:
+
+* **Il punto e virgola (`;`) chiude ogni istruzione:** è l'equivalente del punto fermo in italiano. Va messo alla fine di ogni comando (`digitalWrite(9, HIGH);`), ma **non** dopo le parentesi graffe di `setup()`, `loop()`, `if` o `for`, né alla fine di `#define`.
+* **Le parentesi graffe (`{ ... }`) delimitano i blocchi di codice:** ogni graffa aperta `{` deve avere la propria gemella chiusa `}`. Usare l'indentazione corretta (2 spazi a ogni livello) — o premere `Ctrl + T` in Arduino IDE per la formattazione automatica — rende immediato accorgersi di una graffa mancante.
+* **Il C++ è *Case Sensitive*:** distingue rigorosamente tra maiuscole e minuscole. `digitalWrite`, `DigitalWrite` e `digitalwrite` per il compilatore sono tre nomi completamente diversi, e solo il primo esiste!
+* **I commenti (`//` e `/* ... */`) sono per gli esseri umani:** tutto ciò che segue `//` fino a fine riga, oppure ciò che sta tra `/*` e `*/`, viene ignorato dal compilatore e non occupa **nemmeno un byte** nella memoria di Arduino. Scrivere commenti chiari è un'abitudine da professionisti.
+* **Dichiarazione prima dell'uso:** ogni variabile o costante deve essere presentata al compilatore prima di poterla utilizzare in un'istruzione.
+
+| Tipo di errore | Quando si manifesta? | Chi se ne accorge? | Esempio concreto |
+| :--- | :--- | :--- | :--- |
+| **Errore di sintassi / compilazione** | Quando premi `✓ Verifica` o `→ Carica` | Il **compilatore** (blocca il caricamento con testo rosso) | Dimenticare `;`, scrivere `digitalwrite`, chiudere male `{ }` |
+| **Errore logico (o bug a runtime)** | Mentre Arduino esegue lo sketch sul banco | Solo **tu** osservando LED, buzzer o Monitor Seriale | Collegare il LED sul pin `9` ma scrivere `digitalWrite(8, HIGH);`, oppure dimenticare `pinMode(9, OUTPUT);` |
+
+Allenati subito a ragionare come il compilatore: in ognuno dei 5 sketch qui sotto c'è esattamente un errore di compilazione. Individua la riga sbagliata e osserva il messaggio reale che produrrebbe Arduino IDE.
+
+<CompilatoreCheckerSim />
+
+#### 3. Il Ciclo di Vita dello Sketch: `setup()` e `loop()`
+
+A differenza di un programma per PC che si avvia, calcola un risultato e si chiude, un microcontrollore è progettato per **restare acceso e lavorare all'infinito** (pensa a un semaforo stradale, a un termostato o a un sistema di allarme). Per questo ogni sketch Arduino deve contenere obbligatoriamente due funzioni speciali:
+
+1. **`void setup()` — La fase di preparazione (eseguita 1 sola volta):** parte automaticamente appena dai tensione alla scheda, carichi un nuovo sketch o premi il tasto `RESET`. Qui si configurano i pin (`pinMode`), si avvia la seriale (`Serial.begin(9600)`) e si portano gli attuatori nello stato iniziale di sicurezza.
+2. **`void loop()` — Il cuore operativo (eseguito all'infinito):** terminato `setup()`, Arduino entra in `loop()`, esegue le istruzioni dall'alto verso il basso e, raggiunta la parentesi graffa `}` finale, **riparte istantaneamente dalla prima riga di `loop()`**, migliaia di volte al secondo (salvo pause come `delay()`).
+
+```cpp
+// Struttura canonica di uno sketch Arduino ben scritto
+const int PIN_LED = 9;
+const int PIN_PULSANTE = 2;
+
+void setup() {
+  Serial.begin(9600);                   // Avvia il Monitor Seriale (una sola volta)
+  pinMode(PIN_LED, OUTPUT);             // Configura il pin 9 come uscita
+  pinMode(PIN_PULSANTE, INPUT_PULLUP);  // Configura il pin 2 con pull-up interno
+  digitalWrite(PIN_LED, LOW);           // Stato iniziale sicuro: LED spento
+}
+
+void loop() {
+  // Legge il pulsante e aggiorna il LED continuamente
+  int stato = digitalRead(PIN_PULSANTE);
+  if (stato == LOW) {
+    digitalWrite(PIN_LED, HIGH);
+  } else {
+    digitalWrite(PIN_LED, LOW);
+  }
+}
+```
+
+#### 4. Cosa Succede se Dimentichi o Sbagli `pinMode()`?
+
+Uno degli **errori logici** più insidiosi per chi inizia — perché il compilatore **non segnala alcun errore!** — riguarda `pinMode()` dentro `setup()`. All'accensione, per sicurezza elettrica, tutti i pin di Arduino UNO partono impostati come `INPUT`.
+
+* Se **dimentichi `pinMode(PIN_LED, OUTPUT)`** e poi chiami `digitalWrite(PIN_LED, HIGH)`, il pin resta in ingresso e il comando `HIGH` non fa altro che attivare la resistenza interna di pull-up (`~20–30 kΩ`): il LED si accende con una **luce fioca quasi invisibile**!
+* Se invece imposti per errore un pulsante come **`OUTPUT`** e lo premi collegandolo a `GND` o `+5 V`, crei un **cortocircuito diretto** sul pin del microcontrollore.
+
+Verifica tu stesso questi effetti nel simulatore interattivo qui sotto:
+
+<SetupConfigSim />
+
+:::tip[Idea chiave]
+Il **compilatore** controlla soltanto che la grammatica del C++ sia rispettata (errori di sintassi). Se il codice compila senza errori rossi, **non significa ancora che il circuito funzionerà bene**: la correttezza della logica (`pinMode`, numeri di pin, condizioni) resta sempre responsabilità del programmatore!
+:::
+
+:::caution[Errore tipico in verifica]
+Attenzione a leggere i messaggi d'errore del compilatore: quando dimentichi un punto e virgola (`;`) alla riga `12`, il compilatore spesso segnala `error: expected ';' before ...` sulla **riga `13`** (la prima riga in cui si accorge che l'istruzione precedente non era finita). Quando cerchi un errore di sintassi, controlla sempre **sia la riga indicata sia quella immediatamente sopra**!
+:::
+
+:::tip[Esperienza di Laboratorio]
+Metterai alla prova la struttura pulita dello sketch, la configurazione di ingressi/uscite e il debug tramite Monitor Seriale nel [Lab 3.1 — Centralina Allarme a Soglie con if/else e Logica Booleana](/info_reti_seconda/lezioni/03-programmazione-arduino/lab/01-centralina-allarme-soglie/).
+:::
+
+---
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Qual è la differenza tra un <em>errore di compilazione</em> e un <em>errore logico</em> in Arduino IDE 2?</summary>
+  <p>L'<strong>errore di compilazione</strong> è una violazione delle regole del C++ (es. <code>;</code> mancante, graffa aperta, nome scritto male): il compilatore lo blocca subito e non carica nulla sulla scheda. L'<strong>errore logico</strong> si verifica in uno sketch che compila correttamente, ma si comporta in modo sbagliato sul banco (es. <code>pinMode()</code> dimenticato o pin sbagliato).</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Aggiungere molti commenti <code>//</code> ben scritti rallenta l'esecuzione dello sketch e consuma memoria Flash su Arduino UNO.</summary>
+  <p><strong>Falso.</strong> I commenti vengono eliminati completamente dal compilatore prima di generare il file binario <code>.hex</code>: non occupano nemmeno un byte nella memoria di Arduino e non rallentano di un solo microsecondo il programma.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Un LED collegato correttamente al pin <code>9</code> con resistore da <code>220 Ω</code> compila senza errori, ma quando esegue <code>digitalWrite(9, HIGH);</code> emette solo un debolissimo bagliore appena visibile al buio. Qual è la causa più probabile nel codice?</summary>
+  <p>Manca l'istruzione <code>pinMode(9, OUTPUT);</code> dentro <code>setup()</code>. Poiché i pin partono in <code>INPUT</code> di default, <code>digitalWrite(9, HIGH)</code> attiva solo il resistore interno di pull-up (decine di kΩ), lasciando passare una corrente minuscola.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Compilazione:** traduce lo sketch C++ (`.ino`) in linguaggio macchina binario (`.hex`) salvato nella memoria **Flash** (`32 KB`) di `ATmega328P`.
+* **Regole di sintassi:** ogni istruzione termina con `;`, i blocchi sono racchiusi tra `{ }`, il linguaggio è *case sensitive* e i commenti `//` non consumano memoria.
+* **Due tipi di errori:** gli errori di sintassi bloccano la compilazione nell'IDE; gli errori logici passano la compilazione ma provocano comportamenti errati sul circuito.
+* **Ciclo di vita:** `setup()` gira una sola volta all'avvio per configurare pin e seriale; `loop()` si ripete all'infinito governando il comportamento continuo del sistema.
+* **Sicurezza di `pinMode()`:** dichiarare sempre esplicitamente `OUTPUT`, `INPUT` o `INPUT_PULLUP` evita LED debolissimi e pericolosi cortocircuiti sui pulsanti.
+
+---
+
+### Glossario
+
+* **Bootloader:** Piccolo programma precaricato nella memoria Flash di Arduino UNO che consente di ricevere nuovi sketch tramite la porta USB senza programmatori hardware esterni.
+* **Case Sensitive:** Proprietà di un linguaggio di programmazione che considera lettere maiuscole e minuscole come caratteri distinti (`pinMode` ≠ `pinmode`).
+* **Compilatore:** Software (per Arduino UNO: `avr-g++`) che verifica la sintassi del codice sorgente C++ e lo traduce in codice macchina binario eseguibile dal microcontrollore.
+* **Errore Logico (Bug):** Difetto nella progettazione o nella logica del programma che non impedisce la compilazione ma produce un comportamento diverso da quello atteso.
+* **Sketch:** Il termine utilizzato nell'ecosistema Arduino per indicare un programma sorgente scritto in C++ (file con estensione `.ino`).

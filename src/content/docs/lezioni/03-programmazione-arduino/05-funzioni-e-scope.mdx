@@ -1,0 +1,151 @@
+---
+title: "3.5 Funzioni, Parametri e Scope delle Variabili"
+description: "Programmazione modulare su Arduino: definire e chiamare funzioni void o con valore di ritorno (return), passaggio di parametri e visibilità delle variabili (scope globale vs locale)."
+---
+
+import ScopeFunzioniSim from '/src/components/lim/ScopeFunzioniSim.astro';
+
+### Introduzione
+
+Ripensa allo sketch del LED RGB che hai scritto nel Modulo 2 (`Lab 2.2`): per accendere 6 colori diversi hai dovuto ripetere 6 volte le stesse tre righe di `analogWrite(PIN_R, ...); analogWrite(PIN_G, ...); analogWrite(PIN_B, ...);`! Quando un programma cresce fino a 150 o 200 righe, scrivere tutto dentro `loop()` lo trasforma in un muro di codice impossibile da leggere e da correggere.
+
+I programmatori professionisti applicano la strategia del **divide et impera** (*dividi e conquista*): spezzano un problema grande in piccoli blocchi indipendenti dotati di un nome chiaro, chiamati **funzioni**. In questa lezione impariamo a creare le nostre funzioni personalizzate, a passare loro dei dati (**parametri**), a ricevere un risultato (**`return`**) e a capire dove nascono e muoiono le variabili in memoria (**scope**).
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Perché Creare Funzioni Personalizzate?
+
+In realtà usi funzioni dal primo giorno di Arduino: `pinMode()`, `digitalWrite()`, `analogRead()`, `delay()` e persino `setup()` e `loop()` sono tutte **funzioni**. Una funzione è un sottoprogramma dotato di un nome che raggruppa una sequenza di istruzioni dedicata a un compito preciso.
+
+Scrivere funzioni proprie porta tre vantaggi immediati:
+1. **Leggibilità:** leggere `impostaColore(255, 180, 0);` dentro `loop()` racconta subito l'intenzione del codice molto meglio di tre `analogWrite()` sparsi.
+2. **Riutilizzo (zero copia-incolla):** scrivi il codice una volta sola e lo richiami in dieci punti diversi dello sketch.
+3. **Manutenzione semplice:** se scopri un bug o cambi logica, modifichi **un solo punto** e tutto il programma si aggiorna automaticamente.
+
+#### 2. Anatomia di una Funzione: `void`, Parametri e `return`
+
+Ogni funzione C++ ha una firma precisa composta da quattro elementi: **tipo di ritorno**, **nome**, **lista di parametri tra `(...)`** e **corpo tra `{ ... }`**.
+
+```cpp
+// 1) Funzione SENZA valore di ritorno (void) ma CON 3 parametri in ingresso
+void impostaColore(int r, int g, int b) {
+  analogWrite(PIN_R, r);
+  analogWrite(PIN_G, g);
+  analogWrite(PIN_B, b);
+}
+
+// 2) Funzione CON valore di ritorno (float) e 1 parametro in ingresso
+float convertiInVolt(int letturaAdc) {
+  float tensione = letturaAdc * (5.0 / 1023.0);
+  return tensione;   // Restituisce il risultato al chiamante
+}
+```
+
+Come si richiamano dentro `loop()`?
+```cpp
+void loop() {
+  impostaColore(255, 0, 128);             // Chiamata a funzione void
+  int grezzo = analogRead(A0);
+  float v = convertiInVolt(grezzo);       // Cattura il valore restituito da return
+  Serial.println(v);
+}
+```
+
+| Tipo di funzione | Parola chiave davanti al nome | Restituisce un valore? | Esempio tipico su Arduino |
+| :--- | :--- | :--- | :--- |
+| **Azione / Procedura** | `void` (*vuoto*) | No (esegue un'azione hardware o stampa) | `void accendiSemaforoRosso()`, `void impostaColore(int r, int g, int b)` |
+| **Calcolo / Lettura** | `int`, `float`, `bool`, ... | Sì, tramite l'istruzione **`return`** | `float leggiTensione(int pin)`, `bool isBuio(int soglia)` |
+
+#### 3. Passaggio dei Parametri per Valore
+
+Quando chiami `convertiInVolt(grezzo)`, Arduino **copia** il contenuto di `grezzo` dentro il parametro `letturaAdc`. Questo meccanismo si chiama **passaggio per valore**: la funzione lavora sulla propria copia privata, quindi modificare il parametro dentro la funzione **non altera** la variabile originale di chi l'ha chiamata.
+
+<figure class="schema-svg">
+  <svg viewBox="0 0 740 190" width="740" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flusso di chiamata di una funzione con parametri in ingresso e valore di ritorno return">
+  <rect x="20" y="34" width="200" height="122" rx="12" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.8" />
+  <text x="120" y="60" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="800" fill="var(--diag-accent)">Chiamante: loop()</text>
+  <text x="120" y="88" text-anchor="middle" font-family="monospace" font-size="11.5" fill="var(--diag-text)">int grezzo = 512;</text>
+  <text x="120" y="112" text-anchor="middle" font-family="monospace" font-size="11.5" fill="var(--diag-amber)">v = converti(grezzo);</text>
+  <text x="120" y="138" text-anchor="middle" font-family="monospace" font-size="11.5" fill="var(--diag-green)">// ora v = 2.50 V</text>
+  <line x1="220" y1="68" x2="314" y2="68" stroke="var(--diag-amber)" stroke-width="2.4" />
+  <polygon points="314,62 326,68 314,74" fill="var(--diag-amber)" />
+  <text x="272" y="58" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-amber)">copia 512</text>
+  <rect x="328" y="24" width="390" height="142" rx="12" fill="var(--diag-surface-2)" stroke="var(--diag-accent)" stroke-width="2" />
+  <text x="523" y="50" text-anchor="middle" font-family="monospace" font-size="12.5" font-weight="800" fill="var(--diag-accent)">float converti(int letturaAdc)</text>
+  <rect x="348" y="64" width="350" height="84" rx="8" fill="var(--diag-surface)" stroke="var(--diag-border)" stroke-width="1.4" />
+  <text x="523" y="88" text-anchor="middle" font-family="monospace" font-size="11.5" fill="var(--diag-text)">float tensione = letturaAdc * (5.0 / 1023.0);</text>
+  <text x="523" y="112" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="800" fill="var(--diag-green)">return tensione;  // 2.50</text>
+  <text x="523" y="136" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="var(--diag-muted)">letturaAdc e tensione sono LOCALI: spariscono all'uscita</text>
+  <line x1="328" y1="126" x2="232" y2="126" stroke="var(--diag-green)" stroke-width="2.4" />
+  <polygon points="232,120 220,126 232,132" fill="var(--diag-green)" />
+  <text x="274" y="116" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="var(--diag-green)">return 2.50</text>
+  </svg>
+  <figcaption>Scambio dati tra chiamante e funzione: i parametri entrano come copie, la funzione elabora in uno spazio locale e restituisce il risultato con return.</figcaption>
+</figure>
+
+#### 4. Scope delle Variabili: Memoria Globale vs Memoria Locale
+
+Lo **scope** (ambito di visibilità) stabilisce **in quali punti dello sketch una variabile esiste e può essere letta o modificata**, e **per quanto tempo sopravvive in SRAM**. La regola fondamentale ruota tutta attorno alle parentesi graffe `{ ... }`:
+
+* **Variabili Globali:** dichiarate **fuori da tutte le funzioni** (in cima allo sketch, sopra `setup()`). Sono visibili ovunque (`setup()`, `loop()` e tutte le tue funzioni) e conservano il loro valore tra un giro e l'altro di `loop()`. Sono utili per lo stato condiviso (es. un contatore totale o il tempo di riferimento di `millis()`), ma non bisogna abusarne per non creare confusione.
+* **Variabili Locali:** dichiarate **dentro una funzione** (o dentro un `for` / `if`). Nascono quando Arduino entra nel blocco `{` e vengono **distrutte automaticamente** appena raggiunge la graffa chiusa `}` liberando subito SRAM! Nessun'altra funzione può vederle.
+
+Segui passo dopo passo nel simulatore qui sotto come Arduino salta dentro e fuori dalle funzioni, osservando quali variabili sopravvivono nella **Memoria Globale** e quali nascono e muoiono nella **Memoria Locale**:
+
+<ScopeFunzioniSim />
+
+:::tip[Idea chiave]
+Più piccole e focalizzate sono le tue funzioni, più semplice diventa trovare i problemi. Come buona regola pratica: se dentro `loop()` ti accorgi di aver scritto un blocco di 15 righe che fa un compito riconoscibile (es. *"imposta i 5 LED del semaforo"*), estrailo subito in una funzione dal nome parlante come `mostraFaseAutoVerde()`.
+:::
+
+:::caution[Errore tipico in verifica]
+Tre errori frequentissimi su funzioni e scope:
+1. Provare a usare in `loop()` una variabile locale creata dentro `setup()` o dentro un'altra funzione → errore del compilatore: `'nomeVar' was not declared in this scope`.
+2. Dimenticare di **chiamare** la funzione: scrivere `void lampeggia() { ... }` in fondo allo sketch non la esegue da sola! Devi invocarla dentro `loop()` scrivendo `lampeggia();` (con le parentesi tonde `()`!).
+3. Dichiarare una nuova variabile locale con lo **stesso nome** di una globale (`int totale = 10;` dentro una funzione): la locale "oscura" (*shadowing*) la globale e finisci per modificare la variabile sbagliata!
+:::
+
+:::tip[Esperienza di Laboratorio]
+Metterai subito in pratica la scomposizione modulare in funzioni dedicate combinate con `switch / case` nel [Lab 3.3 — Semaforo Pedonale a Fasi con Funzioni e switch / case](/info_reti_seconda/lezioni/03-programmazione-arduino/lab/03-semaforo-pedonale-funzioni/).
+:::
+
+---
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Qual è la differenza tra una funzione dichiarata con <code>void</code> e una funzione dichiarata con <code>int</code>?</summary>
+  <p>Una funzione <code>void</code> esegue un'azione (es. accendere LED o stampare sulla seriale) e <strong>non restituisce alcun valore</strong>. Una funzione <code>int</code> calcola un risultato intero e deve terminare con l'istruzione <code>return valore;</code> per consegnarlo al chiamante.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Una variabile dichiarata dentro <code>setup()</code> è automaticamente visibile anche dentro <code>loop()</code> perché <code>setup()</code> viene eseguito per primo.</summary>
+  <p><strong>Falso.</strong> Ogni variabile dichiarata dentro le parentesi graffe <code>&#123; ... &#125;</code> di <code>setup()</code> è <strong>locale</strong> a <code>setup()</code> e viene distrutta appena <code>setup()</code> finisce. Se deve essere usata anche in <code>loop()</code>, va dichiarata come <strong>globale</strong> sopra <code>setup()</code>.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Uno studente scrive una funzione:<br /><code>void raddoppia(int n) &#123; return n * 2; &#125;</code><br />ma il compilatore segnala un errore. Come va corretta?</summary>
+  <p>Ha dichiarato il tipo di ritorno come <code>void</code> (che vieta di restituire valori) ma poi ha scritto <code>return n * 2;</code>! Deve sostituire <code>void</code> con <code>int</code>: <code>int raddoppia(int n) &#123; return n * 2; &#125;</code>.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Modularità:** le funzioni suddividono uno sketch complesso in blocchi piccoli, riutilizzabili e dal nome chiaro.
+* **`void` vs `return`:** usa `void` per azioni hardware/stampe senza risultato di ritorno; usa un tipo (`int`, `float`, `bool`) + `return` per calcoli e letture.
+* **Parametri:** permettono di passare dati in ingresso alla funzione (es. `impostaColore(r, g, b)`), rendendola flessibile e riutilizzabile.
+* **Scope globale:** variabili dichiarate fuori dalle funzioni; visibili ovunque e persistenti tra i cicli di `loop()`.
+* **Scope locale:** variabili dichiarate dentro un blocco `{ }`; esistono solo in quel blocco e vengono distrutte automaticamente all'uscita risparmiando SRAM.
+
+---
+
+### Glossario
+
+* **Chiamata di Funzione:** Istruzione (es. `impostaColore(255, 0, 0);`) che sospende momentaneamente il punto corrente, esegue il codice della funzione e poi ritorna all'istruzione successiva.
+* **Parametro:** Variabile locale elencata tra le parentesi tonde della funzione che riceve i dati passati dal chiamante al momento dell'invocazione.
+* **`return`:** Parola chiave che termina immediatamente l'esecuzione della funzione e restituisce un valore al codice che l'ha chiamata.
+* **Scope (Ambito di Visibilità):** Porzione del programma in cui una variabile è accessibile ed esiste in memoria.
+* **`void`:** Tipo speciale del C++ che indica l'assenza di un valore di ritorno in una funzione.

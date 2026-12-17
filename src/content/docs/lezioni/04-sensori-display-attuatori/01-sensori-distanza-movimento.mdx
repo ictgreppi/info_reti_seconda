@@ -1,0 +1,140 @@
+---
+title: "4.1 Sensori di Distanza e Movimento: HC-SR04 e PIR"
+description: "Misura di distanza tramite eco ultrasonoro con il sensore HC-SR04 (TRIG, ECHO, pulseIn() e formula della velocità del suono) e rilevamento di presenze con il sensore a infrarossi passivi PIR."
+---
+
+import UltrasuoniSim from '/src/components/lim/UltrasuoniSim.astro';
+
+### Introduzione
+
+Come fa un'auto in retromarcia a sapere che mancano `20 cm` al muro? E come fa la luce di un corridoio o di un giardino ad accendersi da sola appena entra qualcuno? In entrambi i casi il microcontrollore ha bisogno di "occhi" elettronici capaci di percepire gli ostacoli o la presenza di persone senza alcun contatto fisico.
+
+In questa prima lezione del Modulo 4 studiamo i due sensori spaziali più diffusi nel nostro kit di laboratorio: il **sensore a ultrasuoni `HC-SR04`**, che misura con precisione la distanza in centimetri, e il **sensore `PIR`**, che rileva il movimento di persone o animali tramite il calore infrarosso.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Il Sensore a Ultrasuoni `HC-SR04`: Come un Pipistrello
+
+Il modulo **`HC-SR04`** ha un aspetto inconfondibile: sembra una coppia di piccoli occhi argentati. Uno è un **trasmettitore** di ultrasuoni (onde sonore a `40 kHz`, ben oltre la soglia di `20 kHz` dell'udito umano), l'altro è un **ricevitore**. Il suo funzionamento ricalca esattamente il sonar dei pipistrelli e dei delfini:
+
+1. Arduino invia un brevissimo impulso di avvio (`10 microsecondi`) sul pin **`TRIG`** (*Trigger*, grilletto).
+2. Il trasmettitore emette una raffica di 8 impulsi ultrasonori che viaggiano nell'aria alla **velocità del suono** (`≈ 343 m/s` a `20 °C`, ovvero **`0,0343 cm/µs`**).
+3. Quando l'onda colpisce un ostacolo, rimbalza indietro come un'eco e raggiunge il ricevitore.
+4. Il sensore tiene il pin **`ECHO`** allo stato **`HIGH`** esattamente per tutto il **tempo di volo** (andata + ritorno) espresso in microsecondi (`µs`).
+
+Poiché l'onda percorre la distanza **due volte** (dal sensore all'ostacolo e ritorno), per ottenere la distanza in centimetri dobbiamo dividere il percorso totale per `2`:
+
+<div class="formula-box">
+  distanza (cm) = (durata<sub>µs</sub> · 0,0343) / 2
+</div>
+
+Il campo di misura affidabile dell'`HC-SR04` va da **`2 cm` fino a `400 cm`** (`4 metri`). Sotto i `2 cm` le onde si sovrappongono; oltre i `400 cm` l'eco torna troppo debole per essere rilevata.
+
+| Pin `HC-SR04` | Collegamento su Arduino UNO | Funzione |
+| :--- | :--- | :--- |
+| **`VCC`** | Rail rosso **`+5 V`** | Alimentazione del modulo |
+| **`TRIG`** | Un pin digitale `OUTPUT` (es. `D6`) | Riceve da Arduino l'impulso di avvio da `10 µs` |
+| **`ECHO`** | Un pin digitale `INPUT` (es. `D7` o `D10`) | Restituisce un impulso `HIGH` lungo quanto il tempo di volo |
+| **`GND`** | Rail blu **`GND`** | Massa comune (`0 V`) |
+
+#### 2. La Funzione `pulseIn()` e la Lettura in C++
+
+Come fa Arduino a cronometrare in microsecondi quanto resta alto il pin `ECHO`? Con una funzione integrata semplicissima: **`pulseIn(pin, HIGH, timeout)`**. Essa attende che il pin salga a `HIGH`, avvia un cronometro interno in microsecondi e si ferma appena il pin torna a `LOW`, restituendo la durata come **`unsigned long`**.
+
+Inserire un **`timeout`** (ad esempio `30000 µs` = `30 ms`, che corrisponde a circa `5 metri`) è una scelta professionale fondamentale: se non c'è alcun ostacolo davanti al sensore, senza timeout `pulseIn()` bloccherebbe Arduino per un intero secondo!
+
+```cpp
+const int PIN_TRIG = 6;
+const int PIN_ECHO = 7;
+
+float misuraDistanzaCm() {
+  // 1) Pulizia breve del pin TRIG e impulso di avvio da 10 microsecondi
+  digitalWrite(PIN_TRIG, LOW);
+  delayMicroseconds(2);
+  digitalWrite(PIN_TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(PIN_TRIG, LOW);
+
+  // 2) Misura il tempo di volo (timeout 30000 us ≈ 5 metri max)
+  unsigned long durata = pulseIn(PIN_ECHO, HIGH, 30000);
+  if (durata == 0) {
+    return 999.0; // Nessun ostacolo rilevato entro la portata
+  }
+
+  // 3) Converte i microsecondi in centimetri (diviso 2 per andata+ritorno)
+  return (durata * 0.0343) / 2.0;
+}
+```
+
+Sperimenta subito il volo dell'onda sonora nel simulatore qui sotto: sposta l'ostacolo, invia l'impulso `TRIG` e verifica in diretta come varia il tempo di volo `pulseIn()` e la formula della distanza:
+
+<UltrasuoniSim />
+
+#### 3. Il Sensore di Movimento `PIR` (Infrarossi Passivi)
+
+Il sensore **`PIR`** (*Passive Infrared*, riconoscibile dalla cupola bianca sfaccettata a lente di Fresnel) funziona in modo completamente diverso dall'`HC-SR04`: **non emette nulla**, ma osserva passivamente la **radiazione infrarossa (calore)** emessa dal corpo umano o da animali in movimento.
+
+Quando una persona attraversa il suo campo visivo, la variazione di calore tra i settori della lente fa scattare l'elettronica interna del modulo, che porta il pin **`OUT`** a **`HIGH` (`3,3–5 V`)** per alcuni secondi e poi lo riporta a **`LOW` (`0 V`)**.
+
+Dal punto di vista del codice su Arduino, **un sensore `PIR` si legge esattamente come un pulsante** (con `pinMode(PIN_PIR, INPUT)` e `digitalRead(PIN_PIR) == HIGH`)!
+
+| Caratteristica | Sensore Ultrasuoni `HC-SR04` | Sensore Movimento `PIR` |
+| :--- | :--- | :--- |
+| **Cosa misura** | Distanza esatta di un ostacolo (`2–400 cm`) | Presenza / movimento di corpi caldi (persone, animali) |
+| **Principio fisico** | Eco di onde sonore a `40 kHz` (attivo) | Variazione radiazione infrarossa termica (passivo) |
+| **Tipo di segnale** | Impulso temporale (`TRIG` + `ECHO` con `pulseIn`) | Uscita digitale pronta (`HIGH` = movimento, `LOW` = quiete) |
+| **Pin digitali usati** | `2` pin (`TRIG` + `ECHO`) | `1` solo pin (`OUT`) |
+| **Uso tipico** | Sensori parcheggio, varco porta, robot evita-ostacoli | Luci automatiche di corridoio, allarmi antintrusione |
+
+:::tip[Idea chiave]
+Scegli **`HC-SR04`** quando vuoi sapere **a quanti centimetri** si trova un oggetto (anche freddo o immobile, come una mano o un muro). Scegli **`PIR`** quando ti basta sapere **se qualcuno si sta muovendo** nella stanza con un solo pin digitale!
+:::
+
+:::caution[Errore tipico in verifica]
+Due errori classici con l'`HC-SR04`:
+1. **Dimenticare di dividere per `2`** nella formula `distanza = (durata * 0.0343) / 2.0`: otterresti esattamente il **doppio** della distanza reale perché `pulseIn()` misura sia l'andata sia il ritorno!
+2. **Confondere `delay(10)` con `delayMicroseconds(10)`** sull'impulso `TRIG`: `10 ms` è mille volte più lungo dei `10 µs` richiesti dal datasheet.
+:::
+
+:::tip[Esperienza di Laboratorio]
+Metti subito alla prova l'`HC-SR04` realizzando un vero sistema di assistenza al parcheggio nel [Lab 4.1 — Sensore di Parcheggio Smart](/info_reti_seconda/lezioni/04-sensori-display-attuatori/lab/01-parcheggio-smart-ultrasuoni/)!
+:::
+
+---
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Calcolo rapido:</strong> Il pin <code>ECHO</code> di un <code>HC-SR04</code> restituisce una durata di <code>1166 µs</code>. A quale distanza approssimativa (in cm) si trova l'ostacolo?</summary>
+  <p>Applichiamo la formula: <code>distanza = (1166 × 0,0343) / 2 ≈ 39,99 / 2 ≈ 20 cm</code>.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Il sensore <code>PIR</code> riesce a misurare con precisione al centimetro la distanza di una scatola di cartone ferma sul tavolo.</summary>
+  <p><strong>Falso.</strong> Il sensore <code>PIR</code> rileva soltanto il <strong>movimento di corpi caldi</strong> (radiazione infrarossa) restituendo un semplice segnale binario <code>HIGH/LOW</code>; non misura distanze e non rileva oggetti fermi a temperatura ambiente.</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Uno studente scrive <code>float d = durata * 0.0343;</code> e posiziona un libro a <code>30 cm</code> dal sensore, ma il Monitor Seriale stampa <code>60.0 cm</code>. Cosa ha dimenticato?</summary>
+  <p>Ha dimenticato di <strong>dividere per <code>2</code></strong>! La durata misurata da <code>pulseIn()</code> include sia il tragitto di andata sia quello di ritorno dell'onda ultrasonora.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Ultrasuoni `HC-SR04`:** emette un impulso sonoro a `40 kHz` dopo un comando `TRIG` di `10 µs` e cronometra l'eco sul pin `ECHO` tramite `pulseIn()`.
+* **Formula della distanza:** `distanza = (durata × 0,0343) / 2` (portata utile `2–400 cm`, usare sempre un timeout come `30000 µs`).
+* **Sensore `PIR`:** rileva passivamente variazioni di calore infrarosso emesso da corpi in movimento e fornisce un'uscita digitale diretta `HIGH` / `LOW` su un solo pin.
+* **Scelta del sensore:** `HC-SR04` per misure metriche precise (parcheggio, varco porta); `PIR` per presenza e accensione luci automatiche.
+
+---
+
+### Glossario
+
+* **`HC-SR04`:** Modulo sensore a ultrasuoni a 4 pin (`VCC`, `TRIG`, `ECHO`, `GND`) capace di misurare distanze tra `2 cm` e `400 cm`.
+* **`PIR` (*Passive Infrared*):** Sensore che rileva il movimento di persone o animali percependo le variazioni di radiazione infrarossa termica nell'ambiente.
+* **`pulseIn(pin, stato, timeout)`:** Funzione core di Arduino che misura in microsecondi la durata di un impulso `HIGH` o `LOW` su un pin digitale.
+* **Ultrasuoni:** Onde sonore con frequenza superiore ai `20 kHz`, non udibili dall'orecchio umano (l'`HC-SR04` lavora a `40 kHz`).

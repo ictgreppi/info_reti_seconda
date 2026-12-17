@@ -1,0 +1,184 @@
+---
+title: "3.7 Tempo Non Bloccante con millis() e Antirimbalzo"
+description: "Superare i limiti bloccanti di delay() su Arduino UNO: eseguire due compiti paralleli con l'orologio interno millis() e unsigned long, e gestire il rimbalzo meccanico dei pulsanti (debounce software)."
+---
+
+import LoopDebounceSim from '/src/components/lim/LoopDebounceSim.astro';
+import MillisTimelineSim from '/src/components/lim/MillisTimelineSim.astro';
+
+### Introduzione
+
+Finora, ogni volta che volevamo far lampeggiare un LED ogni secondo, abbiamo scritto `delay(1000);`. È un comando comodissimo per i primi esperimenti, ma nasconde un difetto enorme: **mentre Arduino esegue `delay(1000)`, il microcontrollore si "congela"** e smette completamente di fare qualsiasi altra cosa! Se durante quel secondo premi un pulsante di emergenza o vuoi far lampeggiare un secondo LED a un ritmo diverso, Arduino semplicemente **non ti sente**.
+
+Come fanno allora i dispositivi reali (come il cruscotto di un'auto o una lavatrice) a far lampeggiare una spia e allo stesso tempo reagire all'istante a un pulsante? E perché un pulsante premuto una sola volta viene talvolta contato 4 o 5 volte? In questa ultima lezione del Modulo 3 scopriamo le due tecniche essenziali per rendere reattivi i nostri sketch: la temporizzazione non bloccante con **`millis()`** e il **debounce software**.
+
+---
+
+### Sviluppo dell'Argomento
+
+#### 1. Perché `delay()` Congela Arduino (e l'Analogia dell'Orologio da Cucina)
+
+Immagina di mettere la pasta sul fuoco per 10 minuti e nel frattempo voler rispondere subito se suona il campanello di casa:
+* **Approccio `delay()`:** ti siedi davanti alla pentola fissando la clessidra per 10 minuti con le cuffie antirumore. Se qualcuno suona alla porta, **non lo senti** finché la pasta non è pronta!
+* **Approccio `millis()`:** guardi l'orologio sul muro quando metti la pasta (`tempoInizio = 12:00`), poi continui liberamente a muoverti per casa controllando il campanello. Ogni pochi istanti dai un'occhiata rapida all'orologio: *"sono passati 10 minuti da `tempoInizio`?"*. Se no, prosegui subito; se sì, scoli la pasta e aggiorni l'orario di riferimento!
+
+Su Arduino UNO esiste già quell'orologio sul muro: si chiama **`millis()`**. È una funzione di sistema che restituisce il numero di **millisecondi trascorsi dall'accensione** (o dall'ultimo reset) come intero **`unsigned long`** (32 bit senza segno, capace di contare fino a quasi 50 giorni continui).
+
+#### 2. Lo Schema Fondamentale di `millis()` per Due Compiti Paralleli
+
+Per eseguire un'azione periodica **senza mai bloccare `loop()`**, segui sempre questa formula in 3 passi:
+
+<div class="formula-box">
+  if (millis() - tempoPrecedente &gt;= intervallo) &#123; tempoPrecedente = millis(); /* esegui azione */ &#125;
+</div>
+
+1. **Memorizzi l'istante corrente:** `unsigned long ora = millis();`
+2. **Calcoli quanto tempo è passato** con una sottrazione: `ora - ultimoCambio >= intervallo`.
+3. **Solo quando il tempo è scaduto**, aggiorni `ultimoCambio = ora;` ed esegui l'azione (es. inverti lo stato del LED).
+
+Il bello di questo schema è che puoi affiancare facilmente **due (o più) compiti indipendenti** dentro lo stesso `loop()`: un LED che lampeggia ogni `500 ms`, un secondo LED ogni `1200 ms` e un pulsante che risponde all'istante!
+
+```cpp
+// Due LED indipendenti + pulsante istantaneo SENZA alcun delay()!
+const int LED_1 = 8;
+const int LED_2 = 9;
+const int PIN_BTN = 2;
+
+unsigned long ultimoLed1 = 0;
+unsigned long ultimoLed2 = 0;
+bool statoLed1 = LOW;
+bool statoLed2 = LOW;
+
+void setup() {
+  pinMode(LED_1, OUTPUT);
+  pinMode(LED_2, OUTPUT);
+  pinMode(PIN_BTN, INPUT_PULLUP);
+  Serial.begin(9600);
+}
+
+void loop() {
+  unsigned long ora = millis();
+
+  // Compito 1: LED 1 cambia stato ogni 500 ms
+  if (ora - ultimoLed1 >= 500) {
+    ultimoLed1 = ora;
+    statoLed1 = !statoLed1;
+    digitalWrite(LED_1, statoLed1);
+  }
+
+  // Compito 2: LED 2 cambia stato ogni 1200 ms
+  if (ora - ultimoLed2 >= 1200) {
+    ultimoLed2 = ora;
+    statoLed2 = !statoLed2;
+    digitalWrite(LED_2, statoLed2);
+  }
+
+  // Compito 3: il pulsante viene controllato migliaia di volte al secondo!
+  if (digitalRead(PIN_BTN) == LOW) {
+    Serial.println("Pulsante premuto in tempo reale!");
+  }
+}
+```
+
+Confronta subito la differenza nel simulatore interattivo qui sotto: premi ripetutamente **`PREMI PULSANTE`** prima in **Modalità `millis()`** e poi in **Modalità `delay()`** per vedere quante pressioni vengono perse quando la CPU è bloccata!
+
+<MillisTimelineSim />
+
+| Aspetto | `delay(ms)` | `millis()` |
+| :--- | :--- | :--- |
+| **Stato della CPU durante l'attesa** | **Bloccata** (non legge sensori né pulsanti) | **Libera** (`loop()` gira migliaia di volte al secondo) |
+| **Tipo di variabile richiesto** | Nessuna variabile di tempo | **`unsigned long`** obbligatorio |
+| **Più compiti con ritmi diversi** | Impossibile senza interferenze | Semplice: un `unsigned long` per ogni compito |
+| **Quando usarlo** | Solo in rapidi test di base o brevi pause in `setup()` | In tutti i progetti interattivi con pulsanti e più attuatori |
+
+#### 3. Il Rimbalzo Meccanico (*Bouncing*) e l'Antirimbalzo Software (*Debounce*)
+
+Una volta tolto `delay()`, scoprirai un fenomeno fisico curioso legato ai pulsanti reali (già accennato nella lezione `2.5`): quando premi un pulsante tattile **una sola volta**, le due lamelle metalliche interne non si chiudono in modo pulito, ma **rimbalzano elasticamente** aprendosi e chiudendosi 3–6 volte nel giro di `5–20 millisecondi`.
+
+Il tuo dito non se ne accorge, ma il microcontrollore da `16 MHz` è così veloce da leggere tutti quei micro-impulsi! Risultato: premi 1 volta il pulsante per accendere una lampada o incrementare un contatore, ma Arduino vede 4 pressioni e il LED resta spento (o il contatore salta da `0` a `4`)!
+
+La soluzione software si chiama **debounce (antirimbalzo)** e sfrutta proprio **`millis()`**: dopo aver rilevato una pressione valida, **ignoriamo** eventuali altri cambiamenti del pulsante per una breve finestra di sicurezza di circa **`50 ms`** (il tempo necessario alle lamelle per stabilizzarsi):
+
+```cpp
+const unsigned long TEMPO_DEBOUNCE = 50; // 50 millisecondi di filtro
+unsigned long ultimaPressione = 0;
+bool ultimoStatoBtn = HIGH;              // INPUT_PULLUP: a riposo è HIGH
+bool statoLampada = LOW;
+
+void controllaPulsante() {
+  bool statoAttuale = digitalRead(PIN_BTN);
+  unsigned long ora = millis();
+
+  // Rileva il momento esatto in cui il pulsante viene premuto (da HIGH a LOW)
+  // solo se sono passati almeno 50 ms dall'ultima pressione valida
+  if (ultimoStatoBtn == HIGH && statoAttuale == LOW && (ora - ultimaPressione >= TEMPO_DEBOUNCE)) {
+    ultimaPressione = ora;
+    statoLampada = !statoLampada;        // Inverte la lampada una sola volta!
+    digitalWrite(LED_LAMPADA, statoLampada);
+  }
+  ultimoStatoBtn = statoAttuale;
+}
+```
+
+*Nota pratica sul banco:* in questa versione semplificata a finestra di blocco (*lockout*), anche al **rilascio** del pulsante le lamelle possono rimbalzare per alcuni millisecondi; usare una finestra leggermente più ampia (es. **`150–200 ms`**) — oppure controllare la stabilità anche sul rilascio — evita eventuali doppi scatti quando togli il dito dal tasto.
+
+Osserva nel simulatore qui sotto cosa vede l'oscilloscopio su un singolo click fisico (scheda **A. Rimbalzo**) e cosa accade invece quando il `loop()` è bloccato da `delay(2000)` (scheda **B. Effetto delay**):
+
+<LoopDebounceSim />
+
+:::note[E i programmi con tanti stati complessi?]
+In questo Modulo 3 abbiamo mantenuto `millis()` e debounce nella loro forma più snella e immediata: due compiti paralleli e un pulsante pulito. Nei **progetti avanzati e nel triennio**, quando coordineremo sensori complessi, display, protocolli di comunicazione e più attuatori insieme, combineremo questi stessi mattoni per progettare sistemi completi a più stati!
+:::
+
+:::tip[Idea chiave]
+La formula d'oro della programmazione reattiva su Arduino è sempre una **sottrazione con `unsigned long`**: `if (millis() - tempoPrecedente >= intervallo)`. Grazie alla sottrazione funziona persino in caso di azzeramento del contatore dopo 49,7 giorni, e permette di gestire contemporaneamente lampeggi, sensori e **debounce da `50 ms`** senza mai congelare la scheda!
+:::
+
+:::caution[Errore tipico in verifica]
+Due errori che rovinano subito uno sketch basato su `millis()`:
+1. Dichiarare `tempoPrecedente` come **variabile locale** dentro `loop()` (es. `unsigned long tempoPrecedente = 0;` dentro `loop()`): a ogni giro verrebbe azzerata e il timer non funzionerebbe mai! Deve essere **globale** (dichiarata sopra `setup()`).
+2. Scrivere `if (millis() == tempoPrecedente + 1000)` usando l'uguaglianza esatta `==` invece di **`>=`**: se Arduino è impegnato per 1 millisecondo a stampare sulla seriale, salta quell'istante esatto e la condizione non diventa più vera!
+:::
+
+:::tip[Esperienza di Laboratorio]
+Tocca subito con mano la differenza tra uno sketch "sordo" con `delay()` e uno reattivo con `millis()` + debounce nel [Lab 3.4 — Multitasking Senza delay(): Due Compiti Paralleli con millis() e Debounce](/info_reti_seconda/lezioni/03-programmazione-arduino/lab/04-multitasking-millis-debounce/).
+:::
+
+---
+
+### Mettiti alla prova (Domande Flash)
+
+<details>
+  <summary><strong>1. Domanda rapida:</strong> Perché nella condizione di <code>millis()</code> usiamo sempre <code>&gt;=</code> (es. <code>ora - ultimo &gt;= 500</code>) e mai l'uguaglianza esatta <code>==</code>?</summary>
+  <p>Perché <code>loop()</code> potrebbe impiegare qualche millisecondo in più per una stampa seriale o la lettura di un sensore, saltando l'istante esatto <code>500</code> (passando da <code>499</code> a <code>501</code>). Con <code>&gt;=</code> la condizione scatta comunque al primo controllo utile.</p>
+</details>
+
+<details>
+  <summary><strong>2. Vero o Falso:</strong> Il rimbalzo meccanico (<em>bouncing</em>) è un errore di programmazione di Arduino IDE 2 che scompare cambiando il tipo di variabile da <code>int</code> a <code>bool</code>.</summary>
+  <p><strong>Falso.</strong> È un fenomeno <strong>fisico-meccanico</strong> dovuto all'elasticità delle lamelle metalliche interne al pulsante, che vibrano per <code>5–20 ms</code> alla chiusura. Si risolve filtrando via gli impulsi ravvicinati con una finestra di <strong>debounce</strong> (es. <code>50 ms</code>).</p>
+</details>
+
+<details>
+  <summary><strong>3. Trova l'errore:</strong> Uno studente vuole far lampeggiare un LED ogni secondo con <code>millis()</code> ma dopo il primo secondo il LED resta apparentemente acceso fisso (con luminosità ridotta) invece di lampeggiare:<br /><code>if (millis() - ultimo &gt;= 1000) &#123; stato = !stato; digitalWrite(8, stato); &#125;</code><br />Quale riga fondamentale ha dimenticato dentro l'<code>if</code>?</summary>
+  <p>Ha dimenticato di aggiornare il riferimento temporale: <strong><code>ultimo = millis();</code></strong>! Senza aggiornare <code>ultimo</code>, dopo il primo secondo la condizione <code>millis() - 0 &gt;= 1000</code> rimane <strong>sempre vera</strong>: il LED commuta a ogni ciclo di <code>loop()</code> a una frequenza altissima (decine di migliaia di volte al secondo) e all'occhio umano appare acceso fisso a luminosità ridotta invece di lampeggiare ogni secondo.</p>
+</details>
+
+---
+
+### Sintesi
+
+* **Limite di `delay()`:** blocca la CPU durante tutta l'attesa, impedendo di leggere pulsanti o coordinare due LED con tempi diversi.
+* **Funzione `millis()`:** restituisce i millisecondi dall'avvio di Arduino come **`unsigned long`** senza mai interrompere `loop()`.
+* **Compiti paralleli:** con una variabile globale `unsigned long` per ciascun compito e il test `ora - ultimo >= intervallo`, Arduino esegue più azioni indipendenti in contemporanea.
+* **Rimbalzo meccanico (*bouncing*):** un singolo clic fisico produce più oscillazioni `HIGH/LOW` in `5–20 ms`.
+* **Debounce software:** una finestra di filtro da circa `50 ms` gestita con `millis()` (unita al rilevamento del cambio di stato) garantisce esattamente una risposta per ogni pressione reale.
+
+---
+
+### Glossario
+
+* **Bouncing (Rimbalzo Meccanico):** Rapida sequenza di chiusure e aperture involontarie (`5–20 ms`) causata dalla vibrazione elastica dei contatti metallici di un pulsante.
+* **Debounce (Antirimbalzo):** Tecnica software (o hardware) che ignora le oscillazioni spuri di un pulsante per una breve finestra temporale (tipicamente `30–50 ms`) garantendo una lettura pulita.
+* **Funzione Bloccante:** Istruzione (come `delay()`) che sospende l'esecuzione del resto del programma finché non è terminata.
+* **`millis()`:** Funzione core di Arduino che restituisce come `unsigned long` il numero di millisecondi trascorsi dall'accensione o dall'ultimo reset della scheda.
+* **Multitasking Cooperativo:** Tecnica che permette a un singolo microcontrollore di gestire più compiti apparentemente in parallelo alternando controlli rapidissimi e non bloccanti dentro `loop()`.

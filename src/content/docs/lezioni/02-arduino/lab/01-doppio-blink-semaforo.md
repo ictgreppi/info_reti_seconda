@@ -32,6 +32,9 @@ In questo primo laboratorio trasformiamo la teoria della breadboard e di **Ardui
 | **LED Verde** *(Parte B)* | Pin digitale **`D10`** | `220 Ω` | Rail blu **`GND`** |
 | **Massa comune** | — | — | Pin **`GND`** di Arduino → Rail blu `−` della breadboard |
 
+![Schema di cablaggio Lab 2.1: doppio blink su D8 e D9 e semaforo stradale completo con LED verde su D10](/info_reti_seconda/immagini/circuiti/lab-2-1-semaforo-3led.svg)
+*Schema di cablaggio del semaforo completo (`D8` Rosso, `D9` Giallo, `D10` Verde) con 3 resistori da `220 Ω` e massa comune sul rail blu `GND`.*
+
 ---
 
 ### Fase 1 — Simulazione su Tinkercad Circuits
