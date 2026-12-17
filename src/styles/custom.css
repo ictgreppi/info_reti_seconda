@@ -172,7 +172,7 @@ main {
 }
 
 /* Tabelle da manuale: intestazione tinta, righe alternate e numeri allineati */
-.sl-markdown-content table {
+.sl-markdown-content table:not(:where(.not-content *)) {
   display: table;
   width: 100%;
   max-width: 100%;
@@ -186,7 +186,7 @@ main {
 }
 
 @media (max-width: 48rem) {
-  .sl-markdown-content table {
+  .sl-markdown-content table:not(:where(.not-content *)) {
     display: block;
     width: max-content;
     max-width: 100%;
@@ -194,26 +194,25 @@ main {
   }
 }
 
-.sl-markdown-content thead th {
+.sl-markdown-content table:not(:where(.not-content *)) thead th {
   background-color: var(--paper-table-head);
   color: var(--sl-color-accent-high);
   font-weight: 700;
-  text-align: left;
   padding: 0.65rem 0.9rem;
   border-bottom: 1px solid var(--paper-border);
 }
 
-.sl-markdown-content tbody td {
+.sl-markdown-content table:not(:where(.not-content *)) tbody td {
   padding: 0.6rem 0.9rem;
   border-bottom: 1px solid var(--sl-color-hairline-light);
   vertical-align: top;
 }
 
-.sl-markdown-content tbody tr:last-child td {
+.sl-markdown-content table:not(:where(.not-content *)) tbody tr:last-child td {
   border-bottom: none;
 }
 
-.sl-markdown-content tbody tr:nth-child(even) {
+.sl-markdown-content table:not(:where(.not-content *)) tbody tr:nth-child(even) {
   background-color: var(--paper-table-stripe);
 }
 
