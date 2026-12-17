@@ -34,7 +34,8 @@ Per tutti gli standard editoriali, grafici e tecnici di base fare riferimento an
 
 ## 3. Standard Tecnici, Grafica e Widget LIM
 
-* **Tema e layout:** palette **Matrix Terminale Curato** (`src/styles/custom.css`, dark/light Salva-LIM), font `Atkinson Hyperlegible` + `JetBrains Mono`, corpo testo al `100%`, cassetto `📑 Indice` desktop a scomparsa (`tableOfContents` livelli 2–4), barra LIM in `MenuToggle.astro` e stampa centralizzata in `PageFooter.astro`.
+* **Tema e layout:** palette **Matrix Terminale Curato** (`src/styles/custom.css`, dark/light Salva-LIM), font `Atkinson Hyperlegible` + `JetBrains Mono`, corpo testo al `100%`, cassetto `📑 Indice` desktop a scomparsa (`tableOfContents` livelli 2–4), barra LIM in `MenuToggle.astro`, stampa centralizzata in `PageFooter.astro` e badge ultima revisione `RevisionBadge.astro` in home (`src/content/docs/index.mdx`).
+* **Changelog e data di revisione:** a ogni modifica significativa ai contenuti didattici (nuove lezioni, laboratori, infografiche o correzioni rilevanti), aggiornare **in cima** `src/data/changelog.json` (`date` in formato `YYYY-MM-DD`, `version` e `changes` chiari per gli studenti).
 * **Nessuna barra di avanzamento nell'header:** non inserire `ScrollProgress` o override di `SiteTitle` con barre orizzontali nell'header; mai inserire `<button onclick="window.print()">` inline nei `.md`/`.mdx`.
 * **Schemi SVG inline (`<figure class="schema-svg">`):** **indentazione massima di 2 spazi** su tutti i tag interni e **zero righe vuote** dentro `<figure>...</figure>` (evita blocchi `<pre>` accidentali).
 * **Widget LIM (`src/components/lim/*.astro`):** importati in file `.mdx`, contenitore radice con `class="widget-lim not-content no-print"`, stato isolato per `id`, pulsanti `min-height: 40px`, colori via variabili CSS compatibili dark/light.

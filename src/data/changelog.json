@@ -1,0 +1,27 @@
+[
+  {
+    "date": "2026-12-17",
+    "version": "2.0",
+    "changes": [
+      "Aggiunti i nuovi Moduli 3 (Programmazione C++ per Arduino) e 4 (Sensori, Display e Attuatori), completi di ripassi, simulatori interattivi e progetto finale della Serratura Smart Automatica",
+      "Inserite 14 infografiche di cablaggio su breadboard per tutte le schede di laboratorio e le lezioni operative",
+      "Aggiunto il badge di ultima revisione in home e completata la verifica QA su tabelle, collegamenti e schede pratiche"
+    ]
+  },
+  {
+    "date": "2026-12-13",
+    "version": "1.2",
+    "changes": [
+      "Ottimizzato il layout a tutta larghezza per la proiezione alla LIM con cassetto Indice a scomparsa",
+      "Migliorata la visualizzazione delle tabelle e degli schemi su desktop e mobile"
+    ]
+  },
+  {
+    "date": "2026-12-12",
+    "version": "1.1",
+    "changes": [
+      "Rinnovata la grafica del sito con tema scuro/chiaro Salva-LIM e nuova Home Dashboard",
+      "Completati il Modulo 1 (Elettricità & Circuiti) e il Modulo 2 (La Piattaforma Arduino) con 8 laboratori in due fasi (Tinkercad e banco reale)"
+    ]
+  }
+]

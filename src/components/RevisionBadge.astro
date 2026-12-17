@@ -1,0 +1,192 @@
+---
+import changelogData from '../data/changelog.json';
+
+interface ChangelogEntry {
+  date: string;
+  version?: string;
+  changes: string[];
+}
+
+interface Props {
+  maxEntries?: number;
+}
+
+const { maxEntries = 5 } = Astro.props;
+const entries = (changelogData as ChangelogEntry[]).slice(0, maxEntries);
+const latest = entries[0];
+
+const fmtDate = (iso: string) => {
+  const d = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat('it-IT', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(d);
+};
+---
+
+{latest && (
+  <div class="revision-badge-wrap not-content">
+    <details class="revision-details">
+      <summary class="revision-summary">
+        <span class="revision-main">
+          🕒 Ultima revisione: <strong>{fmtDate(latest.date)}</strong>
+          {latest.version && <span class="revision-ver">v{latest.version}</span>}
+        </span>
+        <span class="revision-cta no-print">Vedi novità</span>
+      </summary>
+      <div class="revision-panel no-print">
+        <ol class="revision-list">
+          {entries.map((entry, idx) => (
+            <li class={idx === 0 ? 'revision-item revision-item--latest' : 'revision-item'}>
+              <div class="revision-item-head">
+                <span class="revision-item-date">{fmtDate(entry.date)}</span>
+                {entry.version && <span class="revision-ver">v{entry.version}</span>}
+                {idx === 0 && <span class="revision-tag">Ultima</span>}
+              </div>
+              <ul class="revision-changes">
+                {entry.changes.map((c) => (
+                  <li>{c}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </details>
+  </div>
+)}
+
+<style>
+  .revision-badge-wrap {
+    margin-top: 0.75rem;
+  }
+
+  .revision-details {
+    border: 1px solid var(--paper-border, var(--sl-color-hairline));
+    border-radius: 10px;
+    background: var(--sl-color-bg-nav, rgba(0, 0, 0, 0.04));
+    overflow: hidden;
+  }
+
+  .revision-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.85rem;
+    padding: 0.5rem 0.85rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: 0.88rem;
+    color: var(--sl-color-text);
+    user-select: none;
+  }
+
+  .revision-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .revision-main {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .revision-ver {
+    font-family: var(--sl-font-mono, monospace);
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 0.08rem 0.45rem;
+    border-radius: 999px;
+    background: var(--diag-accent-soft, rgba(0, 230, 118, 0.14));
+    color: var(--sl-color-accent);
+    border: 1px solid var(--paper-border, var(--sl-color-hairline));
+  }
+
+  .revision-cta {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--sl-color-accent);
+  }
+
+  .revision-cta::after {
+    content: ' ▾';
+  }
+
+  .revision-details[open] .revision-cta::after {
+    content: ' ▴';
+  }
+
+  .revision-panel {
+    border-top: 1px solid var(--paper-border, var(--sl-color-hairline));
+    padding: 0.75rem 0.95rem 0.85rem;
+    background: var(--paper-card, var(--sl-color-bg));
+  }
+
+  .revision-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .revision-item {
+    padding-left: 0.75rem;
+    border-left: 2px solid var(--paper-border, var(--sl-color-hairline));
+  }
+
+  .revision-item--latest {
+    border-left-color: var(--sl-color-accent);
+  }
+
+  .revision-item-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .revision-item-date {
+    font-weight: 700;
+    font-size: 0.86rem;
+  }
+
+  .revision-tag {
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.08rem 0.45rem;
+    border-radius: 999px;
+    background: var(--sl-color-accent);
+    color: var(--sl-color-text-invert, #060b08);
+  }
+
+  .revision-changes {
+    margin: 0;
+    padding-left: 1.15rem;
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
+
+  .revision-changes li + li {
+    margin-top: 0.2rem;
+  }
+
+  @media print {
+    .revision-details {
+      border: none;
+      background: transparent;
+    }
+    .revision-summary {
+      padding: 0.2rem 0;
+    }
+  }
+</style>
