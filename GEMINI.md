@@ -35,7 +35,9 @@ Per tutti gli standard editoriali, grafici e tecnici di base fare riferimento an
 ## 3. Standard Tecnici, Grafica e Widget LIM
 
 * **Tema e layout:** palette **Matrix Terminale Curato** (`src/styles/custom.css`, dark/light Salva-LIM), font `Atkinson Hyperlegible` + `JetBrains Mono`, corpo testo al `100%`, cassetto `📑 Indice` desktop a scomparsa (`tableOfContents` livelli 2–4), barra LIM in `MenuToggle.astro`, stampa centralizzata in `PageFooter.astro` e badge ultima revisione `RevisionBadge.astro` in home (`src/content/docs/index.mdx`).
-* **Changelog e data di revisione:** a ogni modifica significativa ai contenuti didattici (nuove lezioni, laboratori, infografiche o correzioni rilevanti), aggiornare **in cima** `src/data/changelog.json` (`date` in formato `YYYY-MM-DD`, `version` e `changes` chiari per gli studenti).
+* **Changelog e data di revisione (Regola netta Sì / No):**
+  * **SÌ (obbligatorio aggiornare `src/data/changelog.json` in cima prima della build):** nuove lezioni, moduli, ripassi, laboratori, infografiche, simulatori LIM, correzioni disciplinari/esercizi/codice, ristrutturazioni rilevanti del percorso o grandi funzioni nuove per lo studio (`"date": "YYYY-MM-DD"`, `"version"`, `"changes"` in italiano chiaro; accodare in `changes` se la prima voce ha già la data odierna).
+  * **NO (non toccare `changelog.json`, solo su Git):** piccoli ritocchi estetici/CSS (contrasto tema chiaro/scuro, spaziature, bordi, allineamenti), refactoring interni, aggiornamenti di configurazione/dipendenze o `GEMINI.md`.
 * **Nessuna barra di avanzamento nell'header:** non inserire `ScrollProgress` o override di `SiteTitle` con barre orizzontali nell'header; mai inserire `<button onclick="window.print()">` inline nei `.md`/`.mdx`.
 * **Schemi SVG inline (`<figure class="schema-svg">`):** **indentazione massima di 2 spazi** su tutti i tag interni e **zero righe vuote** dentro `<figure>...</figure>` (evita blocchi `<pre>` accidentali).
 * **Widget LIM (`src/components/lim/*.astro`):** importati in file `.mdx`, contenitore radice con `class="widget-lim not-content no-print"`, stato isolato per `id`, pulsanti `min-height: 40px`, colori via variabili CSS compatibili dark/light.
@@ -48,5 +50,6 @@ Per tutti gli standard editoriali, grafici e tecnici di base fare riferimento an
 * **Build locale (Windows PowerShell):** `$env:ASTRO_TELEMETRY_DISABLED="1"; npm run build`
 * **Compatibilità GitHub Actions (`pnpm`):** non rimuovere `starlight-theme-nova` né alterare `package.json` senza rigenerare `pnpm-lock.yaml`.
 * **Controlli obbligatori prima di concludere ogni intervento:**
-  1. `npm run build` completata con `0` errori.
-  2. `0` link interni o immagini rotte, `0` riferimenti a marchi commerciali, `0` tabelle GFM non parsate (`| :--- |`), `0` `<pre>` dentro `<figure class="schema-svg">`, `0` backtick crudi in `<p>`/`<summary>`, `0` residui mojibake UTF-8.
+  1. `src/data/changelog.json` aggiornato se la modifica è sostanziale (regola Sì/No; non sporcarlo per soli ritocchi CSS/estetici).
+  2. `npm run build` completata con `0` errori.
+  3. `0` link interni o immagini rotte, `0` riferimenti a marchi commerciali, `0` tabelle GFM non parsate (`| :--- |`), `0` `<pre>` dentro `<figure class="schema-svg">`, `0` backtick crudi in `<p>`/`<summary>`, `0` residui mojibake UTF-8.
