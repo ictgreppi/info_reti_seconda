@@ -68,6 +68,11 @@ export default defineConfig({
 						{ slug: 'lezioni/01-elettricita-e-circuiti/08-rele' },
 						{ slug: 'lezioni/01-elettricita-e-circuiti/09-ripasso' },
 						{
+							label: '🎮 Gioco: La Ghigliottina',
+							link: '/giochi/ghigliottina-modulo-1/',
+							attrs: { target: '_blank', rel: 'noopener noreferrer' },
+						},
+						{
 							label: '🧪 Laboratorio Modulo 1',
 							collapsed: false,
 							autogenerate: { directory: 'lezioni/01-elettricita-e-circuiti/lab' },

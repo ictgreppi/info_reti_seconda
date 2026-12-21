@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Ghigliottina (Edizione Sfida) — Modulo 1: Elettricità &amp; Circuiti</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Montserrat (TV Display) & Inter (UI Leggibile) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Montserrat', 'sans-serif'],
+          },
+          colors: {
+            tv: {
+              bg: '#060d24',
+              panel: '#0c1a42',
+              card: '#112358',
+              electric: '#2563eb',
+              gold: '#f59e0b',
+              goldLight: '#fbbf24',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-gradient-dark: radial-gradient(circle at 50% 0%, #162e75 0%, #071029 65%, #040917 100%);
+      --bg-gradient-light: linear-gradient(180deg, #f0f4fa 0%, #e2e8f0 100%);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      transition: background 0.3s ease, color 0.3s ease;
+      overflow-x: hidden;
+    }
+
+    html.dark body {
+      background: var(--bg-gradient-dark);
+      color: #f8fafc;
+    }
+
+    html:not(.dark) body {
+      background: var(--bg-gradient-light);
+      color: #0f172a;
+    }
+
+    .tv-glow {
+      box-shadow: 0 0 25px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    html:not(.dark) .tv-glow {
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .gold-glow {
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    html:not(.dark) .gold-glow {
+      box-shadow: 0 6px 20px rgba(217, 119, 6, 0.25);
+    }
+
+    @keyframes shakeHalve {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-10px) rotate(-1deg); }
+      30% { transform: translateX(10px) rotate(1deg); }
+      45% { transform: translateX(-8px); }
+      60% { transform: translateX(8px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    .animate-shake {
+      animation: shakeHalve 0.55s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0; }
+      70% { transform: scale(1.02); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .animate-pop {
+      animation: popIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseBadge {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .animate-pulse-badge {
+      animation: pulseBadge 0.6s ease-in-out 2;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cartoncino-input {
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body data-pagefind-ignore class="min-h-screen flex flex-col selection:bg-amber-400 selection:text-slate-900">
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- BARRA SUPERIORE COMPATTA (OTTIMIZZATA LIM) -->
+  <header class="sticky top-0 z-40 backdrop-blur-md border-b border-blue-800/50 dark:bg-slate-950/80 bg-white/90 dark:border-blue-900/60 border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand / Titolo -->
+      <div class="flex items-center gap-3">
+        <button onclick="showHome()" class="flex items-center gap-3 text-left group focus:outline-none">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-md text-slate-950 font-display font-black text-xl group-hover:scale-105 transition-transform">
+            G
+          </div>
+          <div>
+            <h1 class="font-display font-black text-base sm:text-xl tracking-tight leading-none dark:text-white text-slate-900">
+              LA GHIGLIOTTINA
+            </h1>
+            <p class="text-[11px] sm:text-xs font-semibold dark:text-amber-400 text-blue-700 tracking-wide mt-0.5">
+              Modulo 1 · Elettricità &amp; Circuiti · Edizione Sfida
+            </p>
+          </div>
+        </button>
+      </div>
+
+      <!-- Controlli e Montepremi Classe -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Torna al Ripasso sul sito -->
+        <a href="/info_reti_seconda/lezioni/01-elettricita-e-circuiti/09-ripasso/" class="px-3 py-2 rounded-xl font-bold text-xs sm:text-sm dark:bg-emerald-950/80 dark:hover:bg-emerald-900 bg-emerald-50 hover:bg-emerald-100 dark:text-emerald-300 text-emerald-800 border dark:border-emerald-700/60 border-emerald-300 transition flex items-center gap-1.5" title="Torna alla pagina di Ripasso del Modulo 1">
+          <span>←</span>
+          <span class="hidden sm:inline">Ripasso</span>
+        </a>
+
+        <!-- Montepremi Totale Classe -->
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl dark:bg-blue-950/90 bg-amber-50 border dark:border-amber-500/40 border-amber-300">
+          <span class="text-xs font-bold uppercase tracking-wider dark:text-amber-300/90 text-amber-800 hidden md:inline">Totale Classe:</span>
+          <span id="class-total-display" class="font-display font-black text-sm sm:text-base dark:text-amber-400 text-amber-700 tabular-nums">0 €</span>
+        </div>
+
+        <!-- Pulsante Partite (1-7) -->
+        <button onclick="showHome()" class="px-3 py-2 rounded-xl font-bold text-xs sm:text-sm dark:bg-blue-900/70 dark:hover:bg-blue-800 bg-slate-100 hover:bg-slate-200 dark:text-white text-slate-800 border dark:border-blue-700/60 border-slate-300 transition flex items-center gap-1.5" title="Scegli partita">
+          <span>📋</span>
+          <span>Partite</span>
+        </button>
+
+        <!-- Guida Docente -->
+        <button onclick="openTeacherModal()" class="px-3 py-2 rounded-xl font-bold text-xs sm:text-sm dark:bg-slate-800/80 dark:hover:bg-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-slate-200 text-slate-800 border dark:border-slate-700 border-slate-300 transition flex items-center gap-1.5" title="Guida Docente e Soluzioni">
+          <span>🎓</span>
+          <span class="hidden sm:inline">Docente</span>
+        </button>
+
+        <!-- Audio On/Off -->
+        <button id="btn-audio" onclick="toggleAudio()" class="p-2 sm:px-3 rounded-xl font-bold text-xs sm:text-sm dark:bg-slate-800/80 dark:hover:bg-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-white text-slate-800 border dark:border-slate-700 border-slate-300 transition" title="Attiva/Disattiva Audio">
+          🔊
+        </button>
+
+        <!-- Tema Scuro / Chiaro (Salva-LIM) -->
+        <button id="btn-theme" onclick="toggleTheme()" class="px-2.5 sm:px-3 py-2 rounded-xl font-bold text-xs sm:text-sm dark:bg-slate-800/80 dark:hover:bg-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-amber-300 text-slate-800 border dark:border-slate-700 border-slate-300 transition flex items-center gap-1.5" title="Cambia tema Scuro/Chiaro">
+          <span id="theme-icon">☀️</span>
+          <span id="theme-label" class="hidden lg:inline">Tema Chiaro</span>
+        </button>
+
+        <!-- Schermo Intero -->
+        <button id="btn-fullscreen" onclick="toggleFullscreen()" class="p-2 sm:px-3 rounded-xl font-bold text-xs sm:text-sm dark:bg-slate-800/80 dark:hover:bg-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-white text-slate-800 border dark:border-slate-700 border-slate-300 transition" title="Schermo Intero">
+          ⛶
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENITORE PRINCIPALE DINAMICO -->
+  <main id="app-container" class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-7 flex flex-col justify-center">
+  </main>
+
+  <!-- MODALE GUIDA DOCENTE (CON ANTI-SPOILER) -->
+  <div id="teacher-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+    <div class="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-3xl dark:bg-slate-900 bg-white border dark:border-blue-800 border-slate-300 shadow-2xl overflow-hidden animate-pop">
+      <div class="px-6 py-4 border-b dark:border-slate-800 border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 class="font-display font-extrabold text-xl dark:text-white text-slate-900 flex items-center gap-2">
+            <span>🎓</span> Guida Docente — Modulo 1 (Edizione Sfida)
+          </h2>
+          <p class="text-xs dark:text-slate-400 text-slate-500">Scienze e Tecnologie Applicate · Classe Seconda · IISS Alessandro Greppi</p>
+        </div>
+        <button onclick="closeTeacherModal()" class="w-9 h-9 rounded-xl dark:bg-slate-800 bg-slate-100 hover:bg-red-500 hover:text-white font-bold transition flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5">
+        <div class="p-4 rounded-2xl dark:bg-blue-950/50 bg-blue-50 border dark:border-blue-800/60 border-blue-200 text-sm space-y-2">
+          <p class="font-bold dark:text-blue-300 text-blue-900">💡 Novità dell'Edizione Sfida e controlli LIM:</p>
+          <ul class="list-disc list-inside space-y-1 dark:text-slate-300 text-slate-700">
+            <li><strong>Zero spoiler sui moduli:</strong> il numero di lezione non è più visibile in Fase 1; resta nascosto fino al termine (o sbloccabile in Fase 2 pagando <strong>-20% del montepremi</strong>).</li>
+            <li><strong>Distrattori da verifica:</strong> tutte le coppie oppongono due termini realmente presenti nel Modulo 1 (es. <em>Serie vs Parallelo</em>, <em>Coulomb/s vs Joule/C</em>, <em>Aliasing vs Flyback</em>).</li>
+            <li><strong>Modalità Esperto:</strong> imposta <strong>15 s a coppia</strong> in Fase 1 (se scade il tempo si dimezza!), <strong>45 s</strong> in Fase 2 e <strong>nessun aiuto</strong>.</li>
+            <li><strong>Tastiera:</strong> <kbd class="px-1.5 py-0.5 rounded bg-slate-700 text-white text-xs">1</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-slate-700 text-white text-xs">2</kbd> per scegliere, <kbd class="px-1.5 py-0.5 rounded bg-slate-700 text-white text-xs">Invio</kbd> per avanzare.</li>
+          </ul>
+        </div>
+
+        <div id="spoiler-gate" class="p-6 rounded-2xl dark:bg-amber-950/30 bg-amber-50 border-2 border-dashed dark:border-amber-500/60 border-amber-400 text-center space-y-3">
+          <div class="text-3xl">⚠️</div>
+          <h3 class="font-display font-bold text-lg dark:text-amber-300 text-amber-900">Avviso Anti-Spoiler per la LIM</h3>
+          <p class="text-sm dark:text-slate-300 text-slate-700 max-w-md mx-auto">
+            Stai per visualizzare tutte le <strong>7 parole misteriose</strong>. Congela prima la proiezione alla LIM!
+          </p>
+          <button onclick="revealTeacherSolutions()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow transition">
+            Mostra Elenco Partite e Soluzioni
+          </button>
+        </div>
+
+        <div id="teacher-solutions-table" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-bold text-base dark:text-white text-slate-900">Riepilogo delle 7 Partite</h3>
+            <button onclick="hideTeacherSolutions()" class="text-xs font-bold dark:text-amber-400 text-blue-700 hover:underline">Nascondi soluzioni</button>
+          </div>
+          <div class="overflow-x-auto rounded-2xl border dark:border-slate-700 border-slate-200">
+            <table class="w-full text-left text-sm">
+              <thead class="dark:bg-slate-800 bg-slate-100 dark:text-slate-300 text-slate-700 text-xs uppercase">
+                <tr>
+                  <th class="px-4 py-3">#</th>
+                  <th class="px-4 py-3">Livello</th>
+                  <th class="px-4 py-3">Lezioni coinvolte</th>
+                  <th class="px-4 py-3">Parola Misteriosa</th>
+                  <th class="px-4 py-3">Stato</th>
+                </tr>
+              </thead>
+              <tbody id="teacher-table-body" class="divide-y dark:divide-slate-800 divide-slate-200">
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t dark:border-slate-800 border-slate-200 flex flex-wrap items-center justify-between gap-3 dark:bg-slate-950/50 bg-slate-50">
+        <div id="reset-confirm-area" class="flex items-center gap-2">
+          <button id="btn-reset-ask" onclick="askResetProgress()" class="px-4 py-2 rounded-xl text-xs font-bold dark:bg-red-950/60 bg-red-50 text-red-600 dark:text-red-400 border dark:border-red-800/60 border-red-200 hover:bg-red-600 hover:text-white transition">
+            🔄 Azzera Punteggio e Partite
+          </button>
+          <div id="reset-confirm-buttons" class="hidden items-center gap-2">
+            <span class="text-xs font-bold text-red-500">Confermi azzeramento?</span>
+            <button onclick="confirmResetProgress()" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold">Sì, azzera</button>
+            <button onclick="cancelResetProgress()" class="px-3 py-1.5 rounded-lg dark:bg-slate-700 bg-slate-200 text-xs font-bold">Annulla</button>
+          </div>
+        </div>
+        <button onclick="closeTeacherModal()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm transition">
+          Chiudi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPT DI GIOCO -->
+  <script>
+    /* =========================================================================
+       1. DATI DELLE 7 PARTITE — EDIZIONE SFIDA (INDIZI TRASVERSALI & TRABOCCHETTI)
+       ========================================================================= */
+    const GAMES = [
+      {
+        id: 1,
+        difficulty: "Media",
+        diffColor: "amber",
+        areaLabel: "Grandezze & Misure",
+        reference: "Mod. 1.1, 1.3, 1.5 (Fondamenti, Multimetro e Circuiti)",
+        lessonHint: "Collegamento trasversale: Mod. 1.1 (Carica e AC/DC) · Mod. 1.3 (Amperometro) · Mod. 1.5 (Serie)",
+        secretWord: "CORRENTE",
+        acceptedAnswers: ["CORRENTE", "CORRENTE ELETTRICA", "INTENSITA DI CORRENTE"],
+        pairs: [
+          {
+            correct: "COULOMB / SEC",
+            distractor: "JOULE / COULOMB",
+            explanation: "1 Ampere equivale esattamente a 1 Coulomb al secondo (1 C/s); Joule/Coulomb definisce invece il Volt (tensione)."
+          },
+          {
+            correct: "SERIE",
+            distractor: "PARALLELO",
+            explanation: "In serie la corrente è identica in tutti i componenti, e anche l'amperometro va sempre inserito in serie."
+          },
+          {
+            correct: "VERSO REALE",
+            distractor: "POLARITÀ INVERSA",
+            explanation: "Nel moto reale degli elettroni la corrente scorre dal polo negativo (−) al positivo (+), opposto al verso convenzionale."
+          },
+          {
+            correct: "TESLA",
+            distractor: "SHANNON",
+            explanation: "Nikola Tesla vinse la storica 'battaglia delle correnti' con la corrente alternata (AC); Shannon riguarda invece il campionamento."
+          },
+          {
+            correct: "FUSIBILE",
+            distractor: "TOLLERANZA",
+            explanation: "Collegare un amperometro in parallelo fa esplodere la corrente e brucia subito il fusibile interno dello strumento."
+          }
+        ]
+      },
+      {
+        id: 2,
+        difficulty: "Media",
+        diffColor: "amber",
+        areaLabel: "Grandezze & Protezione",
+        reference: "Mod. 1.1, 1.2, 1.3, 1.7, 1.8 (Tensione, Soglia e Flyback)",
+        lessonHint: "Collegamento trasversale: Mod. 1.1 (Analogia) · Mod. 1.3 (Voltmetro) · Mod. 1.7 (Soglia LED) · Mod. 1.8 (Flyback)",
+        secretWord: "TENSIONE",
+        acceptedAnswers: ["TENSIONE", "TENSIONE ELETTRICA", "DIFFERENZA DI POTENZIALE", "VOLTAGGIO"],
+        pairs: [
+          {
+            correct: "DISLIVELLO",
+            distractor: "PORTATA",
+            explanation: "Nell'analogia idraulica la tensione corrisponde al dislivello o alla pressione che spinge le cariche (la portata è invece la corrente)."
+          },
+          {
+            correct: "CADUTA",
+            distractor: "INTENSITÀ",
+            explanation: "Ai capi di ogni componente in serie (e di un diodo in conduzione) si misura una 'caduta di tensione' in Volt."
+          },
+          {
+            correct: "SOGLIA",
+            distractor: "SEZIONE",
+            explanation: "Ogni diodo e LED richiede una tensione di soglia minima (es. ~0,7 V per il silicio, ~2 V per un LED rosso) per iniziare a condurre."
+          },
+          {
+            correct: "MONTE / VALLE",
+            distractor: "ANODO / CATODO",
+            explanation: "Nel metodo volt-amperometrico si sceglie il collegamento del voltmetro a monte o a valle per misurare la tensione con meno errore."
+          },
+          {
+            correct: "PICCO INVERSO",
+            distractor: "EFFETTO JOULE",
+            explanation: "Allo spegnimento della bobina di un relè si genera un pericoloso picco di extratensione inversa (flyback)."
+          }
+        ]
+      },
+      {
+        id: 3,
+        difficulty: "Media",
+        diffColor: "amber",
+        areaLabel: "Leggi & Componenti",
+        reference: "Mod. 1.2, 1.3, 1.5, 1.7 (Legge di Ohm, Colori e Reti)",
+        lessonHint: "Collegamento trasversale: Mod. 1.2 (1ª e 2ª Legge di Ohm) · Mod. 1.3 (Tolleranza) · Mod. 1.5 (Parallelo)",
+        secretWord: "RESISTENZA",
+        acceptedAnswers: ["RESISTENZA", "RESISTENZA ELETTRICA", "RESISTORE"],
+        pairs: [
+          {
+            correct: "SEZIONE",
+            distractor: "FREQUENZA",
+            explanation: "Nella Seconda Legge di Ohm R = ρ · (L / A), all'aumentare dell'area della sezione A del filo la resistenza diminuisce."
+          },
+          {
+            correct: "JOULE",
+            distractor: "NYQUIST",
+            explanation: "Gli urti degli elettroni nel reticolo cristallino trasformano energia elettrica in calore: è l'effetto Joule legato alla resistenza."
+          },
+          {
+            correct: "TOLLERANZA",
+            distractor: "SENSIBILITÀ",
+            explanation: "La quarta banda del codice colori (es. Oro = ±5%) indica la tolleranza costruttiva della resistenza (la sensibilità riguarda il multimetro)."
+          },
+          {
+            correct: "CIRCUITO SPENTO",
+            distractor: "CIRCUITO CHIUSO",
+            explanation: "L'ohmmetro può misurare una resistenza solo a componente scollegato e privo di alimentazione."
+          },
+          {
+            correct: "MINORE DEL MINIMO",
+            distractor: "SOMMA DIRETTA",
+            explanation: "In un collegamento in parallelo la resistenza equivalente è sempre strettamente inferiore al resistore più piccolo."
+          }
+        ]
+      },
+      {
+        id: 4,
+        difficulty: "Difficile",
+        diffColor: "orange",
+        areaLabel: "Topologia Trasversale",
+        reference: "Mod. 1.3, 1.5, 1.8 (Voltmetro, Reti e Diodo Flyback)",
+        lessonHint: "Attenzione! Concetto trasversale di collegamento presente in Mod. 1.3 (Strumenti), Mod. 1.5 (Circuiti) e Mod. 1.8 (Flyback)",
+        secretWord: "PARALLELO",
+        acceptedAnswers: ["PARALLELO", "COLLEGAMENTO IN PARALLELO", "IN PARALLELO"],
+        pairs: [
+          {
+            correct: "VOLTMETRO",
+            distractor: "AMPEROMETRO",
+            explanation: "Per misurare una differenza di potenziale senza aprire il circuito, il voltmetro si collega sempre in parallelo al carico."
+          },
+          {
+            correct: "RECIPROCI",
+            distractor: "PRODOTTO PURO",
+            explanation: "La resistenza equivalente in parallelo si ricava sommando i reciproci (1/Req = 1/R1 + 1/R2 + ...) e invertendo il risultato."
+          },
+          {
+            correct: "PRESE DI CASA",
+            distractor: "CATENA DI NATALE",
+            explanation: "Le prese domestiche sono in parallelo: tutte ricevono 230 V e se un apparecchio si spegne gli altri continuano a funzionare."
+          },
+          {
+            correct: "DIODO FLYBACK",
+            distractor: "RESISTORE LED",
+            explanation: "Il diodo di flyback si collega sempre in parallelo alla bobina del relè (mentre il resistore del LED va in serie!)."
+          },
+          {
+            correct: "STESSA TENSIONE",
+            distractor: "STESSA CORRENTE",
+            explanation: "Tutti i rami collegati tra gli stessi due nodi in parallelo condividono esattamente la stessa tensione."
+          }
+        ]
+      },
+      {
+        id: 5,
+        difficulty: "Difficile",
+        diffColor: "orange",
+        areaLabel: "Semiconduttori",
+        reference: "Mod. 1.2, 1.7, 1.8 (Componenti Non-Ohmici e Protezione)",
+        lessonHint: "Collegamento trasversale: Mod. 1.2 (Non-ohmici) · Mod. 1.7 (Semiconduttori) · Mod. 1.8 (Protezione bobina)",
+        secretWord: "DIODO",
+        acceptedAnswers: ["DIODO", "DIODO LED", "DIODO AL SILICIO"],
+        pairs: [
+          {
+            correct: "0,7 VOLT",
+            distractor: "9 VOLT",
+            explanation: "Un comune diodo rettificatore al silicio in polarizzazione diretta presenta una caduta di tensione tipica di circa 0,7 V."
+          },
+          {
+            correct: "FASCETTA",
+            distractor: "SOLCO",
+            explanation: "La fascetta argentata stampata sul corpo del diodo identifica il Catodo (−); il solco appartiene invece alla breadboard."
+          },
+          {
+            correct: "NON-OHMICO",
+            distractor: "LINEARE",
+            explanation: "Essendo realizzato con semiconduttori, il diodo è un componente non-ohmico: il suo rapporto V/I non resta costante."
+          },
+          {
+            correct: "VALVOLA",
+            distractor: "MAGLIA",
+            explanation: "Il diodo agisce come una valvola di non ritorno a senso unico, conducendo dall'Anodo al Catodo."
+          },
+          {
+            correct: "INVERSA",
+            distractor: "ALTERNATA",
+            explanation: "In polarizzazione inversa (positivo sul Catodo) il diodo blocca il passaggio della corrente comportandosi come un circuito aperto."
+          }
+        ]
+      },
+      {
+        id: 6,
+        difficulty: "Difficile",
+        diffColor: "orange",
+        areaLabel: "Segnali & Conversione",
+        reference: "Mod. 1.6 (Analogico vs. Digitale, ADC e Nyquist-Shannon)",
+        lessonHint: "Modulo 1.6: Conversione ADC/DAC, Teorema di Nyquist-Shannon e robustezza al rumore",
+        secretWord: "DIGITALE",
+        acceptedAnswers: ["DIGITALE", "SEGNALE DIGITALE"],
+        pairs: [
+          {
+            correct: "QUANTIZZAZIONE",
+            distractor: "POLARIZZAZIONE",
+            explanation: "Nella conversione verso il digitale (ADC), la quantizzazione approssima ogni campione a uno dei 2ⁿ livelli finiti disponibili."
+          },
+          {
+            correct: "NYQUIST",
+            distractor: "OHM",
+            explanation: "Il Teorema di Nyquist-Shannon (fs ≥ 2·fmax) stabilisce la frequenza minima per digitalizzare un segnale senza aliasing."
+          },
+          {
+            correct: "DISCRETO",
+            distractor: "CONTINUO",
+            explanation: "Un segnale digitale è discreto in ampiezza e nel tempo, al contrario del segnale analogico continuo."
+          },
+          {
+            correct: "RIGENERAZIONE",
+            distractor: "AMPLIFICAZIONE",
+            explanation: "Un segnale digitale disturbato può essere rigenerato perfettamente pulito, mentre amplificare un analogico amplifica anche il rumore."
+          },
+          {
+            correct: "44.100 HZ",
+            distractor: "50 HZ",
+            explanation: "I CD Audio digitalizzano la musica a 44.100 Hz (poco più del doppio dei 20 kHz udibili) rispettando Nyquist-Shannon."
+          }
+        ]
+      },
+      {
+        id: 7,
+        difficulty: "Sfida Finale",
+        diffColor: "rose",
+        areaLabel: "Elettromeccanica Avanzata",
+        reference: "Mod. 1.8, Lab 1.4 (Relè SPDT HK4100F e Flyback)",
+        lessonHint: "Modulo 1.8 + Lab 1.4: Principio del Relè, isolamento, contatti SPDT e modello reale HK4100F",
+        secretWord: "RELÈ",
+        acceptedAnswers: ["RELE", "RELÈ", "RELE ELETTROMECCANICO", "RELÈ ELETTROMECCANICO"],
+        pairs: [
+          {
+            correct: "GALVANICO",
+            distractor: "OHMICO",
+            explanation: "Il relè garantisce isolamento galvanico: circuito di comando e circuito di carico sono elettricamente separati."
+          },
+          {
+            correct: "SPDT",
+            distractor: "ADC",
+            explanation: "SPDT (Single Pole, Double Throw) indica un relè con un contatto comune (COM) commutabile tra due uscite (NC e NO)."
+          },
+          {
+            correct: "ANCORA",
+            distractor: "SOGLIA",
+            explanation: "Quando la bobina si magnetizza, attira un'ancora metallica mobile che commuta meccanicamente i contatti."
+          },
+          {
+            correct: "EXTRATENSIONE",
+            distractor: "ALIASING",
+            explanation: "Interrompere bruscamente la bobina del relè genera una forte extratensione inversa (smorzata dal diodo di flyback)."
+          },
+          {
+            correct: "6 PIN",
+            distractor: "2 PIN",
+            explanation: "Il relè didattico HK4100F usato sul banco ha 6 pin perché il terminale COM è sdoppiato su Pin 1 e Pin 12."
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       2. STATO DELL'APPLICAZIONE
+       ========================================================================= */
+    const INITIAL_PRIZE = 160000;
+    const EXPERT_PAIR_SECONDS = 15;
+
+    let state = {
+      screen: 'home', // 'home' | 'phase1' | 'phase2' | 'result'
+      mode: 'standard', // 'standard' (60s + aiuto -20%) | 'expert' (15s/coppia + 45s + no aiuto)
+      currentGameIndex: 0,
+      prize: INITIAL_PRIZE,
+      pairIndex: 0,
+      pairOrder: [],
+      pairResolved: false,
+      lastChoiceCorrect: null,
+      lastChoiceTimedOut: false,
+      pairTimerSeconds: EXPERT_PAIR_SECONDS,
+      pairTimerInterval: null,
+      unlockedClues: [],
+      timerSeconds: 60,
+      timerRunning: false,
+      timerInterval: null,
+      hintUsed: false,
+      hintPenaltyPaid: 0,
+      userAnswer: '',
+      resultStatus: null, // 'won' | 'lost' | 'revealed'
+      audioEnabled: true,
+      progress: GAMES.map(() => ({ status: 'pending', earned: 0 }))
+    };
+
+    /* =========================================================================
+       3. SINTETIZZATORE AUDIO (WEB AUDIO API)
+       ========================================================================= */
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!state.audioEnabled) return null;
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.14, delay = 0) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + delay + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + duration + 0.02);
+    }
+
+    const SoundFX = {
+      correct() {
+        playTone(523.25, 0.16, 'triangle', 0.16, 0);
+        playTone(659.25, 0.22, 'triangle', 0.16, 0.09);
+        playTone(783.99, 0.32, 'triangle', 0.16, 0.18);
+      },
+      halve() {
+        playTone(220, 0.22, 'sawtooth', 0.12, 0);
+        playTone(164.81, 0.42, 'sawtooth', 0.14, 0.14);
+      },
+      tick() {
+        playTone(880, 0.05, 'sine', 0.08, 0);
+      },
+      timeout() {
+        playTone(300, 0.25, 'sawtooth', 0.12, 0);
+        playTone(240, 0.5, 'sawtooth', 0.12, 0.22);
+      },
+      win() {
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((n, i) => playTone(n, 0.35, 'triangle', 0.18, i * 0.11));
+      },
+      reveal() {
+        playTone(392.00, 0.22, 'sine', 0.14, 0);
+        playTone(329.63, 0.38, 'sine', 0.14, 0.18);
+      }
+    };
+
+    function toggleAudio() {
+      state.audioEnabled = !state.audioEnabled;
+      const btn = document.getElementById('btn-audio');
+      btn.textContent = state.audioEnabled ? '🔊' : '🔇';
+      btn.title = state.audioEnabled ? 'Audio Attivo (clicca per silenziare)' : 'Audio Disattivato (clicca per attivare)';
+    }
+
+    /* =========================================================================
+       4. UTILITÀ
+       ========================================================================= */
+    function formatEuro(amount) {
+      return amount.toLocaleString('it-IT') + ' €';
+    }
+
+    function normalizeText(str) {
+      return (str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toUpperCase();
+    }
+
+    function getClassTotal() {
+      return state.progress.reduce((sum, p) => sum + p.earned, 0);
+    }
+
+    function updateClassTotalUI() {
+      document.getElementById('class-total-display').textContent = formatEuro(getClassTotal());
+    }
+
+    function setGameMode(mode) {
+      state.mode = mode;
+      render();
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+      document.getElementById('theme-label').textContent = isDark ? 'Tema Chiaro' : 'Tema Scuro';
+    }
+
+    function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen();
+        } else {
+          document.exitFullscreen();
+        }
+      } catch (err) {
+        // Fallback silenzioso
+      }
+    }
+
+    function getDiffBadgeClasses(color) {
+      const map = {
+        emerald: 'dark:bg-emerald-950/80 dark:text-emerald-300 dark:border-emerald-600/50 bg-emerald-100 text-emerald-800 border-emerald-300',
+        amber: 'dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-600/50 bg-amber-100 text-amber-800 border-amber-300',
+        orange: 'dark:bg-orange-950/80 dark:text-orange-300 dark:border-orange-600/50 bg-orange-100 text-orange-800 border-orange-300',
+        rose: 'dark:bg-rose-950/80 dark:text-rose-300 dark:border-rose-600/50 bg-rose-100 text-rose-800 border-rose-300'
+      };
+      return map[color] || map.amber;
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+      state.timerRunning = false;
+    }
+
+    function stopPairTimer() {
+      if (state.pairTimerInterval) {
+        clearInterval(state.pairTimerInterval);
+        state.pairTimerInterval = null;
+      }
+    }
+
+    function startPairTimerIfExpert() {
+      stopPairTimer();
+      if (state.mode !== 'expert' || state.screen !== 'phase1' || state.pairResolved) return;
+      state.pairTimerSeconds = EXPERT_PAIR_SECONDS;
+      updatePairTimerUI();
+      state.pairTimerInterval = setInterval(() => {
+        state.pairTimerSeconds--;
+        if (state.pairTimerSeconds <= 5 && state.pairTimerSeconds > 0) {
+          SoundFX.tick();
+        }
+        updatePairTimerUI();
+        if (state.pairTimerSeconds <= 0) {
+          stopPairTimer();
+          handlePairTimeout();
+        }
+      }, 1000);
+    }
+
+    function updatePairTimerUI() {
+      const badge = document.getElementById('pair-timer-badge');
+      if (!badge) return;
+      badge.textContent = `⏱️ ${state.pairTimerSeconds}s`;
+      if (state.pairTimerSeconds <= 5) {
+        badge.classList.add('bg-rose-600', 'text-white', 'border-rose-400');
+        badge.classList.remove('dark:bg-amber-500/20', 'bg-amber-100', 'dark:text-amber-300', 'text-amber-800');
+      }
+    }
+
+    /* =========================================================================
+       5. NAVIGAZIONE E AVVIO PARTITA
+       ========================================================================= */
+    function showHome() {
+      stopTimer();
+      stopPairTimer();
+      stopConfetti();
+      state.screen = 'home';
+      render();
+    }
+
+    function startNextAvailableGame() {
+      const nextIdx = state.progress.findIndex(p => p.status === 'pending');
+      startGame(nextIdx !== -1 ? nextIdx : 0);
+    }
+
+    function startGame(index) {
+      stopTimer();
+      stopPairTimer();
+      stopConfetti();
+      state.currentGameIndex = index;
+      state.prize = INITIAL_PRIZE;
+      state.pairIndex = 0;
+      state.pairOrder = GAMES[index].pairs.map(() => Math.random() < 0.5);
+      state.pairResolved = false;
+      state.lastChoiceCorrect = null;
+      state.lastChoiceTimedOut = false;
+      state.unlockedClues = [];
+      state.timerSeconds = state.mode === 'expert' ? 45 : 60;
+      state.timerRunning = false;
+      state.hintUsed = false;
+      state.hintPenaltyPaid = 0;
+      state.userAnswer = '';
+      state.resultStatus = null;
+      state.screen = 'phase1';
+      render();
+      startPairTimerIfExpert();
+    }
+
+    /* =========================================================================
+       6. LOGICA FASE 1 — LE 5 COPPIE DI PAROLE
+       ========================================================================= */
+    function handlePairTimeout() {
+      if (state.screen !== 'phase1' || state.pairResolved) return;
+      const game = GAMES[state.currentGameIndex];
+      const pair = game.pairs[state.pairIndex];
+
+      state.pairResolved = true;
+      state.lastChoiceCorrect = false;
+      state.lastChoiceTimedOut = true;
+      state.unlockedClues.push(pair.correct);
+      state.prize = Math.floor(state.prize / 2);
+      SoundFX.timeout();
+      render();
+
+      const prizeBox = document.getElementById('prize-box');
+      if (prizeBox) {
+        prizeBox.classList.remove('animate-shake');
+        void prizeBox.offsetWidth;
+        prizeBox.classList.add('animate-shake');
+      }
+    }
+
+    function chooseWord(side) {
+      if (state.screen !== 'phase1' || state.pairResolved) return;
+      stopPairTimer();
+
+      const game = GAMES[state.currentGameIndex];
+      const pair = game.pairs[state.pairIndex];
+      const correctIsLeft = state.pairOrder[state.pairIndex];
+      const isCorrect = (side === 'left' && correctIsLeft) || (side === 'right' && !correctIsLeft);
+
+      state.pairResolved = true;
+      state.lastChoiceCorrect = isCorrect;
+      state.lastChoiceTimedOut = false;
+      state.unlockedClues.push(pair.correct);
+
+      if (isCorrect) {
+        SoundFX.correct();
+      } else {
+        SoundFX.halve();
+        state.prize = Math.floor(state.prize / 2);
+      }
+
+      render();
+
+      if (!isCorrect) {
+        const prizeBox = document.getElementById('prize-box');
+        if (prizeBox) {
+          prizeBox.classList.remove('animate-shake');
+          void prizeBox.offsetWidth;
+          prizeBox.classList.add('animate-shake');
+        }
+      }
+    }
+
+    function nextPairOrPhase2() {
+      if (state.screen !== 'phase1' || !state.pairResolved) return;
+
+      if (state.pairIndex < 4) {
+        state.pairIndex++;
+        state.pairResolved = false;
+        state.lastChoiceCorrect = null;
+        state.lastChoiceTimedOut = false;
+        render();
+        startPairTimerIfExpert();
+      } else {
+        stopPairTimer();
+        state.screen = 'phase2';
+        state.timerSeconds = state.mode === 'expert' ? 45 : 60;
+        state.timerRunning = false;
+        state.hintUsed = false;
+        state.hintPenaltyPaid = 0;
+        render();
+        setTimeout(() => {
+          const inp = document.getElementById('cartoncino-input');
+          if (inp) inp.focus();
+        }, 120);
+      }
+    }
+
+    /* =========================================================================
+       7. LOGICA FASE 2 — IL MINUTO DELLA GHIGLIOTTINA
+       ========================================================================= */
+    function getPhase2InitialTime() {
+      return state.mode === 'expert' ? 45 : 60;
+    }
+
+    function toggleTimer() {
+      if (state.timerRunning) {
+        stopTimer();
+        updateTimerUI();
+      } else {
+        if (state.timerSeconds <= 0) state.timerSeconds = getPhase2InitialTime();
+        state.timerRunning = true;
+        updateTimerUI();
+        state.timerInterval = setInterval(() => {
+          state.timerSeconds--;
+          if (state.timerSeconds <= 10 && state.timerSeconds > 0) {
+            SoundFX.tick();
+          }
+          if (state.timerSeconds <= 0) {
+            state.timerSeconds = 0;
+            stopTimer();
+            SoundFX.timeout();
+          }
+          updateTimerUI();
+        }, 1000);
+      }
+    }
+
+    function add30Seconds() {
+      state.timerSeconds += 30;
+      updateTimerUI();
+    }
+
+    function resetTimer() {
+      stopTimer();
+      state.timerSeconds = getPhase2InitialTime();
+      updateTimerUI();
+    }
+
+    function updateTimerUI() {
+      const timeText = document.getElementById('timer-text');
+      const circle = document.getElementById('timer-circle');
+      const btnToggle = document.getElementById('btn-timer-toggle');
+      if (!timeText || !circle || !btnToggle) return;
+
+      const mins = Math.floor(state.timerSeconds / 60);
+      const secs = state.timerSeconds % 60;
+      timeText.textContent = mins > 0
+        ? `${mins}:${secs.toString().padStart(2, '0')}`
+        : `${secs}`;
+
+      const baseSeconds = getPhase2InitialTime();
+      const circumference = 2 * Math.PI * 52;
+      const fraction = Math.min(1, state.timerSeconds / baseSeconds);
+      circle.style.strokeDashoffset = circumference * (1 - fraction);
+
+      if (state.timerSeconds <= 10 && state.timerSeconds > 0) {
+        circle.classList.remove('stroke-amber-400', 'stroke-blue-500');
+        circle.classList.add('stroke-rose-500');
+        timeText.classList.add('text-rose-500');
+      } else if (state.timerSeconds === 0) {
+        circle.classList.add('stroke-rose-600');
+        timeText.classList.add('text-rose-600');
+      } else {
+        circle.classList.remove('stroke-rose-500', 'stroke-rose-600');
+        circle.classList.add('stroke-amber-400');
+        timeText.classList.remove('text-rose-500', 'text-rose-600');
+      }
+
+      btnToggle.innerHTML = state.timerRunning ? '⏸️ Pausa' : '▶️ Avvia';
+    }
+
+    function buyLessonHint() {
+      if (state.mode === 'expert' || state.hintUsed) return;
+      const penalty = Math.round(state.prize * 0.2);
+      state.prize = Math.max(0, state.prize - penalty);
+      state.hintPenaltyPaid = penalty;
+      state.hintUsed = true;
+      SoundFX.halve();
+      render();
+      updateTimerUI();
+    }
+
+    function submitAnswer() {
+      const input = document.getElementById('cartoncino-input');
+      const raw = input ? input.value : '';
+      const normalized = normalizeText(raw);
+
+      if (!normalized) {
+        if (input) {
+          input.classList.add('ring-4', 'ring-rose-500');
+          input.focus();
+          setTimeout(() => input.classList.remove('ring-4', 'ring-rose-500'), 800);
+        }
+        return;
+      }
+
+      stopTimer();
+      const game = GAMES[state.currentGameIndex];
+      const accepted = game.acceptedAnswers.map(normalizeText);
+      const isWin = accepted.includes(normalized);
+
+      state.userAnswer = raw.trim().toUpperCase();
+      state.resultStatus = isWin ? 'won' : 'lost';
+
+      state.progress[state.currentGameIndex] = {
+        status: isWin ? 'won' : 'lost',
+        earned: isWin ? state.prize : 0
+      };
+      updateClassTotalUI();
+
+      state.screen = 'result';
+      render();
+
+      if (isWin) {
+        SoundFX.win();
+        launchConfetti();
+      } else {
+        SoundFX.reveal();
+      }
+    }
+
+    function revealWithoutTyping() {
+      stopTimer();
+      state.userAnswer = '';
+      state.resultStatus = 'revealed';
+      if (state.progress[state.currentGameIndex].status === 'pending') {
+        state.progress[state.currentGameIndex] = { status: 'lost', earned: 0 };
+      }
+      updateClassTotalUI();
+      state.screen = 'result';
+      render();
+      SoundFX.reveal();
+    }
+
+    function awardOralWin() {
+      state.resultStatus = 'won';
+      state.progress[state.currentGameIndex] = {
+        status: 'won',
+        earned: state.prize
+      };
+      updateClassTotalUI();
+      render();
+      SoundFX.win();
+      launchConfetti();
+    }
+
+    /* =========================================================================
+       8. RENDERING DELLE SCHERMATE
+       ========================================================================= */
+    function render() {
+      const container = document.getElementById('app-container');
+      if (state.screen === 'home') {
+        container.innerHTML = renderHome();
+      } else if (state.screen === 'phase1') {
+        container.innerHTML = renderPhase1();
+      } else if (state.screen === 'phase2') {
+        container.innerHTML = renderPhase2();
+        updateTimerUI();
+      } else if (state.screen === 'result') {
+        container.innerHTML = renderResult();
+      }
+    }
+
+    /* --- SCHERMATA HOME / SELEZIONE PARTITE --- */
+    function renderHome() {
+      const completedCount = state.progress.filter(p => p.status !== 'pending').length;
+      const nextIdx = state.progress.findIndex(p => p.status === 'pending');
+      const ctaLabel = completedCount === 0
+        ? 'Inizia dalla Partita 1 →'
+        : (nextIdx !== -1 ? `Continua: Partita ${nextIdx + 1} →` : 'Rigioca dalla Partita 1 →');
+
+      const cardsHtml = GAMES.map((g, idx) => {
+        const prog = state.progress[idx];
+        let statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold dark:bg-slate-800 bg-slate-200 dark:text-slate-300 text-slate-600">Da giocare</span>`;
+        let cardBorder = 'dark:border-blue-800/70 border-slate-300 hover:border-amber-400 dark:hover:border-amber-400';
+
+        if (prog.status === 'won') {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/40">✓ Vinta · ${formatEuro(prog.earned)}</span>`;
+          cardBorder = 'dark:border-emerald-600/60 border-emerald-400';
+        } else if (prog.status === 'lost') {
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30">Completata · 0 €</span>`;
+          cardBorder = 'dark:border-rose-700/50 border-rose-300';
+        }
+
+        return `
+          <button onclick="startGame(${idx})" class="text-left group rounded-2xl p-5 dark:bg-tv-panel/90 bg-white border-2 ${cardBorder} tv-glow transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between gap-2 w-full">
+              <div class="flex items-center gap-2.5">
+                <span class="w-10 h-10 rounded-xl dark:bg-blue-900 bg-blue-100 dark:text-amber-400 text-blue-800 font-display font-black text-lg flex items-center justify-center group-hover:scale-110 transition-transform">
+                  ${g.id}
+                </span>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${getDiffBadgeClasses(g.diffColor)}">
+                  ${g.difficulty}
+                </span>
+              </div>
+              ${statusBadge}
+            </div>
+
+            <div>
+              <h3 class="font-display font-extrabold text-lg dark:text-white text-slate-900 group-hover:text-amber-500 dark:group-hover:text-amber-400 transition-colors">
+                Partita ${g.id}
+              </h3>
+              <p class="text-sm dark:text-slate-300 text-slate-600 mt-1 leading-snug">
+                Area: ${g.areaLabel}
+              </p>
+            </div>
+
+            <div class="pt-3 border-t dark:border-blue-900/60 border-slate-100 flex items-center justify-between text-xs font-bold dark:text-blue-300 text-blue-700">
+              <span>5 Coppie · 160.000 €</span>
+              <span class="group-hover:translate-x-1 transition-transform">Gioca →</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const stdActive = state.mode === 'standard';
+      const expActive = state.mode === 'expert';
+
+      return `
+        <div class="space-y-7 animate-pop">
+          <!-- Hero Banner -->
+          <section class="rounded-3xl p-6 sm:p-8 dark:bg-gradient-to-br dark:from-blue-950 dark:via-tv-panel dark:to-slate-950 bg-white border dark:border-blue-700/60 border-slate-200 tv-glow flex flex-col lg:flex-row items-center justify-between gap-6">
+            <div class="space-y-3 text-center lg:text-left max-w-2xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider dark:bg-amber-500/20 bg-amber-100 dark:text-amber-300 text-amber-800 border dark:border-amber-500/40 border-amber-300">
+                ⚡ Edizione Sfida · Zero Spoiler · Classe 2ª STA
+              </div>
+              <h2 class="font-display font-black text-3xl sm:text-5xl tracking-tight dark:text-white text-slate-900 leading-tight">
+                La Ghigliottina del <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-amber-600">Modulo 1</span>
+              </h2>
+              <p class="text-base sm:text-lg dark:text-slate-300 text-slate-600">
+                Indizi trasversali su tutto il Modulo 1 e <strong>coppie trabocchetto da verifica</strong>: salva il montepremi di <strong>160.000 €</strong> e scopri l'unico concetto che lega tutte e 5 le parole!
+              </p>
+
+              <!-- Selettore Modalità -->
+              <div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
+                <button onclick="setGameMode('standard')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition ${stdActive ? 'bg-blue-600 text-white border-blue-400 shadow' : 'dark:bg-slate-900/70 bg-slate-100 dark:text-slate-300 text-slate-700 dark:border-slate-700 border-slate-300'}">
+                  ⚡ Standard (60 s · Aiuto -20%)
+                </button>
+                <button onclick="setGameMode('expert')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition ${expActive ? 'bg-rose-600 text-white border-rose-400 shadow' : 'dark:bg-slate-900/70 bg-slate-100 dark:text-slate-300 text-slate-700 dark:border-slate-700 border-slate-300'}">
+                  🔥 Esperto (15 s/coppia · 45 s · No Aiuti)
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col items-center gap-3 shrink-0">
+              <button onclick="startNextAvailableGame()" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-display font-black text-lg sm:text-xl shadow-xl gold-glow transition transform hover:scale-105 active:scale-95">
+                ${ctaLabel}
+              </button>
+              <span class="text-xs font-semibold dark:text-slate-400 text-slate-500">
+                Completate: ${completedCount} su ${GAMES.length} partite
+              </span>
+            </div>
+          </section>
+
+          <!-- Griglia delle 7 Partite -->
+          <section>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-display font-extrabold text-xl dark:text-white text-slate-900">Seleziona una Partita</h3>
+              <span class="text-xs sm:text-sm font-medium dark:text-slate-400 text-slate-500">Nessuno spoiler: lezioni e soluzioni nascoste</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              ${cardsHtml}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /* --- SCHERMATA FASE 1: LE 5 COPPIE DI PAROLE --- */
+    function renderPhase1() {
+      const game = GAMES[state.currentGameIndex];
+      const pair = game.pairs[state.pairIndex];
+      const correctIsLeft = state.pairOrder[state.pairIndex];
+      const leftWord = correctIsLeft ? pair.correct : pair.distractor;
+      const rightWord = correctIsLeft ? pair.distractor : pair.correct;
+
+      const cluesHtml = [0, 1, 2, 3, 4].map(i => {
+        const clue = state.unlockedClues[i];
+        const isCurrent = i === state.pairIndex && !state.pairResolved;
+        if (clue) {
+          return `
+            <div class="px-4 py-3 rounded-xl dark:bg-gradient-to-r dark:from-blue-800 dark:to-blue-900 bg-blue-600 text-white border-2 dark:border-amber-400/70 border-blue-700 font-display font-extrabold text-base sm:text-lg tracking-wide flex items-center justify-between shadow animate-pop">
+              <span>${clue}</span>
+              <span class="text-xs opacity-80">#${i + 1}</span>
+            </div>
+          `;
+        }
+        return `
+          <div class="px-4 py-3 rounded-xl border-2 border-dashed ${isCurrent ? 'dark:border-amber-400 border-blue-500 dark:bg-blue-950/60 bg-blue-50' : 'dark:border-slate-700 border-slate-300 dark:bg-slate-900/40 bg-slate-100/70'} font-display font-bold text-sm sm:text-base dark:text-slate-400 text-slate-400 flex items-center justify-between">
+            <span>${isCurrent ? 'In gioco...' : 'Indizio ' + (i + 1)}</span>
+            <span class="text-xs">#${i + 1}</span>
+          </div>
+        `;
+      }).join('');
+
+      function getBtnStyle(side) {
+        const isThisCorrect = (side === 'left' && correctIsLeft) || (side === 'right' && !correctIsLeft);
+        if (!state.pairResolved) {
+          return 'dark:bg-gradient-to-b dark:from-blue-700 dark:to-blue-900 bg-white hover:bg-blue-50 dark:hover:from-blue-600 dark:hover:to-blue-800 dark:text-white text-slate-900 border-2 dark:border-blue-400/60 border-blue-300 hover:border-amber-400 dark:hover:border-amber-400 tv-glow hover:-translate-y-1 cursor-pointer';
+        }
+        if (isThisCorrect) {
+          return 'bg-gradient-to-b from-emerald-500 to-emerald-700 text-white border-4 border-emerald-300 shadow-xl scale-[1.02]';
+        }
+        return 'dark:bg-rose-950/80 bg-rose-100 dark:text-rose-300 text-rose-800 border-2 border-rose-500/70 opacity-75 line-through';
+      }
+
+      let feedbackHtml = '';
+      if (state.pairResolved) {
+        const isLast = state.pairIndex === 4;
+        const nextBtnText = isLast ? 'Vai alla Ghigliottina Finale →' : 'Prossima Coppia →';
+
+        if (state.lastChoiceCorrect) {
+          feedbackHtml = `
+            <div class="mt-6 p-5 rounded-2xl dark:bg-emerald-950/70 bg-emerald-50 border-2 border-emerald-500 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop">
+              <div class="space-y-1 text-center sm:text-left">
+                <div class="inline-flex items-center gap-2 font-display font-black text-emerald-600 dark:text-emerald-400 text-xl">
+                  ✅ RISPOSTA ESATTA! Montepremi salvo!
+                </div>
+                <p class="text-sm sm:text-base dark:text-slate-200 text-slate-700">Indizio sbloccato: <strong>${pair.correct}</strong> (la spiegazione completa verrà svelata a fine partita per evitare spoiler!).</p>
+              </div>
+              <button onclick="nextPairOrPhase2()" class="shrink-0 px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-black text-base shadow-lg transition">
+                ${nextBtnText}
+              </button>
+            </div>
+          `;
+        } else {
+          const reasonTitle = state.lastChoiceTimedOut
+            ? `⏱️ TEMPO SCADUTO! Dimezzato — la parola giusta era "${pair.correct}"`
+            : `✂️ DIMEZZATO! La parola giusta era "${pair.correct}"`;
+          feedbackHtml = `
+            <div class="mt-6 p-5 rounded-2xl dark:bg-rose-950/70 bg-rose-50 border-2 border-rose-500 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop">
+              <div class="space-y-1 text-center sm:text-left">
+                <div class="inline-flex items-center gap-2 font-display font-black text-rose-600 dark:text-rose-400 text-xl animate-pulse-badge">
+                  ${reasonTitle}
+                </div>
+                <p class="text-sm sm:text-base dark:text-slate-200 text-slate-700">Ragiona sul legame tra <strong>${pair.correct}</strong> e gli altri indizi già trovati!</p>
+              </div>
+              <button onclick="nextPairOrPhase2()" class="shrink-0 px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-black text-base shadow-lg transition">
+                ${nextBtnText}
+              </button>
+            </div>
+          `;
+        }
+      }
+
+      const expertTimerHtml = (state.mode === 'expert' && !state.pairResolved)
+        ? `<span id="pair-timer-badge" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-display font-black tabular-nums border dark:bg-amber-500/20 bg-amber-100 dark:text-amber-300 text-amber-800 dark:border-amber-500/40 border-amber-300">⏱️ ${state.pairTimerSeconds}s</span>`
+        : '';
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <aside class="lg:col-span-4 space-y-4">
+            <div id="prize-box" class="rounded-2xl p-5 dark:bg-gradient-to-br dark:from-amber-500/20 dark:to-amber-700/10 bg-amber-50 border-2 dark:border-amber-400/70 border-amber-400 gold-glow text-center">
+              <p class="text-xs font-extrabold uppercase tracking-widest dark:text-amber-300 text-amber-800">Montepremi Attuale</p>
+              <p class="font-display font-black text-4xl sm:text-5xl dark:text-amber-400 text-amber-700 tabular-nums mt-1">
+                ${formatEuro(state.prize)}
+              </p>
+            </div>
+
+            <div class="rounded-2xl p-4 dark:bg-tv-panel/90 bg-white border dark:border-blue-800/70 border-slate-200 tv-glow space-y-2.5">
+              <div class="flex items-center justify-between px-1 mb-1">
+                <span class="text-xs font-extrabold uppercase tracking-wider dark:text-blue-300 text-blue-700">I 5 Indizi</span>
+                <span class="text-xs font-bold dark:text-slate-400 text-slate-500">Partita ${game.id} · ${game.difficulty}</span>
+              </div>
+              ${cluesHtml}
+            </div>
+          </aside>
+
+          <section class="lg:col-span-8 rounded-3xl p-6 sm:p-8 dark:bg-tv-panel/90 bg-white border dark:border-blue-800/70 border-slate-200 tv-glow">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+              <div class="flex items-center gap-2">
+                <span class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider dark:bg-blue-900 bg-blue-100 dark:text-amber-300 text-blue-800">
+                  Fase 1 · Coppia ${state.pairIndex + 1} di 5
+                </span>
+                ${expertTimerHtml}
+              </div>
+              <span class="text-xs sm:text-sm font-semibold dark:text-slate-400 text-slate-500">
+                ${state.mode === 'expert' ? '🔥 Modalità Esperto' : '⚡ Modalità Standard'} · Modulo 1
+              </span>
+            </div>
+
+            <h2 class="font-display font-black text-2xl sm:text-3xl text-center dark:text-white text-slate-900 mb-7">
+              Quale parola appartiene alla Ghigliottina?
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+              <button onclick="chooseWord('left')" ${state.pairResolved ? 'disabled' : ''} class="min-h-[140px] sm:min-h-[180px] p-6 rounded-2xl font-display font-black text-2xl sm:text-3xl tracking-wide flex flex-col items-center justify-center gap-3 transition-all duration-200 ${getBtnStyle('left')}">
+                <span class="text-center leading-tight">${leftWord}</span>
+                <span class="text-xs font-sans font-bold opacity-60 px-2 py-0.5 rounded dark:bg-black/20 bg-black/5">Tasto 1</span>
+              </button>
+
+              <button onclick="chooseWord('right')" ${state.pairResolved ? 'disabled' : ''} class="min-h-[140px] sm:min-h-[180px] p-6 rounded-2xl font-display font-black text-2xl sm:text-3xl tracking-wide flex flex-col items-center justify-center gap-3 transition-all duration-200 ${getBtnStyle('right')}">
+                <span class="text-center leading-tight">${rightWord}</span>
+                <span class="text-xs font-sans font-bold opacity-60 px-2 py-0.5 rounded dark:bg-black/20 bg-black/5">Tasto 2</span>
+              </button>
+            </div>
+
+            ${feedbackHtml}
+          </section>
+        </div>
+      `;
+    }
+
+    /* --- SCHERMATA FASE 2: LA GHIGLIOTTINA FINALE --- */
+    function renderPhase2() {
+      const game = GAMES[state.currentGameIndex];
+      const circumference = 2 * Math.PI * 52;
+      const isExpert = state.mode === 'expert';
+
+      const cluesBoard = game.pairs.map((p, i) => `
+        <div class="px-6 py-4 rounded-2xl dark:bg-gradient-to-r dark:from-blue-800 dark:via-blue-900 dark:to-indigo-950 bg-blue-600 text-white border-2 dark:border-amber-400/70 border-blue-700 shadow-lg flex items-center justify-between">
+          <span class="font-display font-black text-xl sm:text-3xl tracking-wider">${p.correct}</span>
+          <span class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center font-display font-bold text-sm">${i + 1}</span>
+        </div>
+      `).join('');
+
+      let hintSection = '';
+      if (isExpert) {
+        hintSection = `
+          <div class="pt-2 text-xs font-bold dark:text-rose-400 text-rose-700">
+            🔥 Modalità Esperto: nessun aiuto disponibile (${getPhase2InitialTime()} secondi)
+          </div>
+        `;
+      } else if (!state.hintUsed) {
+        const cost = Math.round(state.prize * 0.2);
+        hintSection = `
+          <div class="pt-2">
+            <button onclick="buyLessonHint()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold dark:bg-amber-500/15 bg-amber-50 dark:text-amber-300 text-amber-800 border dark:border-amber-500/40 border-amber-300 hover:bg-amber-500 hover:text-slate-950 transition flex items-center gap-1.5">
+              <span>💡</span> Compra Aiuto Lezioni (-20% = -${formatEuro(cost)})
+            </button>
+          </div>
+        `;
+      } else {
+        hintSection = `
+          <div class="pt-2">
+            <div class="p-3.5 rounded-xl dark:bg-blue-950/70 bg-blue-50 border dark:border-blue-700/60 border-blue-200 text-sm font-semibold dark:text-blue-200 text-blue-900">
+              📚 ${game.lessonHint} <span class="text-xs opacity-75">(pagati -${formatEuro(state.hintPenaltyPaid)})</span>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-pop">
+          <section class="lg:col-span-7 rounded-3xl p-6 sm:p-7 dark:bg-tv-panel/90 bg-white border dark:border-blue-800/70 border-slate-200 tv-glow space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider dark:bg-amber-500/20 bg-amber-100 dark:text-amber-300 text-amber-800">
+                Fase 2 · ${isExpert ? '45 Secondi (Esperto)' : 'Il Minuto della Ghigliottina'}
+              </span>
+              <div class="px-4 py-1.5 rounded-xl dark:bg-amber-500/20 bg-amber-50 border dark:border-amber-400/60 border-amber-300 font-display font-black text-lg dark:text-amber-400 text-amber-700 tabular-nums">
+                In palio: ${formatEuro(state.prize)}
+              </div>
+            </div>
+
+            <div class="space-y-3 pt-1">
+              ${cluesBoard}
+            </div>
+
+            ${hintSection}
+          </section>
+
+          <aside class="lg:col-span-5 space-y-5">
+            <div class="rounded-3xl p-6 dark:bg-tv-panel/90 bg-white border dark:border-blue-800/70 border-slate-200 tv-glow flex flex-col items-center gap-4">
+              <div class="relative w-36 h-36 flex items-center justify-center">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="52" fill="none" stroke-width="9" class="dark:stroke-slate-800 stroke-slate-200" />
+                  <circle id="timer-circle" cx="60" cy="60" r="52" fill="none" stroke-width="9" stroke-linecap="round"
+                    stroke-dasharray="${circumference}" stroke-dashoffset="0"
+                    class="stroke-amber-400 transition-all duration-500" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="timer-text" class="font-display font-black text-4xl tabular-nums dark:text-white text-slate-900">${state.timerSeconds}</span>
+                  <span class="text-[11px] font-bold uppercase tracking-wider dark:text-slate-400 text-slate-500">Secondi</span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-center gap-2 w-full">
+                <button id="btn-timer-toggle" onclick="toggleTimer()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow transition">
+                  ▶️ Avvia
+                </button>
+                ${!isExpert ? `
+                  <button onclick="add30Seconds()" class="px-3.5 py-2.5 rounded-xl dark:bg-blue-900/80 dark:hover:bg-blue-800 bg-slate-100 hover:bg-slate-200 dark:text-white text-slate-800 font-bold text-sm border dark:border-blue-700 border-slate-300 transition">
+                    +30s
+                  </button>
+                ` : ''}
+                <button onclick="resetTimer()" class="px-3.5 py-2.5 rounded-xl dark:bg-slate-800 dark:hover:bg-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-slate-300 text-slate-700 font-bold text-sm border dark:border-slate-700 border-slate-300 transition">
+                  ↺ Reset
+                </button>
+              </div>
+            </div>
+
+            <div class="rounded-3xl p-6 dark:bg-gradient-to-b dark:from-slate-900 dark:to-blue-950 bg-white border-2 dark:border-amber-400/70 border-amber-400 gold-glow space-y-4">
+              <div class="text-center">
+                <h3 class="font-display font-black text-lg dark:text-amber-400 text-amber-700 uppercase tracking-wider">
+                  ✍️ Il Cartoncino
+                </h3>
+                <p class="text-xs dark:text-slate-400 text-slate-500 mt-0.5">Scrivi la parola scelta dalla classe</p>
+              </div>
+
+              <input id="cartoncino-input" type="text" autocomplete="off" placeholder="SCRIVI LA PAROLA..."
+                onkeydown="if(event.key === 'Enter') submitAnswer()"
+                class="cartoncino-input w-full px-4 py-4 rounded-2xl text-center font-display font-black text-2xl dark:bg-slate-950 bg-slate-50 dark:text-white text-slate-900 border-2 dark:border-blue-700 border-slate-300 focus:border-amber-400 focus:outline-none transition" />
+
+              <button onclick="submitAnswer()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-display font-black text-lg shadow-lg transition transform active:scale-95">
+                Verifica e Svela
+              </button>
+
+              <button onclick="revealWithoutTyping()" class="w-full py-2.5 rounded-xl dark:bg-slate-800/80 dark:hover:bg-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-slate-300 text-slate-700 font-bold text-xs sm:text-sm transition">
+                Svela Soluzione Senza Scrivere (gioco a voce)
+              </button>
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    /* --- SCHERMATA SOLUZIONE & RIPASSO DIDATTICO --- */
+    function renderResult() {
+      const game = GAMES[state.currentGameIndex];
+      const isWin = state.resultStatus === 'won';
+      const isRevealed = state.resultStatus === 'revealed';
+      const hasNext = state.currentGameIndex < GAMES.length - 1;
+
+      let statusBanner = '';
+      if (isWin) {
+        statusBanner = `
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-600 dark:text-emerald-300 font-display font-extrabold text-sm sm:text-base">
+            🎉 GHIGLIOTTINA INDOVINATA! +${formatEuro(state.prize)} al Totale Classe!
+          </div>
+        `;
+      } else if (isRevealed) {
+        statusBanner = `
+          <div class="flex flex-col items-center gap-2">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/20 border border-blue-400 text-blue-700 dark:text-blue-300 font-display font-extrabold text-sm sm:text-base">
+              🔎 SOLUZIONE SVELATA (Gioco a voce)
+            </div>
+            <button onclick="awardOralWin()" class="text-xs font-bold px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow">
+              ✓ La classe l'ha indovinata a voce (+${formatEuro(state.prize)})
+            </button>
+          </div>
+        `;
+      } else {
+        statusBanner = `
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-500/20 border border-rose-400 text-rose-700 dark:text-rose-300 font-display font-extrabold text-sm sm:text-base">
+            ❌ Risposta inserita: "${state.userAnswer}" — Ecco la parola misteriosa:
+          </div>
+        `;
+      }
+
+      const explanationsHtml = game.pairs.map((p, i) => `
+        <div class="p-4 rounded-2xl dark:bg-slate-900/70 bg-slate-50 border dark:border-blue-900/60 border-slate-200 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+          <div class="shrink-0 flex items-center gap-2 sm:w-56">
+            <span class="w-7 h-7 rounded-lg dark:bg-blue-900 bg-blue-100 dark:text-amber-400 text-blue-800 font-display font-black text-xs flex items-center justify-center">${i + 1}</span>
+            <span class="font-display font-extrabold text-base dark:text-amber-400 text-blue-800">${p.correct}</span>
+          </div>
+          <p class="text-sm sm:text-base dark:text-slate-200 text-slate-700 leading-snug">
+            ${p.explanation}
+          </p>
+        </div>
+      `).join('');
+
+      return `
+        <div class="space-y-6 animate-pop max-w-5xl mx-auto w-full">
+          <section class="rounded-3xl p-7 sm:p-9 text-center dark:bg-gradient-to-br dark:from-blue-950 dark:via-tv-panel dark:to-slate-950 bg-white border-2 ${isWin ? 'border-emerald-400' : 'dark:border-amber-400/70 border-amber-400'} tv-glow space-y-5">
+            ${statusBanner}
+
+            <div>
+              <p class="text-xs font-extrabold uppercase tracking-widest dark:text-slate-400 text-slate-500">La Parola Misteriosa è</p>
+              <h2 class="font-display font-black text-4xl sm:text-6xl tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 drop-shadow mt-2">
+                ${game.secretWord}
+              </h2>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+              ${hasNext ? `
+                <button onclick="startGame(${state.currentGameIndex + 1})" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-display font-black text-base sm:text-lg shadow-lg transition transform hover:scale-105">
+                  Prossima Partita (${state.currentGameIndex + 2} di 7) →
+                </button>
+              ` : ''}
+              <button onclick="showHome()" class="px-6 py-3.5 rounded-2xl dark:bg-blue-900/80 dark:hover:bg-blue-800 bg-slate-200 hover:bg-slate-300 dark:text-white text-slate-900 font-display font-bold text-base transition">
+                Torna alle Partite
+              </button>
+            </div>
+          </section>
+
+          <section class="rounded-3xl p-6 sm:p-7 dark:bg-tv-panel/90 bg-white border dark:border-blue-800/70 border-slate-200 tv-glow space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display font-extrabold text-xl dark:text-white text-slate-900 flex items-center gap-2">
+                <span>📚</span> I 5 Collegamenti Spiegati
+              </h3>
+              <span class="text-xs font-bold dark:text-blue-300 text-blue-700">${game.reference}</span>
+            </div>
+            <div class="space-y-2.5">
+              ${explanationsHtml}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       9. GUIDA DOCENTE
+       ========================================================================= */
+    function openTeacherModal() {
+      const modal = document.getElementById('teacher-modal');
+      hideTeacherSolutions();
+      cancelResetProgress();
+      populateTeacherTable();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTeacherModal() {
+      const modal = document.getElementById('teacher-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function revealTeacherSolutions() {
+      document.getElementById('spoiler-gate').classList.add('hidden');
+      document.getElementById('teacher-solutions-table').classList.remove('hidden');
+    }
+
+    function hideTeacherSolutions() {
+      document.getElementById('spoiler-gate').classList.remove('hidden');
+      document.getElementById('teacher-solutions-table').classList.add('hidden');
+    }
+
+    function populateTeacherTable() {
+      const tbody = document.getElementById('teacher-table-body');
+      tbody.innerHTML = GAMES.map((g, idx) => {
+        const prog = state.progress[idx];
+        const statusText = prog.status === 'won'
+          ? `<span class="text-emerald-500 font-bold">Vinta (${formatEuro(prog.earned)})</span>`
+          : prog.status === 'lost'
+            ? `<span class="text-rose-500 font-bold">Completata</span>`
+            : `<span class="dark:text-slate-400 text-slate-500">Da giocare</span>`;
+
+        return `
+          <tr class="dark:hover:bg-slate-800/60 hover:bg-slate-50">
+            <td class="px-4 py-2.5 font-display font-bold">${g.id}</td>
+            <td class="px-4 py-2.5">${g.difficulty}</td>
+            <td class="px-4 py-2.5 text-xs">${g.reference}</td>
+            <td class="px-4 py-2.5 font-display font-black dark:text-amber-400 text-blue-700">${g.secretWord}</td>
+            <td class="px-4 py-2.5 text-xs">${statusText}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function askResetProgress() {
+      document.getElementById('btn-reset-ask').classList.add('hidden');
+      document.getElementById('reset-confirm-buttons').classList.remove('hidden');
+      document.getElementById('reset-confirm-buttons').classList.add('flex');
+    }
+
+    function cancelResetProgress() {
+      document.getElementById('btn-reset-ask').classList.remove('hidden');
+      document.getElementById('reset-confirm-buttons').classList.add('hidden');
+      document.getElementById('reset-confirm-buttons').classList.remove('flex');
+    }
+
+    function confirmResetProgress() {
+      state.progress = GAMES.map(() => ({ status: 'pending', earned: 0 }));
+      updateClassTotalUI();
+      populateTeacherTable();
+      cancelResetProgress();
+      closeTeacherModal();
+      showHome();
+    }
+
+    /* =========================================================================
+       10. CONTROLLI DA TASTIERA
+       ========================================================================= */
+    document.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('teacher-modal');
+      if (modal && !modal.classList.contains('hidden')) {
+        if (e.key === 'Escape') closeTeacherModal();
+        return;
+      }
+
+      if (state.screen === 'phase1') {
+        if (!state.pairResolved) {
+          if (e.key === '1') chooseWord('left');
+          if (e.key === '2') chooseWord('right');
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          nextPairOrPhase2();
+        }
+      }
+    });
+
+    /* =========================================================================
+       11. CORIANDOLI SU CANVAS
+       ========================================================================= */
+    let confettiAnimId = null;
+    let confettiParticles = [];
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#fbbf24', '#34d399', '#60a5fa', '#f472b6', '#ffffff', '#f59e0b'];
+      confettiParticles = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height * 0.6,
+        w: 8 + Math.random() * 8,
+        h: 5 + Math.random() * 6,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4.5,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiParticles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 220) {
+          confettiAnimId = requestAnimationFrame(draw);
+        } else {
+          stopConfetti();
+        }
+      }
+      stopConfetti();
+      draw();
+    }
+
+    function stopConfetti() {
+      if (confettiAnimId) {
+        cancelAnimationFrame(confettiAnimId);
+        confettiAnimId = null;
+      }
+      const canvas = document.getElementById('confetti-canvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    /* =========================================================================
+       12. AVVIO
+       ========================================================================= */
+    window.onload = function () {
+      updateClassTotalUI();
+      render();
+    };
+  </script>
+</body>
+</html>

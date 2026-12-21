@@ -7,6 +7,12 @@ description: "Test di autovalutazione teorico a risposte aperte sui concetti chi
 
 Avete completato il **Modulo 1 — Elettricità & Circuiti**. Qui sotto trovate **31 domande teoriche a risposta aperta**, suddivise in 8 sezioni corrispondenti alle singole lezioni (`1.1` – `1.8`). Provate a formulare la risposta a voce alta o sul quaderno prima di aprire **"Mostra la risposta"**. Buono studio!
 
+:::tip[🎮 Ripassa giocando — La Ghigliottina del Modulo 1 (Edizione Sfida)]
+Vuoi metterti alla prova alla LIM con la classe o ripassare in modo interattivo prima della verifica? Prova **7 partite a indizi trasversali** (modalità **Standard** o **Esperto**) con coppie trabocchetto da verifica e zero spoiler:
+
+<a href="/info_reti_seconda/giochi/ghigliottina-modulo-1/" target="_blank" rel="noopener noreferrer"><strong>▶ Apri La Ghigliottina del Modulo 1 (nuova scheda a schermo intero)</strong></a>
+:::
+
 ---
 
 ### Sviluppo dell'Argomento: Domande di Ripasso
