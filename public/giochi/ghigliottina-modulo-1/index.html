@@ -6,27 +6,35 @@
   <title>La Ghigliottina (Edizione Sfida) — Modulo 1: Elettricità &amp; Circuiti</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Montserrat (TV Display) & Inter (UI Leggibile) -->
+  <!-- Google Fonts: Atkinson Hyperlegible & JetBrains Mono (Palette Matrix Terminale) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Montserrat', 'sans-serif'],
+            sans: ['"Atkinson Hyperlegible"', 'system-ui', 'sans-serif'],
+            display: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
           },
           colors: {
-            tv: {
-              bg: '#060d24',
-              panel: '#0c1a42',
-              card: '#112358',
-              electric: '#2563eb',
-              gold: '#f59e0b',
-              goldLight: '#fbbf24',
+            matrix: {
+              bg: '#060b08',
+              nav: '#030705',
+              card: '#0a130e',
+              cardHover: '#0e1c14',
+              code: '#0a1a11',
+              accent: '#00e676',
+              accentHigh: '#7dffb3',
+              accentLow: '#073b21',
+              warm: '#fbbf24',
+              lightBg: '#f6faf7',
+              lightNav: '#eaf3ed',
+              lightHover: '#eff8f2',
+              lightAccent: '#0a6c3c',
+              lightAccentHigh: '#063d22',
             }
           }
         }
@@ -35,40 +43,49 @@
   </script>
   <style>
     :root {
-      --bg-gradient-dark: radial-gradient(circle at 50% 0%, #162e75 0%, #071029 65%, #040917 100%);
-      --bg-gradient-light: linear-gradient(180deg, #f0f4fa 0%, #e2e8f0 100%);
+      --bg-gradient-dark: radial-gradient(circle at 50% 0%, #0b2617 0%, #060b08 58%, #030705 100%);
+      --bg-gradient-light: linear-gradient(180deg, #f6faf7 0%, #eaf3ed 100%);
+    }
+
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: #00e676 #030705;
+    }
+
+    html:not(.dark) {
+      scrollbar-color: #0a6c3c #eaf3ed;
     }
 
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif;
       transition: background 0.3s ease, color 0.3s ease;
       overflow-x: hidden;
     }
 
     html.dark body {
       background: var(--bg-gradient-dark);
-      color: #f8fafc;
+      color: #e6f4ea;
     }
 
     html:not(.dark) body {
       background: var(--bg-gradient-light);
-      color: #0f172a;
+      color: #102018;
     }
 
-    .tv-glow {
-      box-shadow: 0 0 25px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    .matrix-glow {
+      box-shadow: 0 6px 24px rgba(0, 230, 118, 0.14), inset 0 1px 0 rgba(125, 255, 179, 0.10);
     }
 
-    html:not(.dark) .tv-glow {
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    html:not(.dark) .matrix-glow {
+      box-shadow: 0 6px 20px rgba(10, 108, 60, 0.10);
     }
 
     .gold-glow {
-      box-shadow: 0 0 28px rgba(245, 158, 11, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.15);
     }
 
     html:not(.dark) .gold-glow {
-      box-shadow: 0 6px 20px rgba(217, 119, 6, 0.25);
+      box-shadow: 0 6px 18px rgba(180, 83, 9, 0.16);
     }
 
     @keyframes shakeHalve {
@@ -122,24 +139,24 @@
     }
   </style>
 </head>
-<body data-pagefind-ignore class="min-h-screen flex flex-col selection:bg-amber-400 selection:text-slate-900">
+<body data-pagefind-ignore class="min-h-screen flex flex-col selection:bg-matrix-accent selection:text-matrix-nav">
 
   <canvas id="confetti-canvas"></canvas>
 
-  <!-- BARRA SUPERIORE COMPATTA (OTTIMIZZATA LIM) -->
-  <header class="sticky top-0 z-40 backdrop-blur-md border-b border-blue-800/50 dark:bg-slate-950/80 bg-white/90 dark:border-blue-900/60 border-slate-200 shadow-sm">
+  <!-- BARRA SUPERIORE COMPATTA (OTTIMIZZATA LIM · TEMA MATRIX) -->
+  <header class="sticky top-0 z-40 backdrop-blur-md border-b dark:bg-matrix-nav/90 bg-matrix-lightNav/95 dark:border-emerald-500/25 border-emerald-800/20 shadow-sm">
     <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <!-- Brand / Titolo -->
       <div class="flex items-center gap-3">
         <button onclick="showHome()" class="flex items-center gap-3 text-left group focus:outline-none">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-md text-slate-950 font-display font-black text-xl group-hover:scale-105 transition-transform">
+          <div class="w-10 h-10 rounded-xl dark:bg-gradient-to-br dark:from-matrix-accent dark:to-emerald-600 bg-gradient-to-br from-matrix-lightAccent to-emerald-700 flex items-center justify-center shadow-md dark:text-matrix-nav text-white font-display font-extrabold text-xl group-hover:scale-105 transition-transform">
             G
           </div>
           <div>
-            <h1 class="font-display font-black text-base sm:text-xl tracking-tight leading-none dark:text-white text-slate-900">
+            <h1 class="font-display font-extrabold text-base sm:text-xl tracking-tight leading-none dark:text-[#f2fbf5] text-[#0c1f15]">
               LA GHIGLIOTTINA
             </h1>
-            <p class="text-[11px] sm:text-xs font-semibold dark:text-amber-400 text-blue-700 tracking-wide mt-0.5">
+            <p class="text-[11px] sm:text-xs font-bold dark:text-matrix-accent text-matrix-lightAccent tracking-wide mt-0.5">
               Modulo 1 · Elettricità &amp; Circuiti · Edizione Sfida
             </p>
           </div>
@@ -149,42 +166,42 @@
       <!-- Controlli e Montepremi Classe -->
       <div class="flex flex-wrap items-center gap-2">
         <!-- Torna al Ripasso sul sito -->
-        <a href="/info_reti_seconda/lezioni/01-elettricita-e-circuiti/09-ripasso/" class="px-3 py-2 rounded-xl font-bold text-xs sm:text-sm dark:bg-emerald-950/80 dark:hover:bg-emerald-900 bg-emerald-50 hover:bg-emerald-100 dark:text-emerald-300 text-emerald-800 border dark:border-emerald-700/60 border-emerald-300 transition flex items-center gap-1.5" title="Torna alla pagina di Ripasso del Modulo 1">
+        <a href="/info_reti_seconda/lezioni/01-elettricita-e-circuiti/09-ripasso/" class="px-3 py-2 rounded-xl font-bold text-xs sm:text-sm dark:bg-matrix-accentLow/80 dark:hover:bg-matrix-accentLow bg-emerald-100 hover:bg-emerald-200/80 dark:text-matrix-accentHigh text-matrix-lightAccentHigh border dark:border-emerald-500/40 border-emerald-700/30 transition flex items-center gap-1.5" title="Torna alla pagina di Ripasso del Modulo 1">
           <span>←</span>
           <span class="hidden sm:inline">Ripasso</span>
         </a>
 
         <!-- Montepremi Totale Classe -->
-        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl dark:bg-blue-950/90 bg-amber-50 border dark:border-amber-500/40 border-amber-300">
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl dark:bg-amber-500/10 bg-amber-50 border dark:border-amber-400/40 border-amber-600/35">
           <span class="text-xs font-bold uppercase tracking-wider dark:text-amber-300/90 text-amber-800 hidden md:inline">Totale Classe:</span>
-          <span id="class-total-display" class="font-display font-black text-sm sm:text-base dark:text-amber-400 text-amber-700 tabular-nums">0 €</span>
+          <span id="class-total-display" class="font-display font-extrabold text-sm sm:text-base dark:text-amber-400 text-amber-700 tabular-nums">0 €</span>
         </div>
 
         <!-- Pulsante Partite (1-7) -->
-        <button onclick="showHome()" class="px-3 py-2 rounded-xl font-bold text-xs sm:text-sm dark:bg-blue-900/70 dark:hover:bg-blue-800 bg-slate-100 hover:bg-slate-200 dark:text-white text-slate-800 border dark:border-blue-700/60 border-slate-300 transition flex items-center gap-1.5" title="Scegli partita">
+        <button onclick="showHome()" class="px-3 py-2 rounded-xl font-bold text-xs sm:text-sm dark:bg-matrix-card dark:hover:bg-matrix-cardHover bg-white hover:bg-matrix-lightHover dark:text-[#e6f4ea] text-[#102018] border dark:border-emerald-500/30 border-emerald-800/25 transition flex items-center gap-1.5" title="Scegli partita">
           <span>📋</span>
           <span>Partite</span>
         </button>
 
         <!-- Guida Docente -->
-        <button onclick="openTeacherModal()" class="px-3 py-2 rounded-xl font-bold text-xs sm:text-sm dark:bg-slate-800/80 dark:hover:bg-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-slate-200 text-slate-800 border dark:border-slate-700 border-slate-300 transition flex items-center gap-1.5" title="Guida Docente e Soluzioni">
+        <button onclick="openTeacherModal()" class="px-3 py-2 rounded-xl font-bold text-xs sm:text-sm dark:bg-matrix-card dark:hover:bg-matrix-cardHover bg-white hover:bg-matrix-lightHover dark:text-[#e6f4ea] text-[#102018] border dark:border-emerald-500/30 border-emerald-800/25 transition flex items-center gap-1.5" title="Guida Docente e Soluzioni">
           <span>🎓</span>
           <span class="hidden sm:inline">Docente</span>
         </button>
 
         <!-- Audio On/Off -->
-        <button id="btn-audio" onclick="toggleAudio()" class="p-2 sm:px-3 rounded-xl font-bold text-xs sm:text-sm dark:bg-slate-800/80 dark:hover:bg-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-white text-slate-800 border dark:border-slate-700 border-slate-300 transition" title="Attiva/Disattiva Audio">
+        <button id="btn-audio" onclick="toggleAudio()" class="p-2 sm:px-3 rounded-xl font-bold text-xs sm:text-sm dark:bg-matrix-card dark:hover:bg-matrix-cardHover bg-white hover:bg-matrix-lightHover dark:text-[#e6f4ea] text-[#102018] border dark:border-emerald-500/30 border-emerald-800/25 transition" title="Attiva/Disattiva Audio">
           🔊
         </button>
 
         <!-- Tema Scuro / Chiaro (Salva-LIM) -->
-        <button id="btn-theme" onclick="toggleTheme()" class="px-2.5 sm:px-3 py-2 rounded-xl font-bold text-xs sm:text-sm dark:bg-slate-800/80 dark:hover:bg-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-amber-300 text-slate-800 border dark:border-slate-700 border-slate-300 transition flex items-center gap-1.5" title="Cambia tema Scuro/Chiaro">
+        <button id="btn-theme" onclick="toggleTheme()" class="px-2.5 sm:px-3 py-2 rounded-xl font-bold text-xs sm:text-sm dark:bg-matrix-card dark:hover:bg-matrix-cardHover bg-white hover:bg-matrix-lightHover dark:text-matrix-accent text-matrix-lightAccentHigh border dark:border-emerald-500/30 border-emerald-800/25 transition flex items-center gap-1.5" title="Cambia tema Scuro/Chiaro (Salva-LIM)">
           <span id="theme-icon">☀️</span>
           <span id="theme-label" class="hidden lg:inline">Tema Chiaro</span>
         </button>
 
         <!-- Schermo Intero -->
-        <button id="btn-fullscreen" onclick="toggleFullscreen()" class="p-2 sm:px-3 rounded-xl font-bold text-xs sm:text-sm dark:bg-slate-800/80 dark:hover:bg-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-white text-slate-800 border dark:border-slate-700 border-slate-300 transition" title="Schermo Intero">
+        <button id="btn-fullscreen" onclick="toggleFullscreen()" class="p-2 sm:px-3 rounded-xl font-bold text-xs sm:text-sm dark:bg-matrix-card dark:hover:bg-matrix-cardHover bg-white hover:bg-matrix-lightHover dark:text-[#e6f4ea] text-[#102018] border dark:border-emerald-500/30 border-emerald-800/25 transition" title="Schermo Intero">
           ⛶
         </button>
       </div>
@@ -196,48 +213,48 @@
   </main>
 
   <!-- MODALE GUIDA DOCENTE (CON ANTI-SPOILER) -->
-  <div id="teacher-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-    <div class="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-3xl dark:bg-slate-900 bg-white border dark:border-blue-800 border-slate-300 shadow-2xl overflow-hidden animate-pop">
-      <div class="px-6 py-4 border-b dark:border-slate-800 border-slate-200 flex items-center justify-between">
+  <div id="teacher-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#030705]/85 backdrop-blur-sm">
+    <div class="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-3xl dark:bg-matrix-card bg-white border dark:border-emerald-500/35 border-emerald-800/25 shadow-2xl overflow-hidden animate-pop">
+      <div class="px-6 py-4 border-b dark:border-emerald-500/20 border-emerald-800/15 flex items-center justify-between">
         <div>
-          <h2 class="font-display font-extrabold text-xl dark:text-white text-slate-900 flex items-center gap-2">
+          <h2 class="font-display font-extrabold text-xl dark:text-[#f2fbf5] text-[#0c1f15] flex items-center gap-2">
             <span>🎓</span> Guida Docente — Modulo 1 (Edizione Sfida)
           </h2>
-          <p class="text-xs dark:text-slate-400 text-slate-500">Scienze e Tecnologie Applicate · Classe Seconda · IISS Alessandro Greppi</p>
+          <p class="text-xs dark:text-emerald-200/65 text-emerald-950/65">Scienze e Tecnologie Applicate · Classe Seconda · IISS Alessandro Greppi</p>
         </div>
-        <button onclick="closeTeacherModal()" class="w-9 h-9 rounded-xl dark:bg-slate-800 bg-slate-100 hover:bg-red-500 hover:text-white font-bold transition flex items-center justify-center">✕</button>
+        <button onclick="closeTeacherModal()" class="w-9 h-9 rounded-xl dark:bg-matrix-code bg-emerald-50 hover:bg-rose-600 hover:text-white dark:text-[#e6f4ea] text-[#102018] font-bold transition flex items-center justify-center">✕</button>
       </div>
 
       <div class="p-6 overflow-y-auto space-y-5">
-        <div class="p-4 rounded-2xl dark:bg-blue-950/50 bg-blue-50 border dark:border-blue-800/60 border-blue-200 text-sm space-y-2">
-          <p class="font-bold dark:text-blue-300 text-blue-900">💡 Novità dell'Edizione Sfida e controlli LIM:</p>
-          <ul class="list-disc list-inside space-y-1 dark:text-slate-300 text-slate-700">
+        <div class="p-4 rounded-2xl dark:bg-matrix-code bg-emerald-50/80 border dark:border-emerald-500/30 border-emerald-700/25 text-sm space-y-2">
+          <p class="font-bold dark:text-matrix-accent text-matrix-lightAccentHigh">💡 Novità dell'Edizione Sfida e controlli LIM:</p>
+          <ul class="list-disc list-inside space-y-1 dark:text-[#e6f4ea]/90 text-[#102018]/90">
             <li><strong>Zero spoiler sui moduli:</strong> il numero di lezione non è più visibile in Fase 1; resta nascosto fino al termine (o sbloccabile in Fase 2 pagando <strong>-20% del montepremi</strong>).</li>
             <li><strong>Distrattori da verifica:</strong> tutte le coppie oppongono due termini realmente presenti nel Modulo 1 (es. <em>Serie vs Parallelo</em>, <em>Coulomb/s vs Joule/C</em>, <em>Aliasing vs Flyback</em>).</li>
             <li><strong>Modalità Esperto:</strong> imposta <strong>15 s a coppia</strong> in Fase 1 (se scade il tempo si dimezza!), <strong>45 s</strong> in Fase 2 e <strong>nessun aiuto</strong>.</li>
-            <li><strong>Tastiera:</strong> <kbd class="px-1.5 py-0.5 rounded bg-slate-700 text-white text-xs">1</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-slate-700 text-white text-xs">2</kbd> per scegliere, <kbd class="px-1.5 py-0.5 rounded bg-slate-700 text-white text-xs">Invio</kbd> per avanzare.</li>
+            <li><strong>Tastiera:</strong> <kbd class="px-1.5 py-0.5 rounded dark:bg-matrix-accentLow bg-emerald-800 text-white text-xs font-display">1</kbd> / <kbd class="px-1.5 py-0.5 rounded dark:bg-matrix-accentLow bg-emerald-800 text-white text-xs font-display">2</kbd> per scegliere, <kbd class="px-1.5 py-0.5 rounded dark:bg-matrix-accentLow bg-emerald-800 text-white text-xs font-display">Invio</kbd> per avanzare.</li>
           </ul>
         </div>
 
-        <div id="spoiler-gate" class="p-6 rounded-2xl dark:bg-amber-950/30 bg-amber-50 border-2 border-dashed dark:border-amber-500/60 border-amber-400 text-center space-y-3">
+        <div id="spoiler-gate" class="p-6 rounded-2xl dark:bg-amber-500/10 bg-amber-50 border-2 border-dashed dark:border-amber-400/50 border-amber-500/60 text-center space-y-3">
           <div class="text-3xl">⚠️</div>
           <h3 class="font-display font-bold text-lg dark:text-amber-300 text-amber-900">Avviso Anti-Spoiler per la LIM</h3>
-          <p class="text-sm dark:text-slate-300 text-slate-700 max-w-md mx-auto">
+          <p class="text-sm dark:text-[#e6f4ea]/85 text-[#102018]/85 max-w-md mx-auto">
             Stai per visualizzare tutte le <strong>7 parole misteriose</strong>. Congela prima la proiezione alla LIM!
           </p>
-          <button onclick="revealTeacherSolutions()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow transition">
+          <button onclick="revealTeacherSolutions()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#030705] font-extrabold text-sm shadow transition">
             Mostra Elenco Partite e Soluzioni
           </button>
         </div>
 
         <div id="teacher-solutions-table" class="hidden space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="font-display font-bold text-base dark:text-white text-slate-900">Riepilogo delle 7 Partite</h3>
-            <button onclick="hideTeacherSolutions()" class="text-xs font-bold dark:text-amber-400 text-blue-700 hover:underline">Nascondi soluzioni</button>
+            <h3 class="font-display font-bold text-base dark:text-[#f2fbf5] text-[#0c1f15]">Riepilogo delle 7 Partite</h3>
+            <button onclick="hideTeacherSolutions()" class="text-xs font-bold dark:text-matrix-accent text-matrix-lightAccent hover:underline">Nascondi soluzioni</button>
           </div>
-          <div class="overflow-x-auto rounded-2xl border dark:border-slate-700 border-slate-200">
+          <div class="overflow-x-auto rounded-2xl border dark:border-emerald-500/25 border-emerald-800/20">
             <table class="w-full text-left text-sm">
-              <thead class="dark:bg-slate-800 bg-slate-100 dark:text-slate-300 text-slate-700 text-xs uppercase">
+              <thead class="dark:bg-[#0c1b13] bg-[#e2f1e8] dark:text-matrix-accentHigh text-matrix-lightAccentHigh text-xs uppercase font-display">
                 <tr>
                   <th class="px-4 py-3">#</th>
                   <th class="px-4 py-3">Livello</th>
@@ -246,25 +263,25 @@
                   <th class="px-4 py-3">Stato</th>
                 </tr>
               </thead>
-              <tbody id="teacher-table-body" class="divide-y dark:divide-slate-800 divide-slate-200">
+              <tbody id="teacher-table-body" class="divide-y dark:divide-emerald-500/15 divide-emerald-800/15">
               </tbody>
             </table>
           </div>
         </div>
       </div>
 
-      <div class="px-6 py-4 border-t dark:border-slate-800 border-slate-200 flex flex-wrap items-center justify-between gap-3 dark:bg-slate-950/50 bg-slate-50">
+      <div class="px-6 py-4 border-t dark:border-emerald-500/20 border-emerald-800/15 flex flex-wrap items-center justify-between gap-3 dark:bg-matrix-nav/70 bg-matrix-lightNav/70">
         <div id="reset-confirm-area" class="flex items-center gap-2">
-          <button id="btn-reset-ask" onclick="askResetProgress()" class="px-4 py-2 rounded-xl text-xs font-bold dark:bg-red-950/60 bg-red-50 text-red-600 dark:text-red-400 border dark:border-red-800/60 border-red-200 hover:bg-red-600 hover:text-white transition">
+          <button id="btn-reset-ask" onclick="askResetProgress()" class="px-4 py-2 rounded-xl text-xs font-bold dark:bg-rose-950/60 bg-rose-50 text-rose-700 dark:text-rose-300 border dark:border-rose-700/60 border-rose-300 hover:bg-rose-600 hover:text-white transition">
             🔄 Azzera Punteggio e Partite
           </button>
           <div id="reset-confirm-buttons" class="hidden items-center gap-2">
-            <span class="text-xs font-bold text-red-500">Confermi azzeramento?</span>
-            <button onclick="confirmResetProgress()" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold">Sì, azzera</button>
-            <button onclick="cancelResetProgress()" class="px-3 py-1.5 rounded-lg dark:bg-slate-700 bg-slate-200 text-xs font-bold">Annulla</button>
+            <span class="text-xs font-bold text-rose-500">Confermi azzeramento?</span>
+            <button onclick="confirmResetProgress()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">Sì, azzera</button>
+            <button onclick="cancelResetProgress()" class="px-3 py-1.5 rounded-lg dark:bg-matrix-cardHover bg-emerald-100 text-xs font-bold">Annulla</button>
           </div>
         </div>
-        <button onclick="closeTeacherModal()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm transition">
+        <button onclick="closeTeacherModal()" class="px-5 py-2 rounded-xl dark:bg-matrix-accent dark:hover:bg-matrix-accentHigh bg-matrix-lightAccent hover:bg-matrix-lightAccentHigh dark:text-matrix-nav text-white font-bold text-sm transition">
           Chiudi
         </button>
       </div>
@@ -664,11 +681,17 @@
       render();
     }
 
+    function applyThemeUI(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      const icon = document.getElementById('theme-icon');
+      const label = document.getElementById('theme-label');
+      if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+      if (label) label.textContent = isDark ? 'Tema Chiaro' : 'Tema Scuro';
+    }
+
     function toggleTheme() {
-      const html = document.documentElement;
-      const isDark = html.classList.toggle('dark');
-      document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
-      document.getElementById('theme-label').textContent = isDark ? 'Tema Chiaro' : 'Tema Scuro';
+      const isDark = !document.documentElement.classList.contains('dark');
+      applyThemeUI(isDark);
     }
 
     function toggleFullscreen() {
@@ -916,15 +939,20 @@
       circle.style.strokeDashoffset = circumference * (1 - fraction);
 
       if (state.timerSeconds <= 10 && state.timerSeconds > 0) {
-        circle.classList.remove('stroke-amber-400', 'stroke-blue-500');
+        circle.classList.remove('dark:stroke-matrix-accent', 'stroke-matrix-lightAccent', 'stroke-amber-400');
         circle.classList.add('stroke-rose-500');
         timeText.classList.add('text-rose-500');
       } else if (state.timerSeconds === 0) {
+        circle.classList.remove('dark:stroke-matrix-accent', 'stroke-matrix-lightAccent', 'stroke-amber-400');
         circle.classList.add('stroke-rose-600');
         timeText.classList.add('text-rose-600');
-      } else {
-        circle.classList.remove('stroke-rose-500', 'stroke-rose-600');
+      } else if (state.timerSeconds <= 20) {
+        circle.classList.remove('dark:stroke-matrix-accent', 'stroke-matrix-lightAccent', 'stroke-rose-500', 'stroke-rose-600');
         circle.classList.add('stroke-amber-400');
+        timeText.classList.remove('text-rose-500', 'text-rose-600');
+      } else {
+        circle.classList.remove('stroke-rose-500', 'stroke-rose-600', 'stroke-amber-400');
+        circle.classList.add('dark:stroke-matrix-accent', 'stroke-matrix-lightAccent');
         timeText.classList.remove('text-rose-500', 'text-rose-600');
       }
 
@@ -1033,22 +1061,22 @@
 
       const cardsHtml = GAMES.map((g, idx) => {
         const prog = state.progress[idx];
-        let statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold dark:bg-slate-800 bg-slate-200 dark:text-slate-300 text-slate-600">Da giocare</span>`;
-        let cardBorder = 'dark:border-blue-800/70 border-slate-300 hover:border-amber-400 dark:hover:border-amber-400';
+        let statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold dark:bg-matrix-code bg-emerald-50 dark:text-emerald-200/70 text-emerald-900/70 border dark:border-emerald-500/20 border-emerald-800/15">Da giocare</span>`;
+        let cardBorder = 'dark:border-emerald-500/25 border-emerald-800/20 hover:border-matrix-lightAccent dark:hover:border-matrix-accent';
 
         if (prog.status === 'won') {
-          statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/40">✓ Vinta · ${formatEuro(prog.earned)}</span>`;
-          cardBorder = 'dark:border-emerald-600/60 border-emerald-400';
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-700 dark:text-matrix-accentHigh border border-emerald-500/40">✓ Vinta · ${formatEuro(prog.earned)}</span>`;
+          cardBorder = 'dark:border-matrix-accent/70 border-emerald-600';
         } else if (prog.status === 'lost') {
-          statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30">Completata · 0 €</span>`;
+          statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30">Completata · 0 €</span>`;
           cardBorder = 'dark:border-rose-700/50 border-rose-300';
         }
 
         return `
-          <button onclick="startGame(${idx})" class="text-left group rounded-2xl p-5 dark:bg-tv-panel/90 bg-white border-2 ${cardBorder} tv-glow transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between gap-4">
+          <button onclick="startGame(${idx})" class="text-left group rounded-2xl p-5 dark:bg-matrix-card/95 dark:hover:bg-matrix-cardHover bg-white hover:bg-matrix-lightHover border-2 ${cardBorder} matrix-glow transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between gap-4">
             <div class="flex items-start justify-between gap-2 w-full">
               <div class="flex items-center gap-2.5">
-                <span class="w-10 h-10 rounded-xl dark:bg-blue-900 bg-blue-100 dark:text-amber-400 text-blue-800 font-display font-black text-lg flex items-center justify-center group-hover:scale-110 transition-transform">
+                <span class="w-10 h-10 rounded-xl dark:bg-matrix-accentLow bg-emerald-100 dark:text-matrix-accent text-matrix-lightAccentHigh border dark:border-emerald-500/30 border-emerald-700/20 font-display font-extrabold text-lg flex items-center justify-center group-hover:scale-110 transition-transform">
                   ${g.id}
                 </span>
                 <span class="px-2.5 py-1 rounded-lg text-xs font-bold border ${getDiffBadgeClasses(g.diffColor)}">
@@ -1059,16 +1087,16 @@
             </div>
 
             <div>
-              <h3 class="font-display font-extrabold text-lg dark:text-white text-slate-900 group-hover:text-amber-500 dark:group-hover:text-amber-400 transition-colors">
+              <h3 class="font-display font-extrabold text-lg dark:text-[#f2fbf5] text-[#0c1f15] group-hover:text-matrix-lightAccent dark:group-hover:text-matrix-accent transition-colors">
                 Partita ${g.id}
               </h3>
-              <p class="text-sm dark:text-slate-300 text-slate-600 mt-1 leading-snug">
+              <p class="text-sm dark:text-emerald-100/75 text-emerald-950/75 mt-1 leading-snug">
                 Area: ${g.areaLabel}
               </p>
             </div>
 
-            <div class="pt-3 border-t dark:border-blue-900/60 border-slate-100 flex items-center justify-between text-xs font-bold dark:text-blue-300 text-blue-700">
-              <span>5 Coppie · 160.000 €</span>
+            <div class="pt-3 border-t dark:border-emerald-500/20 border-emerald-800/15 flex items-center justify-between text-xs font-bold dark:text-matrix-accent text-matrix-lightAccent">
+              <span class="font-display">5 Coppie · 160.000 €</span>
               <span class="group-hover:translate-x-1 transition-transform">Gioca →</span>
             </div>
           </button>
@@ -1081,34 +1109,34 @@
       return `
         <div class="space-y-7 animate-pop">
           <!-- Hero Banner -->
-          <section class="rounded-3xl p-6 sm:p-8 dark:bg-gradient-to-br dark:from-blue-950 dark:via-tv-panel dark:to-slate-950 bg-white border dark:border-blue-700/60 border-slate-200 tv-glow flex flex-col lg:flex-row items-center justify-between gap-6">
+          <section class="rounded-3xl p-6 sm:p-8 dark:bg-gradient-to-br dark:from-[#072616] dark:via-matrix-card dark:to-matrix-nav bg-white border dark:border-emerald-500/35 border-emerald-800/20 matrix-glow flex flex-col lg:flex-row items-center justify-between gap-6">
             <div class="space-y-3 text-center lg:text-left max-w-2xl">
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider dark:bg-amber-500/20 bg-amber-100 dark:text-amber-300 text-amber-800 border dark:border-amber-500/40 border-amber-300">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider dark:bg-matrix-accentLow bg-emerald-100 dark:text-matrix-accentHigh text-matrix-lightAccentHigh border dark:border-emerald-500/40 border-emerald-700/30 font-display">
                 ⚡ Edizione Sfida · Zero Spoiler · Classe 2ª STA
               </div>
-              <h2 class="font-display font-black text-3xl sm:text-5xl tracking-tight dark:text-white text-slate-900 leading-tight">
-                La Ghigliottina del <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-amber-600">Modulo 1</span>
+              <h2 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight dark:text-[#f2fbf5] text-[#0c1f15] leading-tight">
+                La Ghigliottina del <span class="text-transparent bg-clip-text dark:bg-gradient-to-r dark:from-matrix-accent dark:to-matrix-accentHigh bg-gradient-to-r from-matrix-lightAccent to-emerald-600">Modulo 1</span>
               </h2>
-              <p class="text-base sm:text-lg dark:text-slate-300 text-slate-600">
-                Indizi trasversali su tutto il Modulo 1 e <strong>coppie trabocchetto da verifica</strong>: salva il montepremi di <strong>160.000 €</strong> e scopri l'unico concetto che lega tutte e 5 le parole!
+              <p class="text-base sm:text-lg dark:text-[#e6f4ea]/85 text-[#102018]/85">
+                Indizi trasversali su tutto il Modulo 1 e <strong>coppie trabocchetto da verifica</strong>: salva il montepremi di <strong class="dark:text-amber-400 text-amber-700">160.000 €</strong> e scopri l'unico concetto che lega tutte e 5 le parole!
               </p>
 
               <!-- Selettore Modalità -->
               <div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
-                <button onclick="setGameMode('standard')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition ${stdActive ? 'bg-blue-600 text-white border-blue-400 shadow' : 'dark:bg-slate-900/70 bg-slate-100 dark:text-slate-300 text-slate-700 dark:border-slate-700 border-slate-300'}">
+                <button onclick="setGameMode('standard')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition ${stdActive ? 'dark:bg-matrix-accent bg-matrix-lightAccent dark:text-matrix-nav text-white dark:border-matrix-accentHigh border-matrix-lightAccentHigh shadow' : 'dark:bg-matrix-code bg-emerald-50 dark:text-[#e6f4ea]/80 text-[#102018]/80 dark:border-emerald-500/25 border-emerald-800/20'}">
                   ⚡ Standard (60 s · Aiuto -20%)
                 </button>
-                <button onclick="setGameMode('expert')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition ${expActive ? 'bg-rose-600 text-white border-rose-400 shadow' : 'dark:bg-slate-900/70 bg-slate-100 dark:text-slate-300 text-slate-700 dark:border-slate-700 border-slate-300'}">
+                <button onclick="setGameMode('expert')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition ${expActive ? 'bg-rose-600 text-white border-rose-400 shadow' : 'dark:bg-matrix-code bg-emerald-50 dark:text-[#e6f4ea]/80 text-[#102018]/80 dark:border-emerald-500/25 border-emerald-800/20'}">
                   🔥 Esperto (15 s/coppia · 45 s · No Aiuti)
                 </button>
               </div>
             </div>
 
             <div class="flex flex-col items-center gap-3 shrink-0">
-              <button onclick="startNextAvailableGame()" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-display font-black text-lg sm:text-xl shadow-xl gold-glow transition transform hover:scale-105 active:scale-95">
+              <button onclick="startNextAvailableGame()" class="px-8 py-4 rounded-2xl dark:bg-gradient-to-r dark:from-matrix-accent dark:via-emerald-400 dark:to-emerald-500 dark:hover:from-matrix-accentHigh dark:hover:to-matrix-accent bg-gradient-to-r from-matrix-lightAccent to-emerald-700 hover:from-emerald-700 hover:to-matrix-lightAccentHigh dark:text-matrix-nav text-white font-display font-extrabold text-lg sm:text-xl shadow-xl matrix-glow transition transform hover:scale-105 active:scale-95">
                 ${ctaLabel}
               </button>
-              <span class="text-xs font-semibold dark:text-slate-400 text-slate-500">
+              <span class="text-xs font-semibold dark:text-emerald-200/65 text-emerald-950/65">
                 Completate: ${completedCount} su ${GAMES.length} partite
               </span>
             </div>
@@ -1117,8 +1145,8 @@
           <!-- Griglia delle 7 Partite -->
           <section>
             <div class="flex items-center justify-between mb-4">
-              <h3 class="font-display font-extrabold text-xl dark:text-white text-slate-900">Seleziona una Partita</h3>
-              <span class="text-xs sm:text-sm font-medium dark:text-slate-400 text-slate-500">Nessuno spoiler: lezioni e soluzioni nascoste</span>
+              <h3 class="font-display font-extrabold text-xl dark:text-[#f2fbf5] text-[#0c1f15]">Seleziona una Partita</h3>
+              <span class="text-xs sm:text-sm font-medium dark:text-emerald-200/65 text-emerald-950/65">Nessuno spoiler: lezioni e soluzioni nascoste</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               ${cardsHtml}
@@ -1141,14 +1169,14 @@
         const isCurrent = i === state.pairIndex && !state.pairResolved;
         if (clue) {
           return `
-            <div class="px-4 py-3 rounded-xl dark:bg-gradient-to-r dark:from-blue-800 dark:to-blue-900 bg-blue-600 text-white border-2 dark:border-amber-400/70 border-blue-700 font-display font-extrabold text-base sm:text-lg tracking-wide flex items-center justify-between shadow animate-pop">
+            <div class="px-4 py-3 rounded-xl dark:bg-gradient-to-r dark:from-matrix-accentLow dark:to-[#0a291a] bg-matrix-lightAccent dark:text-matrix-accentHigh text-white border-2 dark:border-matrix-accent/70 border-matrix-lightAccentHigh font-display font-extrabold text-base sm:text-lg tracking-wide flex items-center justify-between shadow animate-pop">
               <span>${clue}</span>
               <span class="text-xs opacity-80">#${i + 1}</span>
             </div>
           `;
         }
         return `
-          <div class="px-4 py-3 rounded-xl border-2 border-dashed ${isCurrent ? 'dark:border-amber-400 border-blue-500 dark:bg-blue-950/60 bg-blue-50' : 'dark:border-slate-700 border-slate-300 dark:bg-slate-900/40 bg-slate-100/70'} font-display font-bold text-sm sm:text-base dark:text-slate-400 text-slate-400 flex items-center justify-between">
+          <div class="px-4 py-3 rounded-xl border-2 border-dashed ${isCurrent ? 'dark:border-matrix-accent border-matrix-lightAccent dark:bg-matrix-accentLow/35 bg-emerald-50 dark:text-matrix-accentHigh text-matrix-lightAccentHigh' : 'dark:border-emerald-500/20 border-emerald-800/20 dark:bg-matrix-code/50 bg-[#f6faf7] dark:text-emerald-200/45 text-emerald-950/45'} font-display font-bold text-sm sm:text-base flex items-center justify-between">
             <span>${isCurrent ? 'In gioco...' : 'Indizio ' + (i + 1)}</span>
             <span class="text-xs">#${i + 1}</span>
           </div>
@@ -1158,10 +1186,10 @@
       function getBtnStyle(side) {
         const isThisCorrect = (side === 'left' && correctIsLeft) || (side === 'right' && !correctIsLeft);
         if (!state.pairResolved) {
-          return 'dark:bg-gradient-to-b dark:from-blue-700 dark:to-blue-900 bg-white hover:bg-blue-50 dark:hover:from-blue-600 dark:hover:to-blue-800 dark:text-white text-slate-900 border-2 dark:border-blue-400/60 border-blue-300 hover:border-amber-400 dark:hover:border-amber-400 tv-glow hover:-translate-y-1 cursor-pointer';
+          return 'dark:bg-gradient-to-b dark:from-[#0d2418] dark:to-[#07140d] bg-white hover:bg-matrix-lightHover dark:hover:from-[#123322] dark:hover:to-[#0a1f14] dark:text-[#f2fbf5] text-[#0c1f15] border-2 dark:border-emerald-500/40 border-emerald-800/30 hover:border-matrix-lightAccent dark:hover:border-matrix-accent matrix-glow hover:-translate-y-1 cursor-pointer';
         }
         if (isThisCorrect) {
-          return 'bg-gradient-to-b from-emerald-500 to-emerald-700 text-white border-4 border-emerald-300 shadow-xl scale-[1.02]';
+          return 'dark:bg-gradient-to-b dark:from-matrix-accent dark:to-emerald-600 bg-gradient-to-b from-matrix-lightAccent to-emerald-800 dark:text-matrix-nav text-white border-4 dark:border-matrix-accentHigh border-emerald-300 shadow-xl scale-[1.02]';
         }
         return 'dark:bg-rose-950/80 bg-rose-100 dark:text-rose-300 text-rose-800 border-2 border-rose-500/70 opacity-75 line-through';
       }
@@ -1173,14 +1201,14 @@
 
         if (state.lastChoiceCorrect) {
           feedbackHtml = `
-            <div class="mt-6 p-5 rounded-2xl dark:bg-emerald-950/70 bg-emerald-50 border-2 border-emerald-500 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop">
+            <div class="mt-6 p-5 rounded-2xl dark:bg-matrix-accentLow/70 bg-emerald-50 border-2 dark:border-matrix-accent border-matrix-lightAccent flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop">
               <div class="space-y-1 text-center sm:text-left">
-                <div class="inline-flex items-center gap-2 font-display font-black text-emerald-600 dark:text-emerald-400 text-xl">
+                <div class="inline-flex items-center gap-2 font-display font-extrabold text-matrix-lightAccent dark:text-matrix-accent text-xl">
                   ✅ RISPOSTA ESATTA! Montepremi salvo!
                 </div>
-                <p class="text-sm sm:text-base dark:text-slate-200 text-slate-700">Indizio sbloccato: <strong>${pair.correct}</strong> (la spiegazione completa verrà svelata a fine partita per evitare spoiler!).</p>
+                <p class="text-sm sm:text-base dark:text-[#e6f4ea] text-[#102018]">Indizio sbloccato: <strong>${pair.correct}</strong> (la spiegazione completa verrà svelata a fine partita per evitare spoiler!).</p>
               </div>
-              <button onclick="nextPairOrPhase2()" class="shrink-0 px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-black text-base shadow-lg transition">
+              <button onclick="nextPairOrPhase2()" class="shrink-0 px-6 py-3.5 rounded-xl dark:bg-matrix-accent dark:hover:bg-matrix-accentHigh bg-matrix-lightAccent hover:bg-matrix-lightAccentHigh dark:text-matrix-nav text-white font-display font-extrabold text-base shadow-lg transition">
                 ${nextBtnText}
               </button>
             </div>
@@ -1192,12 +1220,12 @@
           feedbackHtml = `
             <div class="mt-6 p-5 rounded-2xl dark:bg-rose-950/70 bg-rose-50 border-2 border-rose-500 flex flex-col sm:flex-row items-center justify-between gap-4 animate-pop">
               <div class="space-y-1 text-center sm:text-left">
-                <div class="inline-flex items-center gap-2 font-display font-black text-rose-600 dark:text-rose-400 text-xl animate-pulse-badge">
+                <div class="inline-flex items-center gap-2 font-display font-extrabold text-rose-700 dark:text-rose-400 text-xl animate-pulse-badge">
                   ${reasonTitle}
                 </div>
-                <p class="text-sm sm:text-base dark:text-slate-200 text-slate-700">Ragiona sul legame tra <strong>${pair.correct}</strong> e gli altri indizi già trovati!</p>
+                <p class="text-sm sm:text-base dark:text-[#e6f4ea] text-[#102018]">Ragiona sul legame tra <strong>${pair.correct}</strong> e gli altri indizi già trovati!</p>
               </div>
-              <button onclick="nextPairOrPhase2()" class="shrink-0 px-6 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-black text-base shadow-lg transition">
+              <button onclick="nextPairOrPhase2()" class="shrink-0 px-6 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#030705] font-display font-extrabold text-base shadow-lg transition">
                 ${nextBtnText}
               </button>
             </div>
@@ -1206,54 +1234,54 @@
       }
 
       const expertTimerHtml = (state.mode === 'expert' && !state.pairResolved)
-        ? `<span id="pair-timer-badge" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-display font-black tabular-nums border dark:bg-amber-500/20 bg-amber-100 dark:text-amber-300 text-amber-800 dark:border-amber-500/40 border-amber-300">⏱️ ${state.pairTimerSeconds}s</span>`
+        ? `<span id="pair-timer-badge" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-display font-extrabold tabular-nums border dark:bg-amber-500/15 bg-amber-100 dark:text-amber-300 text-amber-800 dark:border-amber-400/40 border-amber-500/40">⏱️ ${state.pairTimerSeconds}s</span>`
         : '';
 
       return `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <aside class="lg:col-span-4 space-y-4">
-            <div id="prize-box" class="rounded-2xl p-5 dark:bg-gradient-to-br dark:from-amber-500/20 dark:to-amber-700/10 bg-amber-50 border-2 dark:border-amber-400/70 border-amber-400 gold-glow text-center">
+            <div id="prize-box" class="rounded-2xl p-5 dark:bg-gradient-to-br dark:from-amber-500/15 dark:to-amber-700/10 bg-amber-50 border-2 dark:border-amber-400/60 border-amber-500/70 gold-glow text-center">
               <p class="text-xs font-extrabold uppercase tracking-widest dark:text-amber-300 text-amber-800">Montepremi Attuale</p>
-              <p class="font-display font-black text-4xl sm:text-5xl dark:text-amber-400 text-amber-700 tabular-nums mt-1">
+              <p class="font-display font-extrabold text-4xl sm:text-5xl dark:text-amber-400 text-amber-700 tabular-nums mt-1">
                 ${formatEuro(state.prize)}
               </p>
             </div>
 
-            <div class="rounded-2xl p-4 dark:bg-tv-panel/90 bg-white border dark:border-blue-800/70 border-slate-200 tv-glow space-y-2.5">
+            <div class="rounded-2xl p-4 dark:bg-matrix-card/95 bg-white border dark:border-emerald-500/30 border-emerald-800/20 matrix-glow space-y-2.5">
               <div class="flex items-center justify-between px-1 mb-1">
-                <span class="text-xs font-extrabold uppercase tracking-wider dark:text-blue-300 text-blue-700">I 5 Indizi</span>
-                <span class="text-xs font-bold dark:text-slate-400 text-slate-500">Partita ${game.id} · ${game.difficulty}</span>
+                <span class="text-xs font-extrabold uppercase tracking-wider dark:text-matrix-accent text-matrix-lightAccent font-display">I 5 Indizi</span>
+                <span class="text-xs font-bold dark:text-emerald-200/65 text-emerald-950/65">Partita ${game.id} · ${game.difficulty}</span>
               </div>
               ${cluesHtml}
             </div>
           </aside>
 
-          <section class="lg:col-span-8 rounded-3xl p-6 sm:p-8 dark:bg-tv-panel/90 bg-white border dark:border-blue-800/70 border-slate-200 tv-glow">
+          <section class="lg:col-span-8 rounded-3xl p-6 sm:p-8 dark:bg-matrix-card/95 bg-white border dark:border-emerald-500/30 border-emerald-800/20 matrix-glow">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
               <div class="flex items-center gap-2">
-                <span class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider dark:bg-blue-900 bg-blue-100 dark:text-amber-300 text-blue-800">
+                <span class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider dark:bg-matrix-accentLow bg-emerald-100 dark:text-matrix-accentHigh text-matrix-lightAccentHigh font-display border dark:border-emerald-500/30 border-emerald-700/25">
                   Fase 1 · Coppia ${state.pairIndex + 1} di 5
                 </span>
                 ${expertTimerHtml}
               </div>
-              <span class="text-xs sm:text-sm font-semibold dark:text-slate-400 text-slate-500">
+              <span class="text-xs sm:text-sm font-semibold dark:text-emerald-200/65 text-emerald-950/65">
                 ${state.mode === 'expert' ? '🔥 Modalità Esperto' : '⚡ Modalità Standard'} · Modulo 1
               </span>
             </div>
 
-            <h2 class="font-display font-black text-2xl sm:text-3xl text-center dark:text-white text-slate-900 mb-7">
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-center dark:text-[#f2fbf5] text-[#0c1f15] mb-7">
               Quale parola appartiene alla Ghigliottina?
             </h2>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-              <button onclick="chooseWord('left')" ${state.pairResolved ? 'disabled' : ''} class="min-h-[140px] sm:min-h-[180px] p-6 rounded-2xl font-display font-black text-2xl sm:text-3xl tracking-wide flex flex-col items-center justify-center gap-3 transition-all duration-200 ${getBtnStyle('left')}">
+              <button onclick="chooseWord('left')" ${state.pairResolved ? 'disabled' : ''} class="min-h-[140px] sm:min-h-[180px] p-6 rounded-2xl font-display font-extrabold text-2xl sm:text-3xl tracking-wide flex flex-col items-center justify-center gap-3 transition-all duration-200 ${getBtnStyle('left')}">
                 <span class="text-center leading-tight">${leftWord}</span>
-                <span class="text-xs font-sans font-bold opacity-60 px-2 py-0.5 rounded dark:bg-black/20 bg-black/5">Tasto 1</span>
+                <span class="text-xs font-sans font-bold opacity-65 px-2.5 py-0.5 rounded dark:bg-black/30 bg-emerald-900/10">Tasto 1</span>
               </button>
 
-              <button onclick="chooseWord('right')" ${state.pairResolved ? 'disabled' : ''} class="min-h-[140px] sm:min-h-[180px] p-6 rounded-2xl font-display font-black text-2xl sm:text-3xl tracking-wide flex flex-col items-center justify-center gap-3 transition-all duration-200 ${getBtnStyle('right')}">
+              <button onclick="chooseWord('right')" ${state.pairResolved ? 'disabled' : ''} class="min-h-[140px] sm:min-h-[180px] p-6 rounded-2xl font-display font-extrabold text-2xl sm:text-3xl tracking-wide flex flex-col items-center justify-center gap-3 transition-all duration-200 ${getBtnStyle('right')}">
                 <span class="text-center leading-tight">${rightWord}</span>
-                <span class="text-xs font-sans font-bold opacity-60 px-2 py-0.5 rounded dark:bg-black/20 bg-black/5">Tasto 2</span>
+                <span class="text-xs font-sans font-bold opacity-65 px-2.5 py-0.5 rounded dark:bg-black/30 bg-emerald-900/10">Tasto 2</span>
               </button>
             </div>
 
@@ -1270,9 +1298,9 @@
       const isExpert = state.mode === 'expert';
 
       const cluesBoard = game.pairs.map((p, i) => `
-        <div class="px-6 py-4 rounded-2xl dark:bg-gradient-to-r dark:from-blue-800 dark:via-blue-900 dark:to-indigo-950 bg-blue-600 text-white border-2 dark:border-amber-400/70 border-blue-700 shadow-lg flex items-center justify-between">
-          <span class="font-display font-black text-xl sm:text-3xl tracking-wider">${p.correct}</span>
-          <span class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center font-display font-bold text-sm">${i + 1}</span>
+        <div class="px-6 py-4 rounded-2xl dark:bg-gradient-to-r dark:from-matrix-accentLow dark:via-[#0a2b1b] dark:to-[#07180f] bg-matrix-lightAccent dark:text-[#f2fbf5] text-white border-2 dark:border-matrix-accent/70 border-matrix-lightAccentHigh shadow-lg flex items-center justify-between">
+          <span class="font-display font-extrabold text-xl sm:text-3xl tracking-wider">${p.correct}</span>
+          <span class="w-8 h-8 rounded-full dark:bg-matrix-accent/20 bg-white/15 dark:text-matrix-accentHigh text-white flex items-center justify-center font-display font-bold text-sm">${i + 1}</span>
         </div>
       `).join('');
 
@@ -1287,7 +1315,7 @@
         const cost = Math.round(state.prize * 0.2);
         hintSection = `
           <div class="pt-2">
-            <button onclick="buyLessonHint()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold dark:bg-amber-500/15 bg-amber-50 dark:text-amber-300 text-amber-800 border dark:border-amber-500/40 border-amber-300 hover:bg-amber-500 hover:text-slate-950 transition flex items-center gap-1.5">
+            <button onclick="buyLessonHint()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold dark:bg-amber-500/15 bg-amber-50 dark:text-amber-300 text-amber-800 border dark:border-amber-400/40 border-amber-500/40 hover:bg-amber-400 hover:text-[#030705] transition flex items-center gap-1.5">
               <span>💡</span> Compra Aiuto Lezioni (-20% = -${formatEuro(cost)})
             </button>
           </div>
@@ -1295,7 +1323,7 @@
       } else {
         hintSection = `
           <div class="pt-2">
-            <div class="p-3.5 rounded-xl dark:bg-blue-950/70 bg-blue-50 border dark:border-blue-700/60 border-blue-200 text-sm font-semibold dark:text-blue-200 text-blue-900">
+            <div class="p-3.5 rounded-xl dark:bg-matrix-code bg-emerald-50 border dark:border-emerald-500/35 border-emerald-700/25 text-sm font-semibold dark:text-matrix-accentHigh text-matrix-lightAccentHigh">
               📚 ${game.lessonHint} <span class="text-xs opacity-75">(pagati -${formatEuro(state.hintPenaltyPaid)})</span>
             </div>
           </div>
@@ -1304,12 +1332,12 @@
 
       return `
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-pop">
-          <section class="lg:col-span-7 rounded-3xl p-6 sm:p-7 dark:bg-tv-panel/90 bg-white border dark:border-blue-800/70 border-slate-200 tv-glow space-y-4">
+          <section class="lg:col-span-7 rounded-3xl p-6 sm:p-7 dark:bg-matrix-card/95 bg-white border dark:border-emerald-500/30 border-emerald-800/20 matrix-glow space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider dark:bg-amber-500/20 bg-amber-100 dark:text-amber-300 text-amber-800">
+              <span class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold uppercase tracking-wider dark:bg-matrix-accentLow bg-emerald-100 dark:text-matrix-accentHigh text-matrix-lightAccentHigh font-display border dark:border-emerald-500/30 border-emerald-700/25">
                 Fase 2 · ${isExpert ? '45 Secondi (Esperto)' : 'Il Minuto della Ghigliottina'}
               </span>
-              <div class="px-4 py-1.5 rounded-xl dark:bg-amber-500/20 bg-amber-50 border dark:border-amber-400/60 border-amber-300 font-display font-black text-lg dark:text-amber-400 text-amber-700 tabular-nums">
+              <div class="px-4 py-1.5 rounded-xl dark:bg-amber-500/15 bg-amber-50 border dark:border-amber-400/50 border-amber-500/50 font-display font-extrabold text-lg dark:text-amber-400 text-amber-700 tabular-nums">
                 In palio: ${formatEuro(state.prize)}
               </div>
             </div>
@@ -1322,52 +1350,52 @@
           </section>
 
           <aside class="lg:col-span-5 space-y-5">
-            <div class="rounded-3xl p-6 dark:bg-tv-panel/90 bg-white border dark:border-blue-800/70 border-slate-200 tv-glow flex flex-col items-center gap-4">
+            <div class="rounded-3xl p-6 dark:bg-matrix-card/95 bg-white border dark:border-emerald-500/30 border-emerald-800/20 matrix-glow flex flex-col items-center gap-4">
               <div class="relative w-36 h-36 flex items-center justify-center">
                 <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
-                  <circle cx="60" cy="60" r="52" fill="none" stroke-width="9" class="dark:stroke-slate-800 stroke-slate-200" />
+                  <circle cx="60" cy="60" r="52" fill="none" stroke-width="9" class="dark:stroke-emerald-950 stroke-emerald-100" />
                   <circle id="timer-circle" cx="60" cy="60" r="52" fill="none" stroke-width="9" stroke-linecap="round"
                     stroke-dasharray="${circumference}" stroke-dashoffset="0"
-                    class="stroke-amber-400 transition-all duration-500" />
+                    class="dark:stroke-matrix-accent stroke-matrix-lightAccent transition-all duration-500" />
                 </svg>
                 <div class="absolute inset-0 flex flex-col items-center justify-center">
-                  <span id="timer-text" class="font-display font-black text-4xl tabular-nums dark:text-white text-slate-900">${state.timerSeconds}</span>
-                  <span class="text-[11px] font-bold uppercase tracking-wider dark:text-slate-400 text-slate-500">Secondi</span>
+                  <span id="timer-text" class="font-display font-extrabold text-4xl tabular-nums dark:text-[#f2fbf5] text-[#0c1f15]">${state.timerSeconds}</span>
+                  <span class="text-[11px] font-bold uppercase tracking-wider dark:text-emerald-200/65 text-emerald-950/65">Secondi</span>
                 </div>
               </div>
 
               <div class="flex flex-wrap items-center justify-center gap-2 w-full">
-                <button id="btn-timer-toggle" onclick="toggleTimer()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow transition">
+                <button id="btn-timer-toggle" onclick="toggleTimer()" class="px-5 py-2.5 rounded-xl dark:bg-matrix-accent dark:hover:bg-matrix-accentHigh bg-matrix-lightAccent hover:bg-matrix-lightAccentHigh dark:text-matrix-nav text-white font-extrabold text-sm shadow transition">
                   ▶️ Avvia
                 </button>
                 ${!isExpert ? `
-                  <button onclick="add30Seconds()" class="px-3.5 py-2.5 rounded-xl dark:bg-blue-900/80 dark:hover:bg-blue-800 bg-slate-100 hover:bg-slate-200 dark:text-white text-slate-800 font-bold text-sm border dark:border-blue-700 border-slate-300 transition">
+                  <button onclick="add30Seconds()" class="px-3.5 py-2.5 rounded-xl dark:bg-matrix-code dark:hover:bg-matrix-cardHover bg-emerald-50 hover:bg-emerald-100 dark:text-[#e6f4ea] text-[#102018] font-bold text-sm border dark:border-emerald-500/30 border-emerald-800/20 transition">
                     +30s
                   </button>
                 ` : ''}
-                <button onclick="resetTimer()" class="px-3.5 py-2.5 rounded-xl dark:bg-slate-800 dark:hover:bg-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-slate-300 text-slate-700 font-bold text-sm border dark:border-slate-700 border-slate-300 transition">
+                <button onclick="resetTimer()" class="px-3.5 py-2.5 rounded-xl dark:bg-matrix-code dark:hover:bg-matrix-cardHover bg-emerald-50 hover:bg-emerald-100 dark:text-emerald-200/80 text-emerald-950/80 font-bold text-sm border dark:border-emerald-500/25 border-emerald-800/20 transition">
                   ↺ Reset
                 </button>
               </div>
             </div>
 
-            <div class="rounded-3xl p-6 dark:bg-gradient-to-b dark:from-slate-900 dark:to-blue-950 bg-white border-2 dark:border-amber-400/70 border-amber-400 gold-glow space-y-4">
+            <div class="rounded-3xl p-6 dark:bg-gradient-to-b dark:from-matrix-card dark:to-matrix-nav bg-white border-2 dark:border-matrix-accent/70 border-matrix-lightAccent matrix-glow space-y-4">
               <div class="text-center">
-                <h3 class="font-display font-black text-lg dark:text-amber-400 text-amber-700 uppercase tracking-wider">
+                <h3 class="font-display font-extrabold text-lg dark:text-matrix-accent text-matrix-lightAccent uppercase tracking-wider">
                   ✍️ Il Cartoncino
                 </h3>
-                <p class="text-xs dark:text-slate-400 text-slate-500 mt-0.5">Scrivi la parola scelta dalla classe</p>
+                <p class="text-xs dark:text-emerald-200/65 text-emerald-950/65 mt-0.5">Scrivi la parola scelta dalla classe</p>
               </div>
 
               <input id="cartoncino-input" type="text" autocomplete="off" placeholder="SCRIVI LA PAROLA..."
                 onkeydown="if(event.key === 'Enter') submitAnswer()"
-                class="cartoncino-input w-full px-4 py-4 rounded-2xl text-center font-display font-black text-2xl dark:bg-slate-950 bg-slate-50 dark:text-white text-slate-900 border-2 dark:border-blue-700 border-slate-300 focus:border-amber-400 focus:outline-none transition" />
+                class="cartoncino-input w-full px-4 py-4 rounded-2xl text-center font-display font-extrabold text-2xl dark:bg-matrix-nav bg-[#f6faf7] dark:text-[#f2fbf5] text-[#0c1f15] border-2 dark:border-emerald-500/40 border-emerald-800/30 dark:focus:border-matrix-accent focus:border-matrix-lightAccent focus:outline-none transition" />
 
-              <button onclick="submitAnswer()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-display font-black text-lg shadow-lg transition transform active:scale-95">
+              <button onclick="submitAnswer()" class="w-full py-4 rounded-2xl dark:bg-gradient-to-r dark:from-matrix-accent dark:to-emerald-500 dark:hover:from-matrix-accentHigh dark:hover:to-matrix-accent bg-gradient-to-r from-matrix-lightAccent to-emerald-700 hover:from-emerald-700 hover:to-matrix-lightAccentHigh dark:text-matrix-nav text-white font-display font-extrabold text-lg shadow-lg transition transform active:scale-95">
                 Verifica e Svela
               </button>
 
-              <button onclick="revealWithoutTyping()" class="w-full py-2.5 rounded-xl dark:bg-slate-800/80 dark:hover:bg-slate-700 bg-slate-100 hover:bg-slate-200 dark:text-slate-300 text-slate-700 font-bold text-xs sm:text-sm transition">
+              <button onclick="revealWithoutTyping()" class="w-full py-2.5 rounded-xl dark:bg-matrix-code dark:hover:bg-matrix-cardHover bg-emerald-50 hover:bg-emerald-100 dark:text-emerald-200/80 text-emerald-950/80 border dark:border-emerald-500/20 border-emerald-800/15 font-bold text-xs sm:text-sm transition">
                 Svela Soluzione Senza Scrivere (gioco a voce)
               </button>
             </div>
@@ -1386,36 +1414,36 @@
       let statusBanner = '';
       if (isWin) {
         statusBanner = `
-          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-600 dark:text-emerald-300 font-display font-extrabold text-sm sm:text-base">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full dark:bg-matrix-accentLow bg-emerald-100 border dark:border-matrix-accent border-matrix-lightAccent text-matrix-lightAccentHigh dark:text-matrix-accentHigh font-display font-extrabold text-sm sm:text-base">
             🎉 GHIGLIOTTINA INDOVINATA! +${formatEuro(state.prize)} al Totale Classe!
           </div>
         `;
       } else if (isRevealed) {
         statusBanner = `
           <div class="flex flex-col items-center gap-2">
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/20 border border-blue-400 text-blue-700 dark:text-blue-300 font-display font-extrabold text-sm sm:text-base">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full dark:bg-matrix-code bg-emerald-50 border dark:border-emerald-500/50 border-emerald-700/40 text-matrix-lightAccentHigh dark:text-matrix-accentHigh font-display font-extrabold text-sm sm:text-base">
               🔎 SOLUZIONE SVELATA (Gioco a voce)
             </div>
-            <button onclick="awardOralWin()" class="text-xs font-bold px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow">
+            <button onclick="awardOralWin()" class="text-xs font-bold px-3.5 py-1.5 rounded-lg dark:bg-matrix-accent dark:hover:bg-matrix-accentHigh bg-matrix-lightAccent hover:bg-matrix-lightAccentHigh dark:text-matrix-nav text-white transition shadow">
               ✓ La classe l'ha indovinata a voce (+${formatEuro(state.prize)})
             </button>
           </div>
         `;
       } else {
         statusBanner = `
-          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-500/20 border border-rose-400 text-rose-700 dark:text-rose-300 font-display font-extrabold text-sm sm:text-base">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-500/15 border border-rose-400 text-rose-700 dark:text-rose-300 font-display font-extrabold text-sm sm:text-base">
             ❌ Risposta inserita: "${state.userAnswer}" — Ecco la parola misteriosa:
           </div>
         `;
       }
 
       const explanationsHtml = game.pairs.map((p, i) => `
-        <div class="p-4 rounded-2xl dark:bg-slate-900/70 bg-slate-50 border dark:border-blue-900/60 border-slate-200 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+        <div class="p-4 rounded-2xl dark:bg-matrix-code/80 bg-[#f6faf7] border dark:border-emerald-500/20 border-emerald-800/15 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
           <div class="shrink-0 flex items-center gap-2 sm:w-56">
-            <span class="w-7 h-7 rounded-lg dark:bg-blue-900 bg-blue-100 dark:text-amber-400 text-blue-800 font-display font-black text-xs flex items-center justify-center">${i + 1}</span>
-            <span class="font-display font-extrabold text-base dark:text-amber-400 text-blue-800">${p.correct}</span>
+            <span class="w-7 h-7 rounded-lg dark:bg-matrix-accentLow bg-emerald-100 dark:text-matrix-accent text-matrix-lightAccentHigh font-display font-extrabold text-xs flex items-center justify-center">${i + 1}</span>
+            <span class="font-display font-extrabold text-base dark:text-matrix-accentHigh text-matrix-lightAccentHigh">${p.correct}</span>
           </div>
-          <p class="text-sm sm:text-base dark:text-slate-200 text-slate-700 leading-snug">
+          <p class="text-sm sm:text-base dark:text-[#e6f4ea]/90 text-[#102018]/90 leading-snug">
             ${p.explanation}
           </p>
         </div>
@@ -1423,34 +1451,34 @@
 
       return `
         <div class="space-y-6 animate-pop max-w-5xl mx-auto w-full">
-          <section class="rounded-3xl p-7 sm:p-9 text-center dark:bg-gradient-to-br dark:from-blue-950 dark:via-tv-panel dark:to-slate-950 bg-white border-2 ${isWin ? 'border-emerald-400' : 'dark:border-amber-400/70 border-amber-400'} tv-glow space-y-5">
+          <section class="rounded-3xl p-7 sm:p-9 text-center dark:bg-gradient-to-br dark:from-[#072616] dark:via-matrix-card dark:to-matrix-nav bg-white border-2 ${isWin ? 'dark:border-matrix-accent border-matrix-lightAccent' : 'dark:border-amber-400/70 border-amber-500'} matrix-glow space-y-5">
             ${statusBanner}
 
             <div>
-              <p class="text-xs font-extrabold uppercase tracking-widest dark:text-slate-400 text-slate-500">La Parola Misteriosa è</p>
-              <h2 class="font-display font-black text-4xl sm:text-6xl tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 drop-shadow mt-2">
+              <p class="text-xs font-extrabold uppercase tracking-widest dark:text-emerald-200/65 text-emerald-950/65">La Parola Misteriosa è</p>
+              <h2 class="font-display font-extrabold text-4xl sm:text-6xl tracking-wider text-transparent bg-clip-text dark:bg-gradient-to-r dark:from-matrix-accent dark:via-matrix-accentHigh dark:to-amber-300 bg-gradient-to-r from-matrix-lightAccentHigh via-matrix-lightAccent to-amber-600 drop-shadow mt-2">
                 ${game.secretWord}
               </h2>
             </div>
 
             <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
               ${hasNext ? `
-                <button onclick="startGame(${state.currentGameIndex + 1})" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-display font-black text-base sm:text-lg shadow-lg transition transform hover:scale-105">
+                <button onclick="startGame(${state.currentGameIndex + 1})" class="px-7 py-3.5 rounded-2xl dark:bg-gradient-to-r dark:from-matrix-accent dark:to-emerald-500 dark:hover:from-matrix-accentHigh dark:hover:to-matrix-accent bg-gradient-to-r from-matrix-lightAccent to-emerald-700 hover:from-emerald-700 hover:to-matrix-lightAccentHigh dark:text-matrix-nav text-white font-display font-extrabold text-base sm:text-lg shadow-lg transition transform hover:scale-105">
                   Prossima Partita (${state.currentGameIndex + 2} di 7) →
                 </button>
               ` : ''}
-              <button onclick="showHome()" class="px-6 py-3.5 rounded-2xl dark:bg-blue-900/80 dark:hover:bg-blue-800 bg-slate-200 hover:bg-slate-300 dark:text-white text-slate-900 font-display font-bold text-base transition">
+              <button onclick="showHome()" class="px-6 py-3.5 rounded-2xl dark:bg-matrix-code dark:hover:bg-matrix-cardHover bg-emerald-100 hover:bg-emerald-200 dark:text-[#e6f4ea] text-[#102018] border dark:border-emerald-500/30 border-emerald-700/25 font-display font-bold text-base transition">
                 Torna alle Partite
               </button>
             </div>
           </section>
 
-          <section class="rounded-3xl p-6 sm:p-7 dark:bg-tv-panel/90 bg-white border dark:border-blue-800/70 border-slate-200 tv-glow space-y-4">
+          <section class="rounded-3xl p-6 sm:p-7 dark:bg-matrix-card/95 bg-white border dark:border-emerald-500/30 border-emerald-800/20 matrix-glow space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="font-display font-extrabold text-xl dark:text-white text-slate-900 flex items-center gap-2">
+              <h3 class="font-display font-extrabold text-xl dark:text-[#f2fbf5] text-[#0c1f15] flex items-center gap-2">
                 <span>📚</span> I 5 Collegamenti Spiegati
               </h3>
-              <span class="text-xs font-bold dark:text-blue-300 text-blue-700">${game.reference}</span>
+              <span class="text-xs font-bold dark:text-matrix-accent text-matrix-lightAccent">${game.reference}</span>
             </div>
             <div class="space-y-2.5">
               ${explanationsHtml}
@@ -1499,11 +1527,11 @@
             : `<span class="dark:text-slate-400 text-slate-500">Da giocare</span>`;
 
         return `
-          <tr class="dark:hover:bg-slate-800/60 hover:bg-slate-50">
+          <tr class="dark:hover:bg-matrix-cardHover hover:bg-matrix-lightHover">
             <td class="px-4 py-2.5 font-display font-bold">${g.id}</td>
             <td class="px-4 py-2.5">${g.difficulty}</td>
             <td class="px-4 py-2.5 text-xs">${g.reference}</td>
-            <td class="px-4 py-2.5 font-display font-black dark:text-amber-400 text-blue-700">${g.secretWord}</td>
+            <td class="px-4 py-2.5 font-display font-extrabold dark:text-matrix-accent text-matrix-lightAccentHigh">${g.secretWord}</td>
             <td class="px-4 py-2.5 text-xs">${statusText}</td>
           </tr>
         `;
@@ -1565,7 +1593,7 @@
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
 
-      const colors = ['#fbbf24', '#34d399', '#60a5fa', '#f472b6', '#ffffff', '#f59e0b'];
+      const colors = ['#00e676', '#7dffb3', '#fbbf24', '#34d399', '#f2fbf5', '#10b981'];
       confettiParticles = Array.from({ length: 130 }, () => ({
         x: Math.random() * canvas.width,
         y: Math.random() * -canvas.height * 0.6,
@@ -1619,6 +1647,16 @@
        12. AVVIO
        ========================================================================= */
     window.onload = function () {
+      try {
+        const siteTheme = localStorage.getItem('starlight-theme');
+        if (siteTheme === 'light') {
+          applyThemeUI(false);
+        } else {
+          applyThemeUI(true);
+        }
+      } catch (e) {
+        applyThemeUI(true);
+      }
       updateClassTotalUI();
       render();
     };
